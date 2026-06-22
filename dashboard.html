@@ -1,0 +1,2017 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Norman Produce — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --accent: #7BC36F; }
+
+[data-theme="dark"], html.dark {
+  --app-bg: #0E1410; --side-bg: #0A0F0C; --side-border: #1B231C;
+  --card-bg: #121A14; --card-border: #1B231C; --inset: #0E1410;
+  --text: #E6EAE3; --text-soft: #C9D1C5; --label: #6B7B6E; --label-2: #5C6E5F;
+  --muted: #4A5A4D; --divider: #1B231C; --hover: #131C15; --active: #142016;
+  --chip-bg: #131C15; --avatar-text: #0A0F0C; --warn: #E5C16E; --danger: #E97F6B;
+  --crop-potato: #E5C16E; --crop-sesame: #C9A78A; --crop-orange: #E97F6B;
+  --kpi-blue: #6BAAD6;
+}
+[data-theme="light"] {
+  --app-bg: #E8E4DE; --side-bg: #F5F3EE; --side-border: #B8B2A6;
+  --card-bg: #FFFFFF; --card-border: #C8C2B8; --inset: #F4F0E4;
+  --text: #1C1A14; --text-soft: #3D3A30; --label: #7A7060; --label-2: #8A8070;
+  --muted: #A09880; --divider: #C0BAB0; --hover: #F4F0E4; --active: #EFE9D8;
+  --chip-bg: #F4F0E4; --avatar-text: #FFFFFF; --warn: #A87515; --danger: #B8543A;
+  --crop-potato: #A87515; --crop-sesame: #8A6A45; --crop-orange: #B8543A;
+  --kpi-blue: #1E72A8;
+}
+
+.uw-group { display: none !important; }
+#npLoader  { display: none !important; opacity: 0 !important; pointer-events: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; background: var(--app-bg); color: var(--text); overflow: hidden; }
+
+/* ── Layout ── */
+.app { display: grid; grid-template-columns: 220px 1fr; grid-template-rows: 100vh; height: 100vh; overflow: hidden; }
+.content-wrap { position: relative; overflow: hidden; display: flex; min-height: 0; }
+
+/* ── Sidebar ── */
+.side { background: var(--side-bg); border-right: 1px solid var(--side-border); padding: 14px 10px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex-shrink: 0; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+.brand-logo { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; transition: filter .2s; }
+[data-theme="light"] .brand-logo { filter: invert(1) brightness(0); }
+.brand-name { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; line-height: 1.1; }
+.brand-sub { font-size: 9.5px; color: var(--label); letter-spacing: 0.6px; margin-top: 2px; text-transform: uppercase; }
+.side-h { font-size: 9.5px; letter-spacing: 1.2px; color: var(--label-2); text-transform: uppercase; padding: 4px 8px 6px; font-weight: 600; }
+.mod { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 6px; cursor: pointer; transition: background .12s; color: var(--text-soft); user-select: none; text-decoration: none; }
+.mod:hover { background: var(--hover); color: var(--text); }
+.mod.active { background: var(--active); color: var(--text); }
+.mod-label { font-size: 12px; font-weight: 500; }
+.mod-badge { font-size: 9.5px; font-family: 'JetBrains Mono', monospace; color: var(--label); }
+.mod-badge.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
+.theme-toggle { display: none; }
+.theme-toggle button { flex: 1; padding: 5px; background: transparent; border: 0; color: var(--label); font-size: 10.5px; cursor: pointer; border-radius: 4px; font-family: inherit; }
+.theme-toggle button.on { background: var(--active); color: var(--text); }
+.cycle-pill { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--chip-bg); border: 1px solid var(--side-border); border-radius: 6px; cursor: pointer; position: relative; user-select: none; }
+.cycle-pill:hover { border-color: var(--accent); }
+.cycle-l { font-size: 9.5px; color: var(--label); letter-spacing: 0.6px; text-transform: uppercase; font-weight: 600; }
+.cycle-v { font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.cycle-dropdown { position: fixed; background: var(--card-bg); border: 1px solid var(--side-border); border-radius: 6px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.3); z-index: 9999; min-width: 160px; }
+.cycle-option { padding: 9px 10px; font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; cursor: pointer; color: var(--text-soft); }
+.cycle-option:hover { background: var(--hover); color: var(--text); }
+.cycle-option.active { background: var(--active); color: var(--text); }
+.user-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; transition: background .12s; }
+.user-row:hover { background: var(--hover); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--avatar-text); display: grid; place-items: center; font-size: 10.5px; font-weight: 700; flex-shrink: 0; }
+.user-name { font-size: 11.5px; font-weight: 600; }
+.user-sub { font-size: 10px; color: var(--label); }
+.user-row .user-chevron { margin-left: auto; color: var(--label); transition: transform .15s; }
+.user-row.open .user-chevron { transform: rotate(180deg); }
+
+.user-popup {
+  position: fixed; background: var(--card-bg); border: 1px solid var(--side-border);
+  border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.35);
+  z-index: 10000; min-width: 200px; overflow: hidden;
+  animation: popIn .13s ease;
+}
+@keyframes popIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+.user-popup-section { font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--label); padding: 9px 14px 4px; border-top: 1px solid var(--divider); }
+.user-popup-section:first-child { border-top: none; }
+.user-popup-item {
+  display: flex; align-items: center; gap: 9px; padding: 9px 14px;
+  font-size: 12px; color: var(--text-soft); cursor: pointer;
+  transition: background .1s; text-decoration: none;
+}
+.user-popup-item:hover { background: var(--hover); color: var(--text); }
+.user-popup-item.danger { color: var(--danger); }
+.user-popup-item.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+/* ── Home panel (dashboard/crop views) ── */
+#homePanel { flex: 1; min-height: 0; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; overflow: auto; position: relative; transition: opacity .15s; }
+#homePanel.fading { opacity: 0; pointer-events: none; }
+#homePanel.hidden { display: none !important; }
+
+/* ── Module iframe ── */
+.module-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--app-bg); opacity: 0; transition: opacity .2s; pointer-events: none; display: block; }
+.module-frame.visible { opacity: 1; pointer-events: auto; }
+
+/* ── Topbar / actions ── */
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.greet { font-size: 11px; color: var(--label); }
+.greet b { color: var(--text); font-weight: 600; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.search { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--chip-bg); border: 1px solid var(--side-border); border-radius: 6px; font-size: 11px; color: var(--label); min-width: 220px; }
+.iconbtn { width: 28px; height: 28px; display: grid; place-items: center; background: var(--chip-bg); border: 1px solid var(--side-border); border-radius: 6px; color: var(--text-soft); cursor: pointer; text-decoration: none; }
+.iconbtn:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── Grid rows ── */
+.row { display: grid; gap: 12px; }
+.row-3   { grid-template-columns: repeat(3, 1fr); }
+.row-2-1 { grid-template-columns: 2fr 1fr; }
+.row-1-1 { grid-template-columns: 1fr 1fr; }
+
+/* ── Cards ── */
+.card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-title { font-size: 10px; letter-spacing: 1.2px; color: var(--label); text-transform: uppercase; font-weight: 600; }
+.card-act { font-size: 10px; color: var(--accent); cursor: pointer; font-weight: 500; text-decoration: none; }
+.card-act:hover { opacity: .75; }
+
+/* ── Crop cards ── */
+.crop { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; cursor: pointer; transition: border-color .14s; }
+.crop:hover { border-color: var(--ca, var(--accent)); }
+.crop::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--ca, var(--accent)); }
+.crop-h { display: flex; align-items: flex-start; justify-content: space-between; }
+.crop-name { font-size: 13px; font-weight: 600; }
+.crop-meta { font-size: 10px; color: var(--label); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.crop-stage { font-size: 9.5px; color: var(--ca, var(--accent)); letter-spacing: 0.8px; text-transform: uppercase; font-weight: 600; }
+.crop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+
+/* ── Stats ── */
+.stat-l { font-size: 9.5px; letter-spacing: 0.8px; color: var(--label); text-transform: uppercase; font-weight: 600; }
+.stat-v { font-size: 18px; font-weight: 600; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; }
+.stat-v.muted { color: var(--muted) !important; }
+.stat-sub { font-size: 9.5px; color: var(--label); font-family: 'JetBrains Mono', monospace; }
+.stat-sub b { color: var(--text-soft); font-weight: 500; }
+.kpi-cell { background: var(--inset); border-radius: 6px; padding: 8px 10px; }
+.kpi-cell[data-k="dds"]   .stat-v { color: var(--ca, var(--accent)); }
+.kpi-cell[data-k="cost"]  .stat-v { color: var(--kpi-blue); }
+.kpi-cell[data-k="total"] .stat-v { color: var(--warn); }
+.kpi-cell[data-k="ha"]    .stat-v { color: var(--accent); }
+/* ── Cycle summary KPI bar ── */
+.cycle-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; flex-shrink: 0; }
+.cycle-kpi  { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.cycle-kpi .ck-label { font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--label); font-weight: 600; }
+.cycle-kpi .ck-value { font-size: 19px; font-weight: 600; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; line-height: 1.1; }
+.cycle-kpi .ck-sub   { font-size: 9.5px; color: var(--label); font-family: 'JetBrains Mono', monospace; }
+.ck-ha      .ck-value { color: var(--accent); }
+.ck-gastos  .ck-value { color: var(--warn); }
+.ck-cobrado .ck-value { color: var(--kpi-blue); }
+.ck-comision .ck-value { color: var(--label); }
+.ck-utilidad.positive .ck-value { color: var(--accent); }
+.ck-utilidad.negative .ck-value { color: var(--danger); }
+.ck-kg       .ck-value { color: var(--text-soft); }
+@media (max-width: 1100px) { .cycle-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px)  { .cycle-kpis { grid-template-columns: 1fr 1fr; } }
+.progress { height: 3px; border-radius: 2px; background: var(--divider); overflow: hidden; }
+.progress-f { height: 100%; background: var(--ca, var(--accent)); border-radius: 2px; }
+
+/* ── List rows ── */
+.pend-row, .stock-row, .staff-row { padding: 8px 0; border-bottom: 1px solid var(--divider); display: grid; align-items: center; gap: 10px; }
+.pend-row  { grid-template-columns: 6px 1fr auto; }
+.staff-row { grid-template-columns: 1fr auto; padding: 7px 0; }
+.stock-row { grid-template-columns: 1fr auto; }
+.pend-row:last-child, .stock-row:last-child, .staff-row:last-child { border-bottom: none; }
+.pend-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.pend-dot.high { background: var(--danger); }
+.pend-dot.med  { background: var(--warn); }
+.pend-dot.low  { background: var(--label); }
+.pend-l { font-size: 11.5px; color: var(--text-soft); }
+.pend-d { font-size: 10px; color: var(--label); font-family: 'JetBrains Mono', monospace; }
+.stock-name { font-size: 11.5px; }
+.stock-bar  { height: 3px; background: var(--divider); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.stock-bar-f { height: 100%; border-radius: 2px; }
+.stock-val  { font-size: 10.5px; font-family: 'JetBrains Mono', monospace; text-align: right; white-space: nowrap; }
+.stock-val.critical { color: var(--danger); }
+.stock-val.warn     { color: var(--warn); }
+.stock-val.ok       { color: var(--accent); }
+
+/* ── Sub-vistas ── */
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--label); cursor: pointer; padding: 4px 0; width: max-content; flex-shrink: 0; }
+.back:hover { color: var(--accent); }
+.sub-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--divider); flex-shrink: 0; }
+.sub-name { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+.sub-sub  { font-size: 11px; color: var(--label); margin-top: 2px; }
+.sub-stats { display: flex; gap: 22px; }
+.sub-stat  { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+/* ── Timeline ── */
+.tl { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 18px 16px 14px; flex-shrink: 0; }
+.tl-track { position: relative; height: 60px; margin: 14px 0 4px; }
+.tl-bar   { position: absolute; left: 0; right: 0; top: 18px; height: 6px; background: var(--divider); border-radius: 3px; overflow: hidden; }
+.tl-bar-f { height: 100%; }
+.tl-stage { position: absolute; top: 0; }
+.tl-stage-tick { width: 1px; height: 14px; background: var(--label); opacity: .6; }
+.tl-stage-tick.active { background: var(--accent); opacity: 1; width: 2px; }
+.tl-stage-tick.now { background: var(--danger); opacity: 1; width: 2px; height: 28px; }
+.tl-stage-l { font-size: 9.5px; margin-top: 4px; font-weight: 600; }
+.tl-stage-l.active   { color: var(--text); }
+.tl-stage-l.inactive { color: var(--label); }
+.tl-stage-d { font-size: 9px; color: var(--label); font-family: 'JetBrains Mono', monospace; }
+
+/* ── Sub-stats grid ── */
+.sub-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-shrink: 0; }
+.sub-stat-card  { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 14px; }
+.sub-stat-v     { font-size: 22px; font-weight: 600; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; margin-top: 4px; }
+.sub-stat-d     { font-size: 10px; color: var(--label); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+.sub-stat-d.up  { color: var(--accent); }
+.sub-stat-d.dn  { color: var(--danger); }
+
+/* ── Tablas ── */
+table.tbl { width: 100%; border-collapse: collapse; }
+.tbl thead th   { font-size: 9.5px; letter-spacing: .8px; text-transform: uppercase; color: var(--label); text-align: left; padding: 6px 8px 8px; border-bottom: 1px solid var(--divider); font-weight: 600; }
+.tbl thead th.r { text-align: right; }
+.tbl tbody td   { padding: 9px 8px; border-bottom: 1px solid var(--divider); font-size: 11.5px; color: var(--text-soft); }
+.tbl tbody td.r { text-align: right; font-family: 'JetBrains Mono', monospace; }
+.tbl tbody tr:last-child td { border-bottom: none; }
+.tbl tbody tr:hover { background: var(--hover); }
+.tag      { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 9.5px; font-weight: 600; letter-spacing: .4px; }
+.tag.ok   { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+.tag.warn { background: color-mix(in srgb, var(--warn)   15%, transparent); color: var(--warn); }
+.tag.crit { background: color-mix(in srgb, var(--danger)  15%, transparent); color: var(--danger); }
+
+/* ── Buttons ── */
+.btn { padding: 7px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; border: 1px solid var(--side-border); background: var(--chip-bg); color: var(--text); font-weight: 500; font-family: inherit; }
+.btn.primary { background: var(--accent); color: var(--app-bg); border-color: var(--accent); font-weight: 600; }
+
+/* ── Icon ── */
+.icon { width: 14px; height: 14px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+/* ── Empty ── */
+.empty { font-size: 11px; color: var(--muted); padding: 12px 0; }
+
+/* ── Fade-in para contenido nuevo ── */
+@keyframes contentIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+#homePanel > * { animation: contentIn .2s ease forwards; }
+
+/* ── Module spinner ── */
+#moduleSpinner { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--app-bg); z-index: 1; }
+#moduleSpinner.show { display: flex; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner-ring { width: 28px; height: 28px; border: 2.5px solid var(--divider); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+.spinner-label { font-size: 11px; color: var(--label); }
+
+/* ── Search overlay ── */
+.np-search-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 10010; display: flex; align-items: flex-start; justify-content: center; padding-top: 80px; }
+.np-search-box { background: var(--card-bg); border: 1px solid var(--side-border); border-radius: 10px; width: 540px; max-width: 94vw; box-shadow: 0 24px 60px rgba(0,0,0,.4); overflow: hidden; }
+.np-search-input-wrap { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--divider); }
+.np-search-input { flex: 1; background: transparent; border: none; outline: none; font-size: 14px; color: var(--text); font-family: inherit; }
+.np-search-input::placeholder { color: var(--label); }
+.np-search-results { max-height: 360px; overflow-y: auto; }
+.np-search-empty { padding: 24px; text-align: center; font-size: 11.5px; color: var(--muted); }
+.np-search-section { font-size: 9.5px; letter-spacing: 1.1px; text-transform: uppercase; color: var(--label); padding: 10px 16px 4px; font-weight: 600; border-top: 1px solid var(--divider); }
+.np-search-section:first-child { border-top: none; }
+.np-search-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; cursor: pointer; transition: background .1s; }
+.np-search-item:hover, .np-search-item.focused { background: var(--hover); }
+.np-search-icon { width: 24px; height: 24px; border-radius: 5px; background: var(--inset); display: grid; place-items: center; flex-shrink: 0; }
+.np-search-label { font-size: 12px; color: var(--text); flex: 1; }
+.np-search-sub { font-size: 10px; color: var(--label); }
+.np-search-arrow { font-size: 10px; color: var(--muted); }
+.np-search-kbd { font-size: 9.5px; color: var(--label); background: var(--inset); border: 1px solid var(--side-border); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; }
+
+/* ── Bell dropdown ── */
+.np-bell-badge { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; background: var(--danger); border-radius: 50%; font-size: 8px; font-weight: 700; color: #fff; display: grid; place-items: center; border: 2px solid var(--card-bg); }
+.np-bell-btn { position: relative; }
+.np-notif-panel { position: fixed; top: 48px; right: 18px; width: 320px; background: var(--card-bg); border: 1px solid var(--side-border); border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.4); z-index: 10005; overflow: hidden; }
+.np-notif-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--divider); }
+.np-notif-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--label); }
+.np-notif-clear { font-size: 10px; color: var(--accent); cursor: pointer; }
+.np-notif-list { max-height: 320px; overflow-y: auto; }
+.np-notif-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+.np-notif-item:last-child { border-bottom: none; }
+.np-notif-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+.np-notif-dot.danger { background: var(--danger); }
+.np-notif-dot.warn   { background: var(--warn); }
+.np-notif-dot.info   { background: var(--accent); }
+.np-notif-body { flex: 1; }
+.np-notif-msg  { font-size: 11.5px; color: var(--text-soft); line-height: 1.4; }
+.np-notif-link { font-size: 10px; color: var(--accent); cursor: pointer; margin-top: 2px; display: block; }
+.np-notif-empty { padding: 24px; text-align: center; font-size: 11.5px; color: var(--muted); }
+
+/* ── Calendario modal ── */
+.np-cal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 10010; display: flex; align-items: center; justify-content: center; }
+.np-cal-box { background: var(--card-bg); border: 1px solid var(--side-border); border-radius: 12px; width: 720px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,.4); overflow: hidden; }
+.np-cal-hdr { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid var(--divider); flex-shrink: 0; }
+.np-cal-title { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.np-cal-close { background: none; border: none; color: var(--label); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+.np-cal-close:hover { color: var(--text); background: var(--hover); }
+.np-cal-body { flex: 1; overflow-y: auto; padding: 22px; }
+.np-gantt-row { margin-bottom: 24px; }
+.np-gantt-name { font-size: 11.5px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.np-gantt-meta { font-size: 10px; color: var(--label); font-family: 'JetBrains Mono', monospace; }
+.np-gantt-track { position: relative; height: 28px; background: var(--inset); border-radius: 5px; overflow: visible; margin-bottom: 8px; }
+.np-gantt-bar { position: absolute; top: 0; bottom: 0; border-radius: 5px; display: flex; align-items: center; padding: 0 8px; }
+.np-gantt-bar-label { font-size: 10px; font-weight: 600; color: rgba(0,0,0,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-gantt-today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--danger); }
+.np-gantt-legend { display: flex; gap: 16px; margin-top: 6px; }
+.np-gantt-leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--label); }
+.np-gantt-leg-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.np-gantt-footer { border-top: 1px solid var(--divider); padding: 12px 22px; font-size: 10.5px; color: var(--label); flex-shrink: 0; }
+.np-gantt-months { display: flex; margin-bottom: 4px; }
+.np-gantt-month-label { font-size: 9px; color: var(--label); font-family: 'JetBrains Mono', monospace; text-align: center; overflow: hidden; }
+
+/* ── Calendario mensual ── */
+.np-cal-box { width: 940px !important; }
+.np-mcal-wrap { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+.np-mcal-left { width: 360px; flex-shrink: 0; border-right: 1px solid var(--divider); padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.np-mcal-right { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.np-mcal-nav { display: flex; align-items: center; justify-content: space-between; }
+.np-mcal-nav-btn { background: none; border: 1px solid var(--border,var(--divider)); border-radius: 6px; color: var(--text); cursor: pointer; width: 28px; height: 28px; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.np-mcal-nav-btn:hover { background: var(--hover); }
+.np-mcal-month-lbl { font-size: 13px; font-weight: 700; color: var(--text); text-transform: capitalize; }
+.np-mcal-wdays { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 10px; font-weight: 600; color: var(--label); margin-bottom: 4px; }
+.np-mcal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.np-mcal-cell { min-height: 44px; border-radius: 7px; padding: 4px; cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: center; transition: background .12s; }
+.np-mcal-cell:hover { background: var(--hover); }
+.np-mcal-cell.other-month .np-mcal-dn { opacity: .3; }
+.np-mcal-cell.today { background: rgba(168,216,120,.12); }
+.np-mcal-cell.today .np-mcal-dn { background: var(--primary,#7bc36f); color: #000; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.np-mcal-cell.selected { background: rgba(168,216,120,.22); outline: 1.5px solid var(--primary,#7bc36f); }
+.np-mcal-dn { font-size: 12px; font-weight: 500; color: var(--text); line-height: 22px; }
+.np-mcal-dots { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin-top: 2px; }
+.np-mcal-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.np-mcal-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.np-mcal-leg { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--label); }
+.np-mcal-leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.np-mcal-day-title { font-size: 13px; font-weight: 700; color: var(--text); border-bottom: 1px solid var(--divider); padding-bottom: 10px; text-transform: capitalize; }
+.np-mcal-evt { background: var(--inset,#1a2a0a); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; border-left: 3px solid transparent; }
+.np-mcal-evt-tipo { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.np-mcal-evt-cultivo { font-size: 11px; color: var(--label); }
+.np-mcal-evt-nota { font-size: 12px; color: var(--text); white-space: pre-wrap; }
+.np-mcal-evt-actions { display: flex; gap: 6px; margin-top: 4px; }
+.np-mcal-btn-sm { font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--divider); background: none; color: var(--label); cursor: pointer; }
+.np-mcal-btn-sm:hover { background: var(--hover); color: var(--text); }
+.np-mcal-btn-del { color: #f87171; border-color: rgba(248,113,113,.3); }
+.np-mcal-btn-del:hover { background: rgba(248,113,113,.1); }
+.np-mcal-form { background: var(--inset,#1a2a0a); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.np-mcal-form label { font-size: 11px; color: var(--label); font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+.np-mcal-form input, .np-mcal-form select, .np-mcal-form textarea { background: var(--card-bg); border: 1px solid var(--divider); border-radius: 6px; color: var(--text); padding: 6px 10px; font-size: 12px; font-family: inherit; }
+.np-mcal-form textarea { resize: vertical; min-height: 60px; }
+.np-mcal-badge-realizado { font-size: 10px; padding: 1px 7px; border-radius: 10px; background: rgba(74,222,128,.15); color: #4ade80; font-weight: 600; align-self: flex-start; }
+.np-mcal-empty { color: var(--label); font-size: 12px; text-align: center; padding: 20px 0; }
+
+/* ── Hamburger (mobile only) ── */
+#dash-hamburger {
+  display: none; position: fixed; top: 10px; left: 10px; z-index: 1001;
+  width: 36px; height: 36px; align-items: center; justify-content: center;
+  background: var(--side-bg); border: 1px solid var(--side-border);
+  border-radius: 8px; cursor: pointer; flex-direction: column; gap: 5px; padding: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+#dash-hamburger span { display: block; width: 18px; height: 2px; background: var(--text); border-radius: 2px; transition: all .2s; }
+#dash-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+#dash-hamburger.open span:nth-child(2) { opacity: 0; }
+#dash-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+#dash-backdrop { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,.5); }
+#dash-backdrop.open { display: block; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  html, body { overflow: auto; }
+  .app { grid-template-columns: 1fr !important; height: auto !important; min-height: 100dvh; overflow: visible !important; }
+  .side {
+    position: fixed !important; left: 0; top: 0; bottom: 0; z-index: 1000;
+    transform: translateX(-100%); transition: transform .25s ease;
+    box-shadow: 4px 0 24px rgba(0,0,0,.35);
+  }
+  .side.open { transform: translateX(0); }
+  .content-wrap { overflow: visible !important; height: auto !important; flex-direction: column; }
+  #homePanel { overflow: visible !important; padding: 48px 10px 16px; }
+  #dash-hamburger { display: flex; }
+  .topbar { flex-wrap: wrap; gap: 8px; padding: 2px 0; }
+  .top-actions { flex-wrap: wrap; gap: 6px; }
+  .search { min-width: 0; flex: 1; }
+  .row-3, .row-2-1, .row-1-1 { grid-template-columns: 1fr !important; }
+  .row { gap: 10px !important; }
+  .crop-grid { grid-template-columns: 1fr !important; }
+  .sub-grid  { grid-template-columns: 1fr !important; }
+  .np-search-box { left: 10px !important; right: 10px !important; width: auto !important; top: 48px !important; }
+  .np-cal-card { width: 98vw !important; max-height: 90vh !important; overflow-y: auto !important; }
+  .module-frame { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+  .app { grid-template-columns: 180px 1fr; }
+  .row-3 { grid-template-columns: repeat(2, 1fr) !important; }
+  .row-2-1 { grid-template-columns: 1fr !important; }
+}
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <aside class="side" id="sidebar"></aside>
+  <div class="content-wrap">
+    <main id="homePanel"></main>
+    <iframe id="moduleFrame" class="module-frame" src="about:blank"></iframe>
+    <div id="moduleSpinner">
+      <div class="spinner-ring"></div>
+      <div class="spinner-label">Cargando módulo…</div>
+    </div>
+  </div>
+</div>
+
+<script>window.npDisableLoader = true;</script>
+<script src="auth.js"></script>
+<script src="user-widget.js?v=7"></script>
+<script>
+/* ── Auth guard ── */
+authGuard();
+
+/* ── Theme ── */
+const THEME_KEY = 'np_theme';
+let activeTheme = 'dark';
+localStorage.setItem(THEME_KEY, 'dark');
+document.documentElement.setAttribute('data-theme', 'dark');
+document.documentElement.classList.add('dark');
+
+/* ── State ── */
+let activeCycle    = sessionStorage.getItem('np_current_ciclo') || sessionStorage.getItem('np_cycle') || 'Ciclo 26-27';
+let currentHomeView   = 'home';   // 'home' | 'crop:id'
+let currentModuleHref = null;     // null = home panel visible
+
+/* ── Icons ── */
+const ICONS = {
+  'trending-up': '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/>',
+  'file-plus':   '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/>',
+  'dollar':      '<line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  'layout':      '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
+  'users':       '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  'package':     '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  'search':      '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  'bell':        '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  'plus':        '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  'leaf':        '<path d="M11 20A7 7 0 0 1 4 13c0-4 3-7.5 7-9 4 1.5 7 5 7 9a7 7 0 0 1-7 7z"/><path d="M11 20v-9"/>',
+  'settings':    '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  'arrow-left':  '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  'arrow-right': '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+  'fuel':        '<line x1="3" y1="22" x2="3" y2="3"/><line x1="3" y1="8" x2="13" y2="8"/><path d="M13 3v7h4l2 2v6a2 2 0 0 1-2 2h-1"/><path d="M3 22h10"/><path d="M13 22V3"/>',
+  'logout':      '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  'calendar':    '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  'x':           '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+};
+
+function icon(name, size = 14) {
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+}
+
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+/* ── Formatters ── */
+const fmtM  = n => '$' + Number(n||0).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const fmtM2 = n => '$' + Number(n||0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtL  = n => Number(n||0).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' L';
+
+const API_BASE = 'http://localhost:3000/api';
+let _dashCache = { gastos: null, diesel: null, ingresos: null, kpis2526: null };
+localStorage.removeItem('np_kpis_2526'); // eliminar cache stale en cada carga
+
+/* ── Config / data ── */
+function getConfig()  { try { return JSON.parse(localStorage.getItem('np_config')) || {}; } catch { return {}; } }
+function cycleId()    { return activeCycle.replace('Ciclo ', '').replace('-', ''); }
+function getCycles()  {
+  const cfg = getConfig();
+  const keys = Object.keys(cfg.ciclos || {});
+  return keys.length ? keys : ['Ciclo 25-26', 'Ciclo 26-27'];
+}
+
+function migrateKey(oldKey, newKey) {
+  if (!localStorage.getItem(newKey) && localStorage.getItem(oldKey))
+    localStorage.setItem(newKey, localStorage.getItem(oldKey));
+}
+
+function getGastos() {
+  if (_dashCache.gastos) return _dashCache.gastos;
+  try { return JSON.parse(localStorage.getItem('np_gastos_' + cycleId())) || {}; } catch { return {}; }
+}
+function getDiesel() {
+  if (_dashCache.diesel) return _dashCache.diesel;
+  try {
+    const key = 'np_diesel_' + cycleId();
+    if (cycleId() === '2627') migrateKey('np_diesel', key);
+    return JSON.parse(localStorage.getItem(key)) || { cargas: [], suministros: [] };
+  } catch { return { cargas: [], suministros: [] }; }
+}
+function getInsumos() {
+  try {
+    const key = 'np_insumos_' + cycleId();
+    if (cycleId() === '2627') migrateKey('np_insumos', key);
+    return JSON.parse(localStorage.getItem(key)) || {};
+  } catch { return {}; }
+}
+
+function getIngresos() {
+  if (_dashCache.ingresos) return _dashCache.ingresos;
+  try { return JSON.parse(localStorage.getItem('np_ingresos_' + cycleId())) || []; } catch { return []; }
+}
+
+async function fetchDashData() {
+  const cid = cycleId();
+  try {
+    const [gastosRes, dieselRes, ingresosRes] = await Promise.all([
+      fetch(`${API_BASE}/gastos/${cid}`),
+      fetch(`${API_BASE}/diesel/${cid}`),
+      fetch(`${API_BASE}/ingresos/${cid}`),
+    ]);
+    if (gastosRes.ok) {
+      const rows = await gastosRes.json();
+      if (rows.length > 0) {
+        _dashCache.gastos = { categorias: rows.map(g => ({
+          id: String(g.id), fecha: g.fecha, cultivo: g.cultivo,
+          categoria: g.categoria, area: g.area || 'Operación',
+          proveedor: g.proveedor, empresa: g.empresa, concepto: g.concepto,
+          factura: g.factura, invertido: g.invertido || 0, pagado: g.pagado || 0,
+          tipoPago: g.tipo_pago, fechaPago: g.fecha_pago,
+        }))};
+        localStorage.setItem('np_gastos_' + cid, JSON.stringify(_dashCache.gastos));
+      }
+    }
+    if (dieselRes.ok) {
+      const { cargas, suministros } = await dieselRes.json();
+      _dashCache.diesel = {
+        cargas: cargas.map(c => ({ id: String(c.id), fecha: c.fecha, litros: c.litros, proveedor: c.proveedor, precio: c.precio, nota: c.nota })),
+        suministros: suministros.map(s => ({ id: String(s.id), fecha: s.fecha, litros: s.litros, tipo: s.tipo, unidad: s.equipo, actividad: s.actividad, campo: s.campo, km: s.km, conductor: s.operador, nota: s.nota })),
+      };
+      localStorage.setItem('np_diesel_' + cid, JSON.stringify(_dashCache.diesel));
+    }
+    if (ingresosRes.ok) {
+      const rows = await ingresosRes.json();
+      if (rows.length > 0) {
+        _dashCache.ingresos = rows;
+        localStorage.setItem('np_ingresos_' + cid, JSON.stringify(_dashCache.ingresos));
+      }
+    }
+
+    // Para ciclo 25-26: obtener KPIs directamente desde los Excel de Google Sheets
+    if (cid === '2526') {
+      try {
+        const kpiRes = await fetch(`${API_BASE}/kpis/2526`);
+        if (kpiRes.ok) {
+          const kpi = await kpiRes.json();
+          _dashCache.kpis2526 = kpi;
+          // Usar categorías desglosadas del servidor para buildCrops(), buildFlow(), etc.
+          const cfg2526 = getConfig();
+          const cultivos2526 = ((cfg2526.ciclos || {})['Ciclo 25-26'] || {}).cultivos || [];
+          const cultivoNombre = cultivos2526.length > 0 ? (cultivos2526[0].nombre || cultivos2526[0].name || 'Papa') : 'Papa';
+          if (kpi.categorias && kpi.categorias.length > 0) {
+            _dashCache.gastos = {
+              categorias: kpi.categorias.map(c => ({ ...c, cultivo: cultivoNombre }))
+            };
+          } else {
+            // Fallback si no hay categorías: entrada única con el total
+            _dashCache.gastos = {
+              categorias: [{
+                id: '2526-total', fecha: '2025-11-01', cultivo: cultivoNombre,
+                categoria: 'Total Ciclo', area: 'Operación',
+                proveedor: '', empresa: '', concepto: '',
+                factura: '', invertido: kpi.totalGastos || 0, pagado: kpi.totalGastos || 0,
+                tipoPago: 'Contado', fechaPago: ''
+              }]
+            };
+          }
+        }
+      } catch(e) { /* usa localStorage si falla */ }
+    }
+  } catch(e) {
+    console.warn('Dashboard: API no disponible, usando localStorage:');
+  }
+}
+function getUser() { try { return JSON.parse(sessionStorage.getItem('np_current_user')); } catch { return null; } }
+
+function diffDays(fecha) {
+  if (!fecha) return null;
+  const d = new Date(fecha + 'T00:00:00');
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.floor((now - d) / 86400000);
+}
+
+/* ── Crop accent ── */
+const ACCENT_MAP = [
+  [['papa'], 'potato'],
+  [['ajonjol'], 'sesame'],
+  [['naranja', 'citrus'], 'orange'],
+];
+function cropAccent(nombre) {
+  const k = (nombre||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  for (const [keys, val] of ACCENT_MAP) if (keys.some(x => k.includes(x))) return val;
+  return 'potato';
+}
+const CA = { potato: 'var(--crop-potato)', sesame: 'var(--crop-sesame)', orange: 'var(--crop-orange)' };
+
+/* ── Build crops ── */
+function buildCrops() {
+  const cfg   = getConfig();
+  const culvs = ((cfg.ciclos || {})[activeCycle] || {}).cultivos || [];
+  const cats  = getGastos().categorias || [];
+  return culvs.map(c => {
+    const nombre    = c.nombre || c.name || 'Cultivo';
+    const ha        = parseFloat(c.hectareas) || 0;
+    const accent    = cropAccent(nombre);
+    const costoTotal = cats.filter(x => x.cultivo === nombre).reduce((s,x) => s + (parseFloat(x.invertido)||0), 0);
+    const costHa    = ha > 0 && costoTotal > 0 ? costoTotal / ha : 0;
+    const ddsRaw    = diffDays(c.fechaSiembra);
+    const ddsCosecha = c.fechaCosecha ? diffDays(c.fechaSiembra) !== null ? Math.floor((new Date(c.fechaCosecha + 'T00:00:00') - new Date(c.fechaSiembra + 'T00:00:00')) / 86400000) : null : null;
+    const cosechado  = c.fechaCosecha ? diffDays(c.fechaCosecha) >= 0 : false;
+    const dds        = cosechado && ddsCosecha !== null ? ddsCosecha : (ddsRaw !== null ? ddsRaw : 0);
+    return {
+      id: nombre.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,''),
+      nombre, ha, dds, cosechado,
+      plot: c.block || '—', sownAt: c.fechaSiembra || '—', cosechaAt: c.fechaCosecha || null,
+      costoTotal, costHa, accent,
+    };
+  });
+}
+
+/* ── Build pendientes ── */
+function buildPendientes() {
+  const items = [];
+  const hoy   = new Date(); hoy.setHours(0,0,0,0);
+  const en5   = new Date(hoy); en5.setDate(en5.getDate() + 5);
+
+  const cats = getGastos().categorias || [];
+  cats.filter(c => c.tipoPago === 'Crédito' && c.fechaPago)
+    .filter(c => new Date(c.fechaPago + 'T00:00:00') <= en5)
+    .sort((a,b) => a.fechaPago.localeCompare(b.fechaPago))
+    .forEach(c => {
+      const dias = Math.floor((new Date(c.fechaPago+'T00:00:00') - hoy) / 86400000);
+      items.push({ label: `Factura vence — ${c.proveedor || c.empresa || c.categoria}`, days: Math.max(0, dias), severity: dias <= 1 ? 'high' : 'med' });
+    });
+
+  const d  = getDiesel();
+  const tC = d.cargas.reduce((s,x)=>s+(parseFloat(x.litros)||0),0);
+  const tS = d.suministros.reduce((s,x)=>s+(parseFloat(x.litros)||0),0);
+  const stk = tC - tS;
+  if (tC > 0 && stk / tC < 0.2) items.push({ label: `Diésel en pipa bajo — ${fmtL(stk)}`, days: 0, severity: 'high' });
+  const sp = d.cargas.filter(x => !x.precio).length;
+  if (sp > 0) items.push({ label: `${sp} carga${sp>1?'s':''} diésel sin precio`, days: 0, severity: 'med' });
+
+  try {
+    const ins  = getInsumos();
+    const prods = ins.items || ins.productos || ins.insumos || [];
+    prods.filter(p => {
+      const s = parseFloat(p.stock||p.existencia||p.cantidad||0);
+      const m = parseFloat(p.stockMinimo||p.minimo||p.stock_minimo||0);
+      return m > 0 && s < m;
+    }).slice(0,2).forEach(p => items.push({ label: `Stock bajo — ${p.nombre||p.name}`, days: 0, severity: 'med' }));
+  } catch {}
+
+  return items;
+}
+
+/* ── Build stock ── */
+function buildStock() {
+  const list = [];
+  const d  = getDiesel();
+  const tC = d.cargas.reduce((s,x)=>s+(parseFloat(x.litros)||0),0);
+  const tS = d.suministros.reduce((s,x)=>s+(parseFloat(x.litros)||0),0);
+  const stk = tC - tS;
+  const MIN_D = 3000;
+  list.push({ item:'Diésel en pipa', current: stk, min: MIN_D, unit:'L', status: stk < MIN_D*0.2 ? 'critical' : stk < MIN_D*0.6 ? 'warn' : 'ok' });
+
+  try {
+    const ins  = getInsumos();
+    const prods = ins.items || ins.productos || ins.insumos || [];
+    prods.filter(p => parseFloat(p.stockMinimo||p.minimo||0) > 0)
+      .sort((a,b) => {
+        const pa = parseFloat(a.stock||a.existencia||0) / parseFloat(a.stockMinimo||a.minimo||1);
+        const pb = parseFloat(b.stock||b.existencia||0) / parseFloat(b.stockMinimo||b.minimo||1);
+        return pa - pb;
+      }).slice(0,3)
+      .forEach(p => {
+        const cur = parseFloat(p.stock||p.existencia||p.cantidad||0);
+        const min = parseFloat(p.stockMinimo||p.minimo||0);
+        list.push({ item: p.nombre||p.name, current: cur, min, unit: p.unidad||p.unit||'', status: cur < min*0.3 ? 'critical' : cur < min ? 'warn' : 'ok' });
+      });
+  } catch {}
+
+  return list;
+}
+
+/* ── Build flow ── */
+function buildFlow() {
+  const cats        = getGastos().categorias || [];
+  const gastosTotal = cats.reduce((s,c)=>s+(parseFloat(c.invertido)||0),0);
+  const gastosPag   = cats.reduce((s,c)=>s+(parseFloat(c.pagado)||0),0);
+  const porPagar    = gastosTotal - gastosPag;
+  const credPend    = cats.filter(c=>c.tipoPago==='Crédito'&&(parseFloat(c.invertido)||0)>(parseFloat(c.pagado)||0)).length;
+  return { gastosTotal, gastosPag, porPagar, credPend };
+}
+
+/* ── Build cycle KPIs ── */
+function buildCycleKpis() {
+  const crops   = buildCrops();
+  const totalHa = crops.reduce((s, c) => s + c.ha, 0);
+
+  let totalGastos = 0, totalCobrado = 0, totalFacturado = 0, totalKilos = 0;
+
+  if (cycleId() === '2526') {
+    // Ciclo 25-26: datos desde endpoint /api/kpis/2526 (Excel de Google Sheets)
+    const kpi = _dashCache.kpis2526;
+    if (kpi) {
+      totalGastos   = kpi.totalGastos   || 0;
+      totalCobrado  = kpi.totalCobrado  || 0;
+      totalFacturado = kpi.totalCobrado || 0;
+      totalKilos    = kpi.totalKilos    || 0;
+    }
+  } else {
+    // Ciclo 26-27 y otros: datos desde SQLite vía API
+    const cats = getGastos().categorias || [];
+    totalGastos    = cats.reduce((s, c) => s + (parseFloat(c.invertido) || 0), 0);
+    const ingresos = getIngresos();
+    totalCobrado   = ingresos.reduce((s, r) => s + (parseFloat(r.total_cobrado) || 0), 0);
+    totalFacturado = ingresos.reduce((s, r) => s + (parseFloat(r.total) || 0), 0);
+    totalKilos     = ingresos.reduce((s, r) => s + (parseFloat(r.kilos) || 0), 0);
+  }
+
+  const comision = totalCobrado * 0.10;
+  const utilidad = totalCobrado - comision - totalGastos;
+  const gastoHa  = totalHa > 0 && totalGastos > 0 ? totalGastos / totalHa : 0;
+  return { totalHa, totalGastos, totalCobrado, totalFacturado, totalKilos, comision, utilidad, gastoHa };
+}
+
+/* ── Module catalog ── */
+const DEFAULT_MODS = {
+  'ingresos':         { label:'Ingresos',          icon:'trending-up', href:'INGRESOS_2627.html' },
+  'captura_ingresos': { label:'Captura Ingresos',  icon:'file-plus',   href:'CapturaIngresos_2627.html' },
+  'gastos':           { label:'Gastos',            icon:'dollar',      href:'Gastos_2627.html' },
+  'datos':            { label:'Captura Gastos',    icon:'layout',      href:'Datos_2627.html' },
+  'nomina':           { label:'Nómina Campo',      icon:'users',       href:'NominaC.html' },
+  'insumos':          { label:'Insumos',           icon:'package',     href:'Insumos.html' },
+  'resa':             { label:'RESA',              icon:'leaf',        href:'RESA.html' },
+  'diesel':           { label:'Control Diésel',    icon:'fuel',        href:'Diesel.html' },
+};
+
+const MOD_CATALOG = {
+  'Ciclo 26-27': DEFAULT_MODS,
+  'Ciclo 25-26': {
+    'ingresos': { label:'Ingresos', icon:'trending-up', href:'INGRESOS.html' },
+    'gastos':   { label:'Gastos',   icon:'dollar',      href:'Gastos.html' },
+    'insumos':  { label:'Insumos',  icon:'package',     href:'Insumos.html' },
+    'diesel':   { label:'Control Diésel', icon:'fuel',  href:'Diesel.html' },
+  },
+};
+
+function getMods() {
+  const cfg       = getConfig();
+  const cicloData = (cfg.ciclos || {})[activeCycle] || {};
+  const activos   = cicloData.modulosActivos || [];
+  const catalog   = MOD_CATALOG[activeCycle] || DEFAULT_MODS;
+  if (!activos.length) return Object.values(catalog);
+  return activos.map(id => catalog[id]).filter(Boolean);
+}
+
+/* ════════════════════════════════════════════
+   SIDEBAR — rendered ONCE, never replaced
+   ════════════════════════════════════════════ */
+function buildModsHtml(activeHref) {
+  return getMods().map(m => `
+    <div class="mod${activeHref === m.href ? ' active' : ''}" data-side-module="${esc(m.href)}">
+      ${icon(m.icon)}<span class="mod-label">${esc(m.label)}</span>
+      <span class="mod-badge${m.pending?' dot':''}"></span>
+    </div>`).join('');
+}
+
+function initSidebar() {
+  const user    = getUser();
+  const name    = user ? (user.nombre || user.name || 'Usuario') : 'Usuario';
+  const init    = name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+  document.getElementById('sidebar').innerHTML = `
+    <div class="brand">
+      <img src="Imagenes/norman_logo.png" alt="Norman" class="brand-logo" onerror="this.style.display='none'">
+      <div>
+        <div class="brand-name">Norman</div>
+        <div class="brand-sub">Produce</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="side-h">Operación</div>
+      <div class="mod active" id="sideHome" data-side-nav="home">
+        ${icon('layout')}<span class="mod-label">Resumen</span><span></span>
+      </div>
+      <div id="sideModsList">${buildModsHtml(null)}</div>
+    </div>
+
+    <div class="side-foot">
+      <div class="theme-toggle">
+        <button class="${activeTheme==='dark'?'on':''}" data-theme="dark">Oscuro</button>
+        <button class="${activeTheme==='light'?'on':''}" data-theme="light">Claro</button>
+      </div>
+      <div class="cycle-pill" id="cyclePill">
+        <div>
+          <div class="cycle-l">Ciclo activo</div>
+          <div class="cycle-v" id="cyclePillValue">${esc(activeCycle.replace('Ciclo ',''))}</div>
+        </div>
+        ${icon('arrow-right', 12)}
+      </div>
+      <div class="user-row" id="userRow">
+        <div class="avatar">${esc(init)}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="user-name">${esc(name)}</div>
+          <div class="user-sub">● Activo</div>
+        </div>
+        <svg class="user-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>`;
+
+  /* Wire sidebar buttons — called once */
+  document.getElementById('cyclePill').onclick = e => { e.stopPropagation(); openCycleDropdown(); };
+
+  /* Theme toggle — deshabilitado, solo modo oscuro */
+  document.querySelector('.theme-toggle').addEventListener('click', e => {
+    // bloqueado temporalmente
+    if (false) {
+    const btn = e.target.closest('[data-theme]');
+    if (!btn) return;
+    e.stopPropagation();
+    activeTheme = btn.dataset.theme;
+    localStorage.setItem(THEME_KEY, activeTheme);
+    document.documentElement.setAttribute('data-theme', activeTheme);
+    document.documentElement.classList.toggle('dark', activeTheme === 'dark');
+    document.querySelectorAll('.theme-toggle button').forEach(b => b.classList.toggle('on', b.dataset.theme === activeTheme));
+    if (currentModuleHref) {
+      const frame = document.getElementById('moduleFrame');
+      frame.classList.remove('visible');
+      const src = frame.src;
+      frame.onload = () => frame.classList.add('visible');
+      frame.src = src;
+    } else {
+      refreshHomePanel();
+    }
+    } // end if(false)
+  });
+
+  /* User row popup */
+  document.getElementById('userRow').addEventListener('click', e => {
+    e.stopPropagation();
+    const existing = document.getElementById('userPopup');
+    if (existing) { existing.remove(); document.getElementById('userRow').classList.remove('open'); return; }
+
+    const row = document.getElementById('userRow');
+    row.classList.add('open');
+    const rect = row.getBoundingClientRect();
+
+    const popup = document.createElement('div');
+    popup.className = 'user-popup';
+    popup.id = 'userPopup';
+    popup.innerHTML = `
+      <div class="user-popup-item" id="upPerfil">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Perfil
+      </div>
+      <div class="user-popup-item" id="upConfig">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configuración
+      </div>
+      <div class="user-popup-item" id="upUsuarios">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Usuarios
+      </div>
+      ${window.npIsAdmin && window.npIsAdmin() ? `
+      <div class="user-popup-item" id="upAudit" style="border-top:1px solid var(--divider);margin-top:4px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Registro de actividad
+      </div>
+      <div class="user-popup-item" id="upMigracion">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Migración de datos
+      </div>` : ''}
+      <div class="user-popup-item danger" id="upLogout" style="border-top:1px solid var(--divider);margin-top:4px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Cerrar sesión
+      </div>`;
+
+    popup.style.cssText = `left:${rect.right + 6}px; bottom:${window.innerHeight - rect.bottom}px;`;
+    document.body.appendChild(popup);
+
+    popup.querySelector('#upPerfil').onclick   = () => { popup.remove(); row.classList.remove('open'); if (window.npOpenProfileModal) window.npOpenProfileModal(); };
+    popup.querySelector('#upConfig').onclick   = () => { popup.remove(); row.classList.remove('open'); if (window.npOpenConfigModal)  window.npOpenConfigModal();  };
+    popup.querySelector('#upUsuarios').onclick = () => { popup.remove(); row.classList.remove('open'); if (window.npOpenUsersModal)   window.npOpenUsersModal();   };
+    const upAudit = popup.querySelector('#upAudit');
+    if (upAudit) upAudit.onclick = () => { popup.remove(); row.classList.remove('open'); if (window.npOpenAuditModal) window.npOpenAuditModal(); };
+    const upMig = popup.querySelector('#upMigracion');
+    if (upMig) upMig.onclick = () => { popup.remove(); row.classList.remove('open'); window.open('migracion.html', '_blank'); };
+    popup.querySelector('#upLogout').onclick   = () => { if (window.npLogout) window.npLogout(); else { sessionStorage.clear(); location.href = 'index.html'; } };
+
+    setTimeout(() => document.addEventListener('click', function closePopup() {
+      popup.remove(); row.classList.remove('open');
+      document.removeEventListener('click', closePopup);
+    }), 0);
+  });
+
+  /* Module clicks — delegated on sidebar */
+  document.getElementById('sidebar').addEventListener('click', e => {
+    const modEl = e.target.closest('[data-side-module]');
+    if (modEl) { showModule(modEl.dataset.sideModule); return; }
+
+    const homeEl = e.target.closest('[data-side-nav="home"]');
+    if (homeEl) { currentHomeView = 'home'; showHome(); return; }
+  });
+}
+
+/* ── Update sidebar active state (no DOM replacement) ── */
+function updateSidebarActive(activeHref) {
+  const sideHome = document.getElementById('sideHome');
+  if (sideHome) sideHome.classList.toggle('active', activeHref === null);
+  document.querySelectorAll('[data-side-module]').forEach(el => {
+    el.classList.toggle('active', el.dataset.sideModule === activeHref);
+  });
+}
+
+/* ── Refresh mods list when cycle changes ── */
+function refreshSidebarMods() {
+  const list = document.getElementById('sideModsList');
+  if (list) list.innerHTML = buildModsHtml(currentModuleHref);
+  const pillVal = document.getElementById('cyclePillValue');
+  if (pillVal) pillVal.textContent = activeCycle.replace('Ciclo ','');
+}
+
+/* ════════════════════════════════════════════
+   NAVIGATION — home vs module
+   ════════════════════════════════════════════ */
+function showHome(pushState = true) {
+  currentModuleHref = null;
+  const homePanel = document.getElementById('homePanel');
+  const frame     = document.getElementById('moduleFrame');
+  const spinner   = document.getElementById('moduleSpinner');
+
+  if (_frameLoadTimer) { clearTimeout(_frameLoadTimer); _frameLoadTimer = null; }
+  frame.onload = null;
+
+  spinner.classList.remove('show');
+  homePanel.classList.remove('hidden');
+  homePanel.innerHTML = renderContent(currentHomeView);
+  bindTopbarButtons();
+  updateBellBadge();
+
+  frame.classList.remove('visible');
+  setTimeout(() => { if (!frame.classList.contains('visible')) frame.src = 'about:blank'; }, 250);
+
+  updateSidebarActive(null);
+  homePanel.scrollTop = 0;
+
+  if (pushState) history.pushState({ view: 'home' }, '', location.pathname);
+
+  fetchDashData().then(() => {
+    if (currentModuleHref === null) refreshHomePanel();
+  });
+}
+
+function showModule(href, pushState = true) {
+  if (currentModuleHref === href) return;
+  currentModuleHref = href;
+
+  const homePanel = document.getElementById('homePanel');
+  const frame     = document.getElementById('moduleFrame');
+  const spinner   = document.getElementById('moduleSpinner');
+
+  homePanel.classList.add('hidden');
+  frame.classList.remove('visible');
+  spinner.classList.add('show');
+
+  if (_frameLoadTimer) { clearTimeout(_frameLoadTimer); _frameLoadTimer = null; }
+  frame.onload = () => {
+    const expectedHref = href;
+    _frameLoadTimer = setTimeout(() => {
+      _frameLoadTimer = null;
+      if (currentModuleHref === expectedHref) {
+        spinner.classList.remove('show');
+        frame.classList.add('visible');
+      }
+    }, 30);
+  };
+  frame.src = href;
+
+  updateSidebarActive(href);
+  document.getElementById('cycleDropdown')?.remove();
+
+  if (pushState) history.pushState({ view: 'module', href }, '', '?m=' + encodeURIComponent(href));
+}
+
+function refreshHomePanel() {
+  if (currentModuleHref !== null) return;
+  document.getElementById('homePanel').innerHTML = renderContent(currentHomeView);
+  bindTopbarButtons();
+  updateBellBadge();
+}
+
+function bindTopbarButtons() {
+  const search = document.getElementById('npSearchTrigger');
+  const bell   = document.getElementById('npBellBtn');
+  const cal    = document.getElementById('npCalBtn');
+  if (search) search.addEventListener('click', openSearch);
+  if (bell)   bell.addEventListener('click', openNotifPanel);
+  if (cal)    cal.addEventListener('click', openCalendario);
+}
+
+/* ── Home panel click delegation (crop nav + module links) ── */
+document.getElementById('homePanel').addEventListener('click', e => {
+  /* Crop / back navigation */
+  const navEl = e.target.closest('[data-nav]');
+  if (navEl) {
+    currentHomeView = navEl.dataset.nav;
+    showHome();
+    return;
+  }
+  /* Module links inside home view → load in iframe */
+  const linkEl = e.target.closest('a[href]');
+  if (linkEl) {
+    const href = linkEl.getAttribute('href');
+    if (href && !href.startsWith('http') && !href.startsWith('#') && href.toLowerCase().endsWith('.html')) {
+      e.preventDefault();
+      showModule(href);
+    }
+  }
+});
+
+/* ════════════════════════════════════════════
+   RENDER FUNCTIONS (home / crop)
+   ════════════════════════════════════════════ */
+function renderContent(view) {
+  if (view.startsWith('crop:')) return renderCrop(view.slice(5));
+  return renderHome();
+}
+
+function renderDieselMini() {
+  const d  = getDiesel();
+  const tC = d.cargas.reduce((s,x)=>s+(parseFloat(x.litros)||0),0);
+  const tS = d.suministros.reduce((s,x)=>s+(parseFloat(x.litros)||0),0);
+  const stk = tC - tS;
+  const pct = tC > 0 ? Math.max(0,Math.min(100,(stk/tC)*100)) : 0;
+  const trac = d.suministros.filter(r=>r.tipo==='tractor').reduce((s,r)=>s+(parseFloat(r.litros)||0),0);
+  const veh  = d.suministros.filter(r=>r.tipo==='vehiculo').reduce((s,r)=>s+(parseFloat(r.litros)||0),0);
+  const sp   = d.cargas.filter(c=>!c.precio).length;
+  const bc   = pct<20?'var(--danger)':pct<40?'var(--warn)':'var(--accent)';
+  if (tC===0) return '<div class="empty">Sin registros de diésel. <a href="Diesel.html" style="color:var(--accent)">Ir a módulo →</a></div>';
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:4px">
+      <div>
+        <div class="stat-l">Stock pipa</div>
+        <div class="stat-v" style="font-size:16px;color:${pct<20?'var(--danger)':'var(--text)'}">${fmtL(stk)}</div>
+        <div class="progress" style="margin-top:6px"><div class="progress-f" style="width:${pct.toFixed(1)}%;background:${bc}"></div></div>
+      </div>
+      <div>
+        <div class="stat-l">Total cargado</div>
+        <div class="stat-v" style="font-size:16px">${fmtL(tC)}</div>
+        <div class="stat-sub">${d.cargas.length} carga${d.cargas.length!==1?'s':''}</div>
+      </div>
+      <div>
+        <div class="stat-l">Tractores</div>
+        <div class="stat-v" style="font-size:16px">${fmtL(trac)}</div>
+        <div class="stat-sub">${d.suministros.filter(r=>r.tipo==='tractor').length} suministros</div>
+      </div>
+      <div>
+        <div class="stat-l">Vehículos</div>
+        <div class="stat-v" style="font-size:16px">${fmtL(veh)}</div>
+        <div class="stat-sub">${d.suministros.filter(r=>r.tipo==='vehiculo').length} suministros</div>
+      </div>
+    </div>
+    ${sp>0?`<div style="margin-top:8px;padding:8px 10px;background:var(--inset);border-radius:6px;font-size:10.5px;color:var(--warn)">${icon('bell',11)} ${sp} carga${sp>1?'s':''} sin precio capturado</div>`:''}`;
+}
+
+function renderGastoOpMini() {
+  const cats = (getGastos().categorias || []);
+  const aggMap = {};
+  cats.filter(c => c.area === 'Operación').forEach(c => {
+    const cultivo = (c.cultivo && c.cultivo !== 'Todos') ? c.cultivo : 'General';
+    const key = cultivo + '||' + (c.categoria || 'Otros');
+    if (!aggMap[key]) aggMap[key] = { cultivo, cat: c.categoria || 'Otros', invertido: 0, pagado: 0 };
+    aggMap[key].invertido += parseFloat(c.invertido) || 0;
+    aggMap[key].pagado    += parseFloat(c.pagado) || 0;
+  });
+  const rows = Object.values(aggMap).sort((a,b) => b.invertido - a.invertido).slice(0, 8);
+  const opTotal = rows.reduce((s,r) => s + r.invertido, 0);
+  if (!rows.length) return '<div class="empty">Sin registros operacionales</div>';
+  return `<div style="margin-top:4px;">` + rows.map(r => {
+    const pct = opTotal > 0 ? r.invertido / opTotal : 0;
+    const pctBar = Math.round(pct * 100);
+    return `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);">
+      <div style="flex:1;min-width:0;overflow:hidden;">
+        <div style="font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.cat)}</div>
+        <div style="font-size:10px;color:var(--label);">${esc(r.cultivo)}</div>
+      </div>
+      <div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--accent);white-space:nowrap;">${fmtM(r.invertido)}</div>
+      <div style="width:50px;background:var(--inset);border-radius:3px;height:5px;flex-shrink:0;"><div style="width:${pctBar}%;background:var(--accent);border-radius:3px;height:5px;"></div></div>
+      <div style="font-size:10px;color:var(--label);width:28px;text-align:right;">${pctBar}%</div>
+    </div>`;
+  }).join('') + `<div style="display:flex;justify-content:space-between;padding-top:6px;font-size:11px;font-weight:700;">
+    <span>TOTAL OP.</span><span style="color:var(--accent);font-family:'JetBrains Mono',monospace;">${fmtM(opTotal)}</span>
+  </div></div>`;
+}
+
+function renderPresupuestoMini() {
+  const cfg = getConfig();
+  const cultivos = ((cfg.ciclos || {})[activeCycle] || {}).cultivos || [];
+  const cats = (getGastos().categorias || []);
+  const byCult = {};
+  cats.forEach(c => {
+    const k = (c.cultivo && c.cultivo !== 'Todos') ? c.cultivo : '__general__';
+    if (!byCult[k]) byCult[k] = 0;
+    byCult[k] += parseFloat(c.invertido) || 0;
+  });
+  const rows = cultivos.filter(c => c.nombre && c.presupuesto > 0).map(c => {
+    const gasto = byCult[c.nombre] || 0;
+    const disp = c.presupuesto - gasto;
+    const pct = gasto / c.presupuesto;
+    const pctBar = Math.min(Math.round(pct * 100), 100);
+    const color = pct >= 1 ? 'var(--danger)' : pct >= 0.85 ? 'var(--warn)' : 'var(--accent)';
+    return { nombre: c.nombre, presupuesto: c.presupuesto, gasto, disp, pctBar, color };
+  });
+  if (!rows.length) return '<div class="empty">Sin presupuesto asignado. Configura en <a href="#" onclick="if(window.npOpenConfigModal)window.npOpenConfigModal()" style="color:var(--accent)">Configuración →</a></div>';
+  return `<div style="margin-top:4px;">` + rows.map(r => `
+    <div style="padding:6px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:11px;font-weight:600;">${esc(r.nombre)}</span>
+        <span style="font-size:10.5px;font-family:'JetBrains Mono',monospace;color:${r.color};">${r.pctBar}% · ${fmtM(r.gasto)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="flex:1;background:var(--inset);border-radius:3px;height:6px;"><div style="width:${r.pctBar}%;background:${r.color};border-radius:3px;height:6px;"></div></div>
+        <span style="font-size:10px;color:var(--label);white-space:nowrap;">${fmtM(r.disp)} disp.</span>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+/* ══════════════════════════════════════════════
+   SEARCH
+══════════════════════════════════════════════ */
+function buildSearchIndex() {
+  const idx = [];
+  const cfg = getConfig();
+  const cultivos = ((cfg.ciclos || {})[activeCycle] || {}).cultivos || [];
+  cultivos.forEach(c => {
+    if (c.nombre) idx.push({ type: 'cultivo', label: c.nombre, sub: `${c.hectareas||0} ha · Lote ${c.block||'—'}`, href: null, nav: 'home' });
+  });
+  const cats = (getGastos().categorias || []);
+  const catsSeen = new Set();
+  cats.forEach(c => {
+    const k = (c.categoria||'') + '|' + (c.cultivo||'');
+    if (!catsSeen.has(k)) {
+      catsSeen.add(k);
+      idx.push({ type: 'gasto', label: c.categoria || '—', sub: `Cultivo: ${c.cultivo||'General'} · ${c.area||''}`, href: 'Gastos_2627.html' });
+    }
+    if (c.proveedor && !catsSeen.has('prov|'+c.proveedor)) {
+      catsSeen.add('prov|'+c.proveedor);
+      idx.push({ type: 'proveedor', label: c.proveedor, sub: `Proveedor · ${c.categoria||''}`, href: 'Gastos_2627.html' });
+    }
+  });
+  const ins = getInsumos();
+  (ins.productos || ins.insumos || []).forEach(p => {
+    const name = p.nombre || p.producto || p.name;
+    if (name) idx.push({ type: 'insumo', label: name, sub: `Insumo · stock: ${p.stock||p.cantidad||0}`, href: 'Insumos.html' });
+  });
+  return idx;
+}
+
+const SEARCH_TYPE_ICON = { cultivo:'leaf', gasto:'receipt', proveedor:'users', insumo:'package' };
+const SEARCH_TYPE_LABEL = { cultivo:'Cultivos', gasto:'Gastos', proveedor:'Proveedores', insumo:'Insumos' };
+
+function openSearch() {
+  if (document.getElementById('npSearchOverlay')) return;
+  const idx = buildSearchIndex();
+  const overlay = document.createElement('div');
+  overlay.className = 'np-search-overlay';
+  overlay.id = 'npSearchOverlay';
+  overlay.innerHTML = `
+    <div class="np-search-box">
+      <div class="np-search-input-wrap">
+        ${icon('search', 14)}
+        <input class="np-search-input" id="npSearchInput" placeholder="Buscar cultivo, gasto, proveedor, insumo…" autocomplete="off">
+        <span class="np-search-kbd">ESC</span>
+      </div>
+      <div class="np-search-results" id="npSearchResults">
+        <div class="np-search-empty">Escribe para buscar…</div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const input = overlay.querySelector('#npSearchInput');
+  const results = overlay.querySelector('#npSearchResults');
+  input.focus();
+
+  function doSearch(q) {
+    q = q.trim().toLowerCase();
+    if (!q) { results.innerHTML = '<div class="np-search-empty">Escribe para buscar…</div>'; return; }
+    const hits = idx.filter(r => r.label.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q)).slice(0, 20);
+    if (!hits.length) { results.innerHTML = '<div class="np-search-empty">Sin resultados para "<b>' + esc(q) + '</b>"</div>'; return; }
+    const grouped = {};
+    hits.forEach(h => { if (!grouped[h.type]) grouped[h.type] = []; grouped[h.type].push(h); });
+    results.innerHTML = Object.entries(grouped).map(([type, items]) =>
+      `<div class="np-search-section">${SEARCH_TYPE_LABEL[type]||type}</div>` +
+      items.map(r => `<div class="np-search-item" data-href="${r.href||''}" data-nav="${r.nav||''}">
+        <div class="np-search-icon">${icon(SEARCH_TYPE_ICON[r.type]||'search', 12)}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="np-search-label">${esc(r.label)}</div>
+          <div class="np-search-sub">${esc(r.sub)}</div>
+        </div>
+        <div class="np-search-arrow">→</div>
+      </div>`).join('')
+    ).join('');
+    results.querySelectorAll('.np-search-item').forEach(el => {
+      el.addEventListener('click', () => {
+        overlay.remove();
+        const href = el.dataset.href;
+        const nav  = el.dataset.nav;
+        if (href) showModule(href);
+        else if (nav) { currentHomeView = nav; showHome(); }
+      });
+    });
+  }
+
+  input.addEventListener('input', e => doSearch(e.target.value));
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.addEventListener('keydown', function esc(e) {
+    if (e.key === 'Escape') { overlay.remove(); document.removeEventListener('keydown', esc); }
+  });
+}
+
+/* ══════════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════════ */
+function buildNotifications() {
+  const notifs = [];
+  const cfg = getConfig();
+  const cultivos = ((cfg.ciclos || {})[activeCycle] || {}).cultivos || [];
+  const gastos = getGastos();
+  const cats = gastos.categorias || [];
+
+  // Pagos pendientes por cultivo
+  const byCult = {};
+  cats.forEach(c => {
+    const k = c.cultivo || 'General';
+    if (!byCult[k]) byCult[k] = 0;
+    byCult[k] += Math.max(0, (parseFloat(c.invertido)||0) - (parseFloat(c.pagado)||0));
+  });
+  Object.entries(byCult).forEach(([cult, pend]) => {
+    if (pend > 0) notifs.push({ level: 'warn', msg: `${cult}: ${fmtM(pend)} pendiente de pago`, href: 'Gastos_2627.html' });
+  });
+
+  // Stock bajo de insumos
+  const ins = getInsumos();
+  (ins.productos || ins.insumos || []).forEach(p => {
+    const nombre = p.nombre || p.producto || p.name || '';
+    const stock = parseFloat(p.stock || p.cantidad || 0);
+    const min   = parseFloat(p.minimo || p.stock_min || 0);
+    if (min > 0 && stock <= min) notifs.push({ level: 'danger', msg: `Stock crítico: ${nombre} (${stock} ${p.unidad||'u'})`, href: 'Insumos.html' });
+  });
+
+  // Presupuesto al límite
+  const byCultGasto = {};
+  cats.forEach(c => {
+    const k = (c.cultivo && c.cultivo !== 'Todos') ? c.cultivo : null;
+    if (!k) return;
+    if (!byCultGasto[k]) byCultGasto[k] = 0;
+    byCultGasto[k] += parseFloat(c.invertido) || 0;
+  });
+  cultivos.forEach(c => {
+    if (!c.presupuesto || !c.nombre) return;
+    const gasto = byCultGasto[c.nombre] || 0;
+    const pct = gasto / c.presupuesto;
+    if (pct >= 1) notifs.push({ level: 'danger', msg: `${c.nombre}: presupuesto excedido (${Math.round(pct*100)}%)`, href: 'Gastos_2627.html' });
+    else if (pct >= 0.85) notifs.push({ level: 'warn', msg: `${c.nombre}: ${Math.round(pct*100)}% del presupuesto ejecutado`, href: 'Gastos_2627.html' });
+  });
+
+  // DDS muy avanzado
+  cultivos.forEach(c => {
+    if (!c.fechaSiembra || !c.nombre) return;
+    const dds = window.npCalcDDS ? window.npCalcDDS(c.fechaSiembra) : null;
+    const yaCosechado = c.fechaCosecha ? diffDays(c.fechaCosecha) >= 0 : false;
+    if (!yaCosechado && dds !== null && dds >= 110) notifs.push({ level: 'info', msg: `${c.nombre}: DDS ${dds} — cerca de cosecha`, href: null });
+  });
+
+  return notifs;
+}
+
+function updateBellBadge() {
+  const notifs = buildNotifications();
+  const badge = document.getElementById('npBellBadge');
+  if (!badge) return;
+  if (notifs.length > 0) {
+    badge.style.display = 'grid';
+    badge.textContent = notifs.length > 9 ? '9+' : notifs.length;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function openNotifPanel() {
+  const existing = document.getElementById('npNotifPanel');
+  if (existing) { existing.remove(); return; }
+  const notifs = buildNotifications();
+  const panel = document.createElement('div');
+  panel.className = 'np-notif-panel';
+  panel.id = 'npNotifPanel';
+  panel.innerHTML = `
+    <div class="np-notif-hdr">
+      <span class="np-notif-title">Alertas · ${notifs.length}</span>
+      <span class="np-notif-clear" id="npNotifClose">Cerrar</span>
+    </div>
+    <div class="np-notif-list">
+      ${notifs.length ? notifs.map(n => `
+        <div class="np-notif-item">
+          <div class="np-notif-dot ${n.level}"></div>
+          <div class="np-notif-body">
+            <div class="np-notif-msg">${esc(n.msg)}</div>
+            ${n.href ? `<a class="np-notif-link" href="${n.href}">Ver detalle →</a>` : ''}
+          </div>
+        </div>`).join('')
+      : '<div class="np-notif-empty">Sin alertas activas ✓</div>'}
+    </div>`;
+  document.body.appendChild(panel);
+  panel.querySelector('#npNotifClose').addEventListener('click', () => panel.remove());
+  setTimeout(() => document.addEventListener('click', function outside(e) {
+    if (!panel.contains(e.target) && e.target.id !== 'npBellBtn') { panel.remove(); document.removeEventListener('click', outside); }
+  }), 50);
+}
+
+/* ══════════════════════════════════════════════
+   CALENDARIO GANTT
+══════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════
+   CALENDARIO MENSUAL CON EVENTOS
+══════════════════════════════════════════════ */
+const CAL_TIPOS = {
+  'Aplicación':     '#e97f6b',
+  'Riego':          '#8ecae6',
+  'Fertilización':  '#7bc36f',
+  'Visita':         '#e5c16e',
+  'Otro':           '#a8a8a8',
+};
+const CAL_CULTIVO_COLORS = ['#7BC36F','#E5C16E','#E97F6B','#8ecae6','#a8dadc','#c9a78a','#b5a0d8'];
+
+let _calEvts   = [];
+let _calMonth  = new Date();
+let _calSelDay = null;
+let _calCultivos = [];
+let _calShowForm = false;
+let _calEditId   = null;
+
+function _calDayKey(d) { return d.toISOString().slice(0,10); }
+function _calCultivoColor(nombre) {
+  const idx = _calCultivos.findIndex(c => c === nombre);
+  return CAL_CULTIVO_COLORS[idx >= 0 ? idx % CAL_CULTIVO_COLORS.length : CAL_CULTIVO_COLORS.length-1];
+}
+function _calTipoColor(tipo) { return CAL_TIPOS[tipo] || '#a8a8a8'; }
+function _calUid() { return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function _calFmtDay(dateStr) {
+  const d = new Date(dateStr+'T12:00:00');
+  return d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+}
+
+async function _calLoadEvts() {
+  const lsKey = 'np_cal_evts_' + cycleId();
+  try {
+    const r = await fetch(`${API_BASE}/blob/${cycleId()}/calendario`);
+    if (r.ok) {
+      const j = await r.json();
+      _calEvts = j.eventos || [];
+      localStorage.setItem(lsKey, JSON.stringify(_calEvts));
+      return;
+    }
+  } catch {}
+  try { _calEvts = JSON.parse(localStorage.getItem(lsKey)) || []; } catch { _calEvts = []; }
+}
+
+async function _calSaveEvts() {
+  const lsKey = 'np_cal_evts_' + cycleId();
+  localStorage.setItem(lsKey, JSON.stringify(_calEvts));
+  try {
+    await fetch(`${API_BASE}/blob/${cycleId()}/calendario`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventos: _calEvts }),
+    });
+  } catch {}
+}
+
+function _calRenderGrid() {
+  const y = _calMonth.getFullYear(), m = _calMonth.getMonth();
+  const firstDay = new Date(y, m, 1);
+  const lastDay  = new Date(y, m+1, 0);
+  const today    = _calDayKey(new Date());
+
+  // Lunes = 0
+  let startDow = firstDay.getDay() - 1; if (startDow < 0) startDow = 6;
+
+  const evtsByDay = {};
+  _calEvts.forEach(e => { (evtsByDay[e.fecha] = evtsByDay[e.fecha] || []).push(e); });
+
+  const label = firstDay.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
+  document.getElementById('npCalMonthLbl').textContent = label.charAt(0).toUpperCase()+label.slice(1);
+
+  let cells = '';
+  // Celdas vacías antes del 1
+  for (let i = 0; i < startDow; i++) cells += `<div class="np-mcal-cell other-month"><span class="np-mcal-dn"></span></div>`;
+  // Días del mes
+  for (let d = 1; d <= lastDay.getDate(); d++) {
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evts = evtsByDay[dateStr] || [];
+    const isToday = dateStr === today;
+    const isSel   = dateStr === _calSelDay;
+    const dots = evts.slice(0,4).map(e => `<div class="np-mcal-dot" style="background:${_calTipoColor(e.tipo)};" title="${esc(e.tipo)}"></div>`).join('');
+    cells += `<div class="np-mcal-cell${isToday?' today':''}${isSel?' selected':''}" onclick="_calSelectDay('${dateStr}')">
+      <span class="np-mcal-dn">${d}</span>
+      <div class="np-mcal-dots">${dots}</div>
+    </div>`;
+  }
+  document.getElementById('npCalGrid').innerHTML = cells;
+
+  // Leyenda tipos usados
+  const tiposUsados = [...new Set(_calEvts.map(e=>e.tipo))];
+  document.getElementById('npCalLegend').innerHTML = tiposUsados.map(t =>
+    `<div class="np-mcal-leg"><div class="np-mcal-leg-dot" style="background:${_calTipoColor(t)};"></div>${esc(t)}</div>`
+  ).join('');
+}
+
+function _calSelectDay(dateStr) {
+  _calSelDay   = dateStr;
+  _calShowForm = false;
+  _calEditId   = null;
+  _calRenderGrid();
+  _calRenderDetail();
+}
+
+function _calRenderDetail() {
+  const panel = document.getElementById('npCalDetail');
+  if (!_calSelDay) {
+    panel.innerHTML = `<div class="np-mcal-empty">Selecciona un día para ver o agregar eventos</div>`;
+    return;
+  }
+  const evts = _calEvts.filter(e => e.fecha === _calSelDay);
+  const titleHtml = `<div class="np-mcal-day-title">${_calFmtDay(_calSelDay)}</div>`;
+
+  const evtsHtml = evts.length ? evts.map(e => `
+    <div class="np-mcal-evt" style="border-left-color:${_calTipoColor(e.tipo)};">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="np-mcal-evt-tipo" style="color:${_calTipoColor(e.tipo)};">${esc(e.tipo)}</span>
+        ${e.realizado ? '<span class="np-mcal-badge-realizado">✓ Realizado</span>' : ''}
+      </div>
+      ${e.cultivo ? `<div class="np-mcal-evt-cultivo">${esc(e.cultivo)}</div>` : ''}
+      ${e.nota ? `<div class="np-mcal-evt-nota">${esc(e.nota)}</div>` : ''}
+      <div class="np-mcal-evt-actions">
+        <button class="np-mcal-btn-sm" onclick="_calToggleRealizado('${e.id}')">${e.realizado?'Desmarcar':'Marcar realizado'}</button>
+        <button class="np-mcal-btn-sm" onclick="_calEditEvt('${e.id}')">Editar</button>
+        <button class="np-mcal-btn-sm np-mcal-btn-del" onclick="_calDeleteEvt('${e.id}')">Eliminar</button>
+      </div>
+    </div>`).join('')
+  : `<div class="np-mcal-empty">Sin eventos este día</div>`;
+
+  const cultivoOpts = _calCultivos.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  const tipoOpts    = Object.keys(CAL_TIPOS).map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+
+  let editEvt = _calEditId ? _calEvts.find(e=>e.id===_calEditId) : null;
+
+  const formHtml = _calShowForm ? `
+    <div class="np-mcal-form" id="npCalForm">
+      <div style="font-size:12px;font-weight:700;color:var(--text);">${_calEditId ? 'Editar evento' : 'Nuevo evento'}</div>
+      <label>Tipo
+        <select id="calFTipo">${tipoOpts}</select>
+      </label>
+      <label>Cultivo
+        <select id="calFCultivo"><option value="">— General —</option>${cultivoOpts}</select>
+      </label>
+      <label>Nota
+        <textarea id="calFNota" placeholder="Describe el evento, producto, dosis…"></textarea>
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:8px;cursor:pointer;">
+        <input type="checkbox" id="calFRealizado"> Ya realizado
+      </label>
+      <div style="display:flex;gap:8px;">
+        <button onclick="_calSaveForm()" style="flex:1;padding:7px;background:var(--primary,#7bc36f);color:#000;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">Guardar</button>
+        <button onclick="_calCancelForm()" style="padding:7px 14px;background:none;border:1px solid var(--divider);border-radius:6px;font-size:12px;color:var(--label);cursor:pointer;">Cancelar</button>
+      </div>
+    </div>` : `
+    <button onclick="_calOpenForm()" style="width:100%;padding:8px;background:none;border:1px dashed var(--divider);border-radius:8px;color:var(--label);font-size:12px;cursor:pointer;">+ Agregar evento</button>`;
+
+  panel.innerHTML = titleHtml + evtsHtml + formHtml;
+
+  if (_calShowForm && editEvt) {
+    document.getElementById('calFTipo').value      = editEvt.tipo    || 'Aplicación';
+    document.getElementById('calFCultivo').value   = editEvt.cultivo || '';
+    document.getElementById('calFNota').value      = editEvt.nota    || '';
+    document.getElementById('calFRealizado').checked = !!editEvt.realizado;
+  }
+}
+
+function _calOpenForm() { _calShowForm = true; _calEditId = null; _calRenderDetail(); }
+function _calCancelForm() { _calShowForm = false; _calEditId = null; _calRenderDetail(); }
+
+function _calEditEvt(id) {
+  _calEditId   = id;
+  _calShowForm = true;
+  _calRenderDetail();
+}
+
+async function _calSaveForm() {
+  const tipo      = document.getElementById('calFTipo').value;
+  const cultivo   = document.getElementById('calFCultivo').value;
+  const nota      = document.getElementById('calFNota').value.trim();
+  const realizado = document.getElementById('calFRealizado').checked;
+  if (_calEditId) {
+    const e = _calEvts.find(x=>x.id===_calEditId);
+    if (e) Object.assign(e, { tipo, cultivo, nota, realizado });
+  } else {
+    _calEvts.push({ id: _calUid(), fecha: _calSelDay, tipo, cultivo, nota, realizado });
+  }
+  await _calSaveEvts();
+  _calShowForm = false; _calEditId = null;
+  _calRenderGrid(); _calRenderDetail();
+}
+
+async function _calDeleteEvt(id) {
+  if (!confirm('¿Eliminar este evento?')) return;
+  _calEvts = _calEvts.filter(e => e.id !== id);
+  await _calSaveEvts();
+  _calRenderGrid(); _calRenderDetail();
+}
+
+async function _calToggleRealizado(id) {
+  const e = _calEvts.find(x=>x.id===id);
+  if (e) e.realizado = !e.realizado;
+  await _calSaveEvts();
+  _calRenderGrid(); _calRenderDetail();
+}
+
+async function openCalendario() {
+  if (document.getElementById('npCalOverlay')) return;
+  const cfg = getConfig();
+  _calCultivos = (((cfg.ciclos||{})[activeCycle]||{}).cultivos||[]).map(c=>c.nombre).filter(Boolean);
+  _calMonth  = new Date(); _calMonth.setDate(1);
+  _calSelDay = _calDayKey(new Date());
+  _calShowForm = false; _calEditId = null;
+
+  await _calLoadEvts();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'np-cal-overlay';
+  overlay.id = 'npCalOverlay';
+  overlay.innerHTML = `
+    <div class="np-cal-box">
+      <div class="np-cal-hdr">
+        <span class="np-cal-title">${icon('calendar',14)} Calendario · ${esc(activeCycle)}</span>
+        <button class="np-cal-close" id="npCalClose">${icon('x',14)}</button>
+      </div>
+      <div class="np-mcal-wrap">
+        <div class="np-mcal-left">
+          <div class="np-mcal-nav">
+            <button class="np-mcal-nav-btn" onclick="_calMonth.setMonth(_calMonth.getMonth()-1);_calRenderGrid();">&#8249;</button>
+            <span class="np-mcal-month-lbl" id="npCalMonthLbl"></span>
+            <button class="np-mcal-nav-btn" onclick="_calMonth.setMonth(_calMonth.getMonth()+1);_calRenderGrid();">&#8250;</button>
+          </div>
+          <div class="np-mcal-wdays"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="np-mcal-grid" id="npCalGrid"></div>
+          <div class="np-mcal-legend" id="npCalLegend"></div>
+        </div>
+        <div class="np-mcal-right" id="npCalDetail"></div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#npCalClose').addEventListener('click', () => overlay.remove());
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+
+  _calRenderGrid();
+  _calRenderDetail();
+}
+
+function renderHome() {
+  const crops  = buildCrops();
+  const pend   = buildPendientes();
+  const stock  = buildStock();
+  const flow   = buildFlow();
+  const kpis   = buildCycleKpis();
+
+  const genCats = (getGastos().categorias || []).filter(c => c.cultivo === 'Generales' || c.cultivo === 'Todos');
+  const genInv  = genCats.reduce((s, c) => s + (parseFloat(c.invertido) || 0), 0);
+  const genPag  = genCats.reduce((s, c) => s + (parseFloat(c.pagado)    || 0), 0);
+  const genPend = genInv - genPag;
+  const genPct  = genInv > 0 ? Math.min(100, (genPag / genInv) * 100) : 0;
+  const user   = getUser();
+  const uname  = user ? (user.nombre||user.name||'Usuario') : 'Usuario';
+  const hora   = new Date().getHours();
+  const saludo = hora<12?'Buenos días':hora<19?'Buenas tardes':'Buenas noches';
+
+  const cropsHtml = crops.length ? crops.map(c=>`
+    <div class="crop" data-nav="crop:${esc(c.id)}" style="--ca:${CA[c.accent]||'var(--accent)'}">
+      <div class="crop-h">
+        <div>
+          <div class="crop-name">${esc(c.nombre)}</div>
+          <div class="crop-meta">${c.ha} ha · ${c.plot!=='—'?'Lote '+esc(c.plot)+' · ':''}${esc(c.sownAt)}</div>
+        </div>
+        <div class="crop-stage" style="${c.cosechado?'color:var(--warn)':''}">${c.cosechado ? '✔ Cosechado' : c.dds+' DDS'}</div>
+      </div>
+      <div class="progress"><div class="progress-f" style="width:${c.cosechado?'100':Math.min(100,(c.dds/365)*100).toFixed(1)}%;${c.cosechado?'background:var(--warn)':''}"></div></div>
+      <div class="crop-grid">
+        <div class="kpi-cell" data-k="dds"><div class="stat-l">DDS</div><div class="stat-v" style="${c.cosechado?'color:var(--warn)':''}">${c.dds}</div><div class="stat-sub">${c.cosechado?'ciclo completo':'días desde siembra'}</div></div>
+        <div class="kpi-cell" data-k="cost"><div class="stat-l">Costo / ha</div><div class="stat-v ${c.costHa===0?'muted':''}">${c.costHa>0?fmtM2(c.costHa):'—'}</div><div class="stat-sub">${c.costHa>0?fmtM(c.costoTotal)+' total':'sin gastos'}</div></div>
+        <div class="kpi-cell" data-k="total"><div class="stat-l">Total ciclo</div><div class="stat-v ${c.costoTotal===0?'muted':''}" style="font-size:14px">${c.costoTotal>0?fmtM(c.costoTotal):'—'}</div><div class="stat-sub">acumulado</div></div>
+        <div class="kpi-cell" data-k="ha"><div class="stat-l">Hectáreas</div><div class="stat-v" style="font-size:14px">${c.ha}</div><div class="stat-sub">has cultivadas</div></div>
+      </div>
+    </div>`).join('')
+  : `<div class="card" style="grid-column:1/-1"><div class="empty">No hay cultivos en ${esc(activeCycle)}. Usa Configuración para agregar uno.</div></div>`;
+
+  const pendHtml = pend.length ? pend.map(p=>`
+    <div class="pend-row">
+      <div class="pend-dot ${p.severity}"></div>
+      <div class="pend-l">${esc(p.label)}</div>
+      <div class="pend-d">${p.days===0?'hoy':p.days+'d'}</div>
+    </div>`).join('')
+  : '<div class="empty">Sin alertas urgentes</div>';
+
+  const stockHtml = stock.map(s=>{
+    const pct   = s.min>0 ? Math.min(100,(s.current/s.min)*100) : 100;
+    const color = s.status==='critical'?'var(--danger)':s.status==='warn'?'var(--warn)':'var(--accent)';
+    const valStr = Number(s.current).toLocaleString('es-MX',{maximumFractionDigits:1})+'/'+s.min+' '+s.unit;
+    return `<div class="stock-row">
+      <div style="flex:1">
+        <div class="stock-name">${esc(s.item)}</div>
+        <div class="stock-bar"><div class="stock-bar-f" style="width:${pct.toFixed(1)}%;background:${color}"></div></div>
+      </div>
+      <div class="stock-val ${s.status}">${valStr}</div>
+    </div>`;
+  }).join('');
+
+  const flowHtml = flow.gastosTotal>0 ? `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px">
+      <div>
+        <div class="stat-l">Total invertido</div>
+        <div class="stat-v" style="color:var(--warn)">${fmtM(flow.gastosTotal)}</div>
+        <div class="progress" style="margin-top:6px"><div class="progress-f" style="width:${Math.min(100,(flow.gastosPag/flow.gastosTotal)*100).toFixed(1)}%;background:var(--accent)"></div></div>
+        <div class="stat-sub" style="margin-top:3px">pagado: ${fmtM(flow.gastosPag)}</div>
+      </div>
+      <div>
+        <div class="stat-l">Por pagar</div>
+        <div class="stat-v" style="color:var(--danger)">${fmtM(flow.porPagar)}</div>
+        <div class="progress" style="margin-top:6px"><div class="progress-f" style="width:${Math.min(100,(flow.porPagar/flow.gastosTotal)*100).toFixed(1)}%;background:var(--danger)"></div></div>
+        <div class="stat-sub" style="margin-top:3px">${flow.credPend} factura${flow.credPend!==1?'s':''} crédito</div>
+      </div>
+    </div>
+    <div style="margin-top:8px;padding:10px;background:var(--inset);border-radius:6px;display:flex;justify-content:space-between;align-items:center">
+      <div><div class="stat-l">Pagado</div><div class="stat-v" style="font-size:16px;color:var(--accent)">${fmtM(flow.gastosPag)}</div></div>
+      <div style="text-align:right"><div class="stat-l">${flow.credPend} cxp pendientes</div><div class="stat-sub" style="color:var(--warn)">por liquidar</div></div>
+    </div>`
+  : '<div class="empty">Sin gastos registrados en este ciclo</div>';
+
+  return `
+    <div class="topbar">
+      <div class="greet">${saludo}, <b>${esc(uname)}</b> · ${esc(activeCycle)}</div>
+      <div class="top-actions">
+        <div class="search" id="npSearchTrigger" style="cursor:pointer;">${icon('search',12)}<span>Buscar lote, gasto, persona…</span></div>
+        <div class="iconbtn np-bell-btn" id="npBellBtn">${icon('bell')}<span id="npBellBadge" style="display:none;" class="np-bell-badge">0</span></div>
+        <div class="iconbtn" id="npCalBtn" title="Calendario de cultivos">${icon('calendar')}</div>
+      </div>
+    </div>
+
+    <div class="cycle-kpis">
+      <div class="cycle-kpi ck-ha">
+        <div class="ck-label">Hectáreas</div>
+        <div class="ck-value">${kpis.totalHa > 0 ? kpis.totalHa.toLocaleString('es-MX', {maximumFractionDigits:1}) : '—'}</div>
+        <div class="ck-sub">${crops.length} cultivo${crops.length!==1?'s':''}</div>
+      </div>
+      <div class="cycle-kpi ck-gastos">
+        <div class="ck-label">Total invertido</div>
+        <div class="ck-value ${kpis.totalGastos===0?'muted':''}">${kpis.totalGastos>0?fmtM(kpis.totalGastos):'—'}</div>
+        <div class="ck-sub">${kpis.totalHa>0&&kpis.gastoHa>0?fmtM2(kpis.gastoHa)+' / ha':'sin gastos'}</div>
+      </div>
+      <div class="cycle-kpi ck-cobrado">
+        <div class="ck-label">Total cobrado</div>
+        <div class="ck-value ${kpis.totalCobrado===0?'muted':''}">${kpis.totalCobrado>0?fmtM(kpis.totalCobrado):'—'}</div>
+        <div class="ck-sub">${kpis.totalFacturado>kpis.totalCobrado?'facturado: '+fmtM(kpis.totalFacturado):kpis.totalCobrado>0?'cobrado completo':'sin ingresos'}</div>
+      </div>
+      <div class="cycle-kpi ck-comision">
+        <div class="ck-label">Comisión (10%)</div>
+        <div class="ck-value ${kpis.comision===0?'muted':''}">${kpis.comision>0?fmtM(kpis.comision):'—'}</div>
+        <div class="ck-sub">${kpis.totalCobrado>0?'sobre '+fmtM(kpis.totalCobrado):'sin cobrado'}</div>
+      </div>
+      <div class="cycle-kpi ck-utilidad ${kpis.utilidad>=0?'positive':'negative'}">
+        <div class="ck-label">Utilidad neta</div>
+        <div class="ck-value ${kpis.totalCobrado===0&&kpis.totalGastos===0?'muted':''}">${(kpis.totalCobrado>0||kpis.totalGastos>0)?(kpis.utilidad>=0?'+':'')+fmtM(kpis.utilidad):'—'}</div>
+        <div class="ck-sub">${kpis.totalGastos>0&&kpis.totalCobrado>0?'cobrado − comisión − gastos':kpis.totalGastos>0?'sin ingresos aún':'sin datos'}</div>
+      </div>
+      <div class="cycle-kpi ck-kg">
+        <div class="ck-label">Kilos cosechados</div>
+        <div class="ck-value ${kpis.totalKilos===0?'muted':''}">${kpis.totalKilos>0?kpis.totalKilos.toLocaleString('es-MX',{maximumFractionDigits:0}):'—'}</div>
+        <div class="ck-sub">${kpis.totalKilos>0&&kpis.totalHa>0?(kpis.totalKilos/kpis.totalHa).toFixed(0)+' kg/ha':'—'}</div>
+      </div>
+    </div>
+
+    <div class="row row-3">${cropsHtml}</div>
+
+    <div class="row" style="grid-template-columns:2fr 1fr 1fr">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Pendientes · alertas</div>
+          <a class="card-act" href="Datos_2627.html">Ver gastos →</a>
+        </div>
+        <div>${pendHtml}</div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Gastos generales</div>
+          <a class="card-act" href="Datos_2627.html">Ver detalle →</a>
+        </div>
+        ${genInv > 0 ? `
+        <div style="margin-top:4px">
+          <div class="stat-l">Total</div>
+          <div class="stat-v" style="color:var(--warn)">${fmtM(genInv)}</div>
+          <div class="progress" style="margin-top:6px"><div class="progress-f" style="width:${genPct.toFixed(1)}%;background:var(--accent)"></div></div>
+          <div class="stat-sub" style="margin-top:3px">pagado: ${fmtM(genPag)}</div>
+        </div>
+        <div style="margin-top:10px;padding:8px 10px;background:var(--inset);border-radius:6px">
+          <div class="stat-l">Por pagar</div>
+          <div class="stat-v" style="font-size:15px;color:${genPend>0?'var(--danger)':'var(--accent)'}">${genPend>0?fmtM(genPend):'Liquidado'}</div>
+          <div class="stat-sub">${genCats.length} registro${genCats.length!==1?'s':''}</div>
+        </div>` : '<div class="empty">Sin gastos generales</div>'}
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Flujo del ciclo</div>
+          <a class="card-act" href="Gastos_2627.html">Detalle →</a>
+        </div>
+        ${flowHtml}
+      </div>
+    </div>
+
+    <div class="row row-1-1">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Stock · alertas</div>
+          <a class="card-act" href="Insumos.html">Insumos →</a>
+        </div>
+        <div>${stock.length?stockHtml:'<div class="empty">Sin datos de stock disponibles</div>'}</div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Control Diésel</div>
+          <a class="card-act" href="Diesel.html">Detalle →</a>
+        </div>
+        ${renderDieselMini()}
+      </div>
+    </div>
+
+    <div class="row row-1-1">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Gasto operacional · rubros</div>
+          <a class="card-act" href="Gastos_2627.html">Ver detalle →</a>
+        </div>
+        ${renderGastoOpMini()}
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Presupuesto vs gasto</div>
+          <a class="card-act" href="Gastos_2627.html">Ver detalle →</a>
+        </div>
+        ${renderPresupuestoMini()}
+      </div>
+    </div>`;
+}
+
+function renderCrop(id) {
+  const crops = buildCrops();
+  const c = crops.find(x=>x.id===id) || crops[0];
+  if (!c) return `<div class="back" data-nav="home">${icon('arrow-left',11)} Volver</div><div class="card"><div class="empty">Cultivo no encontrado</div></div>`;
+
+  const ac = CA[c.accent] || 'var(--accent)';
+  const stages = [
+    {name:'Siembra',dds:0},{name:'Emergencia',dds:14},{name:'Vegetativo',dds:35},
+    {name:'Tuberización',dds:70},{name:'Maduración',dds:110},{name:'Cosecha',dds:135},
+  ];
+  const totalCycle = 135;
+  const curDDS     = Math.min(c.dds, totalCycle);
+  const prog       = curDDS / totalCycle;
+
+  const cats      = (getGastos().categorias||[]).filter(x=>x.cultivo===c.nombre);
+  const byCat     = {};
+  cats.forEach(x => { const k=x.categoria||'Otros'; byCat[k]=(byCat[k]||0)+(parseFloat(x.invertido)||0); });
+  const breakdown = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,5)
+    .map(([cat,amount])=>({cat,amount,pct:c.costoTotal>0?amount/c.costoTotal:0}));
+  const recientes = cats.sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,6);
+
+  return `
+    <div class="back" data-nav="home">${icon('arrow-left',11)} Volver al resumen</div>
+    <div class="sub-h">
+      <div>
+        <div class="sub-name">${esc(c.nombre)}</div>
+        <div class="sub-sub" style="font-family:'JetBrains Mono',monospace">${c.ha} ha · Lote ${esc(c.plot)} · siembra ${esc(c.sownAt)}</div>
+      </div>
+      <div class="sub-stats">
+        <div class="sub-stat"><div class="stat-l">DDS</div><div class="stat-v">${c.dds}</div></div>
+        <div class="sub-stat"><div class="stat-l">Costo/ha</div><div class="stat-v" style="font-size:14px;color:${ac}">${c.costHa>0?fmtM2(c.costHa):'—'}</div></div>
+        <div class="sub-stat"><div class="stat-l">Total</div><div class="stat-v" style="font-size:14px">${c.costoTotal>0?fmtM(c.costoTotal):'—'}</div></div>
+      </div>
+    </div>
+
+    <div class="tl">
+      <div class="card-title">Timeline fenológico estimado · ${totalCycle} días</div>
+      <div class="tl-track">
+        <div class="tl-bar"><div class="tl-bar-f" style="width:${(prog*100).toFixed(1)}%;background:${ac}"></div></div>
+        ${stages.map((s,i)=>{
+          const left = (s.dds/totalCycle)*100;
+          const act  = curDDS>=s.dds;
+          const ml   = i===0?'0':'-10px';
+          return `<div class="tl-stage" style="left:${left}%">
+            <div class="tl-stage-tick ${act?'active':''}"></div>
+            <div class="tl-stage-l ${act?'active':'inactive'}" style="margin-left:${ml};white-space:nowrap">${s.name}</div>
+            <div class="tl-stage-d" style="margin-left:${ml}">D${s.dds}</div>
+          </div>`;
+        }).join('')}
+        <div class="tl-stage" style="left:${(prog*100).toFixed(1)}%;top:-4px"><div class="tl-stage-tick now"></div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--label);font-family:'JetBrains Mono',monospace;margin-top:18px;padding-top:10px;border-top:1px dashed var(--divider)">
+        <span>${esc(c.sownAt)}</span>
+        <span style="color:var(--danger)">● HOY · DDS ${c.dds}</span>
+        <span>cosecha estimada</span>
+      </div>
+    </div>
+
+    <div class="row row-1-1" style="flex:1;min-height:0">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Gastos recientes</div>
+          <a class="card-act" href="Datos_2627.html">Ver todos →</a>
+        </div>
+        <div>${recientes.length ? recientes.map(g=>`
+          <div style="display:grid;grid-template-columns:72px 10px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--divider);align-items:center">
+            <div style="font-size:10px;color:var(--label);font-family:'JetBrains Mono',monospace">${esc(g.fecha||'—')}</div>
+            <div style="width:6px;height:6px;border-radius:50%;background:${g.tipoPago==='Crédito'?'var(--warn)':'var(--accent)'}"></div>
+            <div style="font-size:11.5px;color:var(--text-soft)">${esc(g.categoria||'—')}${g.proveedor?' · '+esc(g.proveedor):''}</div>
+            <div style="font-size:10.5px;font-family:'JetBrains Mono',monospace">${fmtM(g.invertido)}</div>
+          </div>`).join('')
+        : '<div class="empty">Sin gastos en este cultivo</div>'}</div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Costo desglosado</div>
+          <div style="font-size:11px;font-family:'JetBrains Mono',monospace;font-weight:600">${fmtM(c.costoTotal)}</div>
+        </div>
+        <div>${breakdown.length ? breakdown.map(b=>`
+          <div>
+            <div style="display:grid;grid-template-columns:1fr 60px 44px;gap:10px;padding:8px 0;align-items:center;border-bottom:1px solid var(--divider)">
+              <div style="font-size:11.5px">${esc(b.cat)}</div>
+              <div style="font-size:11px;font-family:'JetBrains Mono',monospace;text-align:right">${fmtM(b.amount)}</div>
+              <div style="font-size:10px;color:var(--label);font-family:'JetBrains Mono',monospace;text-align:right">${Math.round(b.pct*100)}%</div>
+            </div>
+            <div style="height:3px;background:var(--divider);overflow:hidden;margin-top:-4px">
+              <div style="height:100%;background:${ac};width:${(b.pct*100).toFixed(1)}%"></div>
+            </div>
+          </div>`).join('')
+        : '<div class="empty">Sin gastos registrados</div>'}
+        ${c.costoTotal>0?`
+          <div style="margin-top:6px;padding:10px;background:var(--inset);border-radius:6px">
+            <div class="stat-l">Proyección a cosecha (est. ×1.18)</div>
+            <div style="font-size:14px;font-family:'JetBrains Mono',monospace;font-weight:600;margin-top:4px">
+              ${fmtM(c.costoTotal*1.18)} <span style="color:var(--label);font-size:10px;font-weight:400">· ${fmtM2(c.costHa*1.18)} / ha</span>
+            </div>
+          </div>`:''}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── Cycle dropdown ── */
+function openCycleDropdown() {
+  const existing = document.getElementById('cycleDropdown');
+  if (existing) { existing.remove(); return; }
+  const pill = document.getElementById('cyclePill');
+  if (!pill) return;
+  const rect = pill.getBoundingClientRect();
+  const dd = document.createElement('div');
+  dd.className = 'cycle-dropdown';
+  dd.id = 'cycleDropdown';
+  dd.style.left      = rect.left + 'px';
+  dd.style.width     = rect.width + 'px';
+  dd.style.top       = (rect.top - 4) + 'px';
+  dd.style.transform = 'translateY(-100%)';
+  dd.innerHTML = getCycles().map(cy =>
+    `<div class="cycle-option${cy === activeCycle ? ' active' : ''}" data-cy="${esc(cy)}">${esc(cy)}</div>`
+  ).join('');
+  dd.querySelectorAll('.cycle-option').forEach(opt => {
+    opt.addEventListener('click', e => {
+      e.stopPropagation();
+      const newCycle = opt.dataset.cy;
+      dd.remove();
+      if (newCycle === activeCycle) return;
+      activeCycle = newCycle;
+      _dashCache = { gastos: null, diesel: null, ingresos: null, kpis2526: null };
+      sessionStorage.setItem('np_current_ciclo', activeCycle);
+      sessionStorage.setItem('np_cycle', activeCycle);
+
+      /* Update sidebar in place */
+      refreshSidebarMods();
+
+      /* If module open, check if it exists in new cycle; if so reload it */
+      if (currentModuleHref) {
+        const mods   = getMods();
+        const exists = mods.some(m => m.href === currentModuleHref);
+        if (exists) {
+          const frame = document.getElementById('moduleFrame');
+          frame.classList.remove('visible');
+          const href = currentModuleHref;
+          frame.onload = () => setTimeout(() => frame.classList.add('visible'), 30);
+          frame.src = href;
+        } else {
+          currentHomeView   = 'home';
+          currentModuleHref = null;
+          showHome();
+        }
+        updateSidebarActive(currentModuleHref);
+      } else {
+        currentHomeView = 'home';
+        showHome();
+      }
+    });
+  });
+  document.body.appendChild(dd);
+}
+
+/* Close dropdown on outside click */
+document.addEventListener('click', e => {
+  const dd = document.getElementById('cycleDropdown');
+  if (dd && !e.target.closest('#cyclePill') && !e.target.closest('#cycleDropdown')) dd.remove();
+});
+
+/* Reload when config saved */
+window.addEventListener('np_config_saved', () => {
+  const cycles = getCycles();
+  if (!cycles.includes(activeCycle)) activeCycle = cycles[cycles.length - 1];
+  _dashCache = { gastos: null, diesel: null };
+  refreshSidebarMods();
+  currentHomeView = 'home';
+  if (!currentModuleHref) showHome();
+});
+
+/* ── Ensure body is visible (user-widget.js sets opacity:0, restore if window.load is slow) ── */
+setTimeout(() => { document.body.style.opacity = '1'; }, 300);
+
+let _frameLoadTimer = null;
+
+/* ── Back / forward button ── */
+window.addEventListener('popstate', e => {
+  const state = e.state;
+  if (state && state.view === 'module' && state.href) {
+    showModule(state.href, false);
+  } else {
+    currentHomeView = 'home';
+    showHome(false);
+  }
+});
+
+/* ── Mobile hamburger ── */
+(function() {
+  // Create backdrop if not present
+  let backdrop = document.getElementById('dash-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'dash-backdrop';
+    document.body.appendChild(backdrop);
+  }
+
+  // Create hamburger button if not present
+  let ham = document.getElementById('dash-hamburger');
+  if (!ham) {
+    ham = document.createElement('button');
+    ham.id = 'dash-hamburger';
+    ham.setAttribute('aria-label', 'Menú');
+    ham.innerHTML = '<span></span><span></span><span></span>';
+    document.body.appendChild(ham);
+  }
+
+  const side = document.getElementById('sidebar');
+
+  function openSide() {
+    side.classList.add('open');
+    backdrop.classList.add('open');
+    ham.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSide() {
+    side.classList.remove('open');
+    backdrop.classList.remove('open');
+    ham.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  ham.addEventListener('click', () => {
+    if (side.classList.contains('open')) closeSide(); else openSide();
+  });
+  backdrop.addEventListener('click', closeSide);
+
+  // Close sidebar when a nav item is clicked on mobile
+  side.addEventListener('click', e => {
+    if (window.innerWidth <= 768 && e.target.closest('.mod')) closeSide();
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) closeSide();
+  });
+})();
+
+/* ── Init ── */
+initSidebar();
+
+/* Restaurar módulo si la URL tiene ?m= (recarga de página con módulo abierto) */
+const _initParam = new URLSearchParams(location.search).get('m');
+if (_initParam) {
+  showModule(_initParam, false);
+  history.replaceState({ view: 'module', href: _initParam }, '', '?m=' + encodeURIComponent(_initParam));
+} else {
+  history.replaceState({ view: 'home' }, '', location.pathname);
+  showHome(false);
+}
+</script>
+</body>
+</html>
+

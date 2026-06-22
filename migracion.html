@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Migración — Norman Produce</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #0E1410; color: #E6EAE3; padding: 32px; }
+  h1 { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #6B7B6E; margin-bottom: 32px; }
+  .card { background: #121A14; border: 1px solid #1B231C; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #6B7B6E; margin: 0 0 12px; }
+  .stat { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #1B231C; font-size: 13px; }
+  .stat:last-child { border-bottom: none; }
+  .stat-n { font-family: monospace; font-weight: 700; font-size: 18px; color: #7BC36F; min-width: 40px; }
+  .stat-n.zero { color: #4A5A4D; }
+  .btn { padding: 12px 24px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; }
+  .btn-primary { background: #7BC36F; color: #0A0F0C; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary { background: #131C15; color: #E6EAE3; border: 1px solid #1B231C; margin-left: 8px; }
+  .log { background: #0A0F0C; border: 1px solid #1B231C; border-radius: 6px; padding: 16px; font-family: monospace; font-size: 11.5px; line-height: 1.8; max-height: 340px; overflow-y: auto; margin-top: 16px; }
+  .log .ok  { color: #7BC36F; }
+  .log .err { color: #E97F6B; }
+  .log .inf { color: #6B7B6E; }
+  .log .warn { color: #E5C16E; }
+  .progress-wrap { height: 4px; background: #1B231C; border-radius: 2px; margin-top: 16px; overflow: hidden; }
+  .progress-bar { height: 100%; background: #7BC36F; border-radius: 2px; transition: width 0.2s; width: 0%; }
+  .done-msg { margin-top: 16px; padding: 14px 16px; background: color-mix(in srgb, #7BC36F 12%, transparent); border: 1px solid #7BC36F; border-radius: 6px; font-size: 13px; font-weight: 600; color: #7BC36F; display: none; }
+</style>
+</head>
+<body>
+<h1>Migración de datos — Norman Produce</h1>
+<div class="sub">Importa los datos existentes de localStorage a la base de datos local.</div>
+
+<div class="card" id="previewCard">
+  <h2>Datos encontrados en localStorage</h2>
+  <div id="preview">Analizando...</div>
+</div>
+
+<button class="btn btn-primary" id="btnMigrar" disabled>Migrar todo a la base de datos</button>
+<button class="btn btn-secondary" id="btnVolver" onclick="location.href='/'">Volver al dashboard</button>
+
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="log" id="log" style="display:none"></div>
+<div class="done-msg" id="doneMsg">✅ Migración completada. Ya puedes volver al dashboard.</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+let resumen = {};
+
+/* ── Helpers ── */
+function tryParse(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; }
+}
+
+function cycleKey(cicloNombre) {
+  return cicloNombre.replace('Ciclo ', '').replace('-', '');
+}
+
+function log(msg, tipo = 'inf') {
+  const el = document.getElementById('log');
+  el.style.display = 'block';
+  el.innerHTML += `<div class="${tipo}">${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function setProgress(pct) {
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+async function post(url, body) {
+  const r = await fetch(API + url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+/* ── Analizar localStorage ── */
+function analizar() {
+  const cfg = tryParse('np_config') || {};
+  const ciclos = Object.keys(cfg.ciclos || {});
+
+  resumen.ciclos = ciclos;
+  resumen.cultivos = 0;
+  resumen.gastos = 0;
+  resumen.diesel_cargas = 0;
+  resumen.diesel_sum = 0;
+  resumen.insumos = 0;
+  resumen.nomina = 0;
+  resumen.ingresos = 0;
+  resumen.resa = 0;
+
+  for (const c of ciclos) {
+    const cid = cycleKey(c);
+    const culvs = ((cfg.ciclos[c] || {}).cultivos || []);
+    resumen.cultivos += culvs.length;
+
+    const gastos = tryParse('np_gastos_' + cid);
+    resumen.gastos += (gastos?.categorias || []).length;
+
+    const diesel = tryParse('np_diesel_' + cid) || tryParse('np_diesel');
+    resumen.diesel_cargas += (diesel?.cargas || []).length;
+    resumen.diesel_sum    += (diesel?.suministros || []).length;
+
+    const ins = tryParse('np_insumos_' + cid) || tryParse('np_insumos');
+    const insArr = ins?.items || ins?.productos || ins?.insumos || [];
+    resumen.insumos += insArr.length;
+
+    const nom = tryParse('np_nomina_' + cid) || tryParse('np_nomina');
+    resumen.nomina += (Array.isArray(nom) ? nom : (nom?.registros || [])).length;
+
+    const ing = tryParse('np_ingresos_cap_' + cid) || tryParse('np_ingresos_cap');
+    resumen.ingresos += (Array.isArray(ing) ? ing : (ing?.registros || ing?.ventas || [])).length;
+
+    const resa = tryParse('np_resa_' + cid) || tryParse('np_resa');
+    resumen.resa += (Array.isArray(resa) ? resa : (resa?.registros || [])).length;
+  }
+
+  const total = resumen.gastos + resumen.diesel_cargas + resumen.diesel_sum +
+                resumen.insumos + resumen.nomina + resumen.ingresos + resumen.resa;
+
+  const n = (v) => `<span class="stat-n${v === 0 ? ' zero' : ''}">${v}</span>`;
+
+  document.getElementById('preview').innerHTML = `
+    <div class="stat">${n(ciclos.length)} ciclos (${ciclos.join(', ') || 'ninguno'})</div>
+    <div class="stat">${n(resumen.cultivos)} cultivos</div>
+    <div class="stat">${n(resumen.gastos)} registros de gastos</div>
+    <div class="stat">${n(resumen.diesel_cargas)} cargas de diésel</div>
+    <div class="stat">${n(resumen.diesel_sum)} suministros de diésel</div>
+    <div class="stat">${n(resumen.insumos)} insumos</div>
+    <div class="stat">${n(resumen.nomina)} registros de nómina</div>
+    <div class="stat">${n(resumen.ingresos)} registros de ingresos</div>
+    <div class="stat">${n(resumen.resa)} registros de RESA</div>
+  `;
+
+  if (ciclos.length === 0) {
+    document.getElementById('preview').innerHTML += `<div style="color:#E5C16E;font-size:12px;margin-top:8px">⚠ No se encontró np_config en localStorage. No hay nada que migrar.</div>`;
+  } else {
+    document.getElementById('btnMigrar').disabled = false;
+  }
+}
+
+/* ── Migración ── */
+async function migrar() {
+  document.getElementById('btnMigrar').disabled = true;
+  document.getElementById('progressWrap').style.display = 'block';
+  const cfg = tryParse('np_config') || {};
+  const ciclos = Object.keys(cfg.ciclos || {});
+  let paso = 0;
+  const totalPasos = resumen.ciclos.length + resumen.cultivos + resumen.gastos +
+    resumen.diesel_cargas + resumen.diesel_sum + resumen.insumos +
+    resumen.nomina + resumen.ingresos + resumen.resa || 1;
+
+  function tick(msg, tipo) {
+    paso++;
+    setProgress(Math.min(100, Math.round((paso / totalPasos) * 100)));
+    if (msg) log(msg, tipo);
+  }
+
+  log('Iniciando migración...', 'inf');
+
+  for (const cicloNombre of ciclos) {
+    const cid = cycleKey(cicloNombre);
+
+    /* Ciclo */
+    try {
+      await post('/ciclos', { id: cid, nombre: cicloNombre });
+      tick(`✓ Ciclo: ${cicloNombre}`, 'ok');
+    } catch(e) { tick(`✗ Ciclo ${cicloNombre}: ${e.message}`, 'err'); }
+
+    /* Cultivos */
+    const culvs = (cfg.ciclos[cicloNombre] || {}).cultivos || [];
+    for (const c of culvs) {
+      try {
+        await post('/cultivos', {
+          ciclo_id: cid,
+          nombre: c.nombre || c.name,
+          hectareas: parseFloat(c.hectareas) || 0,
+          block: c.block || null,
+          fecha_siembra: c.fechaSiembra || null,
+        });
+        tick(`  ✓ Cultivo: ${c.nombre || c.name}`, 'ok');
+      } catch(e) { tick(`  ✗ Cultivo ${c.nombre}: ${e.message}`, 'err'); }
+    }
+
+    /* Gastos */
+    const gastos = tryParse('np_gastos_' + cid);
+    for (const g of (gastos?.categorias || [])) {
+      try {
+        await post('/gastos', {
+          ciclo_id: cid,
+          fecha: g.fecha || null,
+          cultivo: g.cultivo || null,
+          categoria: g.categoria || null,
+          proveedor: g.proveedor || null,
+          empresa: g.empresa || null,
+          concepto: g.concepto || null,
+          invertido: parseFloat(g.invertido) || 0,
+          pagado: parseFloat(g.pagado) || 0,
+          tipo_pago: g.tipoPago || 'Contado',
+          fecha_pago: g.fechaPago || null,
+        });
+        tick(`  ✓ Gasto: ${g.categoria || g.concepto || '—'}`, 'ok');
+      } catch(e) { tick(`  ✗ Gasto: ${e.message}`, 'err'); }
+    }
+
+    /* Diesel */
+    const diesel = tryParse('np_diesel_' + cid) || tryParse('np_diesel') || {};
+    for (const c of (diesel.cargas || [])) {
+      try {
+        await post('/diesel/cargas', {
+          ciclo_id: cid, fecha: c.fecha, litros: parseFloat(c.litros) || 0,
+          precio: parseFloat(c.precio) || null, proveedor: c.proveedor || null, nota: c.nota || null,
+        });
+        tick(`  ✓ Carga diésel: ${c.fecha || '—'}`, 'ok');
+      } catch(e) { tick(`  ✗ Carga diésel: ${e.message}`, 'err'); }
+    }
+    for (const s of (diesel.suministros || [])) {
+      try {
+        await post('/diesel/suministros', {
+          ciclo_id: cid, fecha: s.fecha, litros: parseFloat(s.litros) || 0,
+          tipo: s.tipo || null, equipo: s.equipo || null, operador: s.operador || null, nota: s.nota || null,
+        });
+        tick(`  ✓ Suministro diésel: ${s.fecha || '—'}`, 'ok');
+      } catch(e) { tick(`  ✗ Suministro diésel: ${e.message}`, 'err'); }
+    }
+
+    /* Insumos */
+    const ins = tryParse('np_insumos_' + cid) || tryParse('np_insumos');
+    const insArr = (ins?.items || ins?.productos || ins?.insumos || []);
+    for (const p of insArr) {
+      try {
+        await post('/insumos', {
+          ciclo_id: cid,
+          nombre: p.nombre || p.name,
+          unidad: p.unidad || p.unit || null,
+          stock: parseFloat(p.stock || p.existencia || p.cantidad) || 0,
+          stock_minimo: parseFloat(p.stockMinimo || p.minimo || p.stock_minimo) || 0,
+          precio_unitario: parseFloat(p.precio || p.precioUnitario || p.precio_unitario) || 0,
+          categoria: p.categoria || null,
+        });
+        tick(`  ✓ Insumo: ${p.nombre || p.name}`, 'ok');
+      } catch(e) { tick(`  ✗ Insumo: ${e.message}`, 'err'); }
+    }
+
+    /* Nómina */
+    const nom = tryParse('np_nomina_' + cid) || tryParse('np_nomina');
+    const nomArr = Array.isArray(nom) ? nom : (nom?.registros || []);
+    for (const r of nomArr) {
+      try {
+        await post('/nomina', {
+          ciclo_id: cid,
+          semana: r.semana || r.fecha || null,
+          area: r.area || r.cuadrilla || null,
+          supervisor: r.supervisor || null,
+          trabajadores: parseInt(r.trabajadores || r.empleados || r.count) || 0,
+          dias_trabajados: parseFloat(r.diasTrabajados || r.dias || r.dias_trabajados) || 0,
+          jornal: parseFloat(r.jornal || r.salarioDia) || 0,
+          total: parseFloat(r.total || r.monto) || 0,
+        });
+        tick(`  ✓ Nómina: ${r.area || r.cuadrilla || '—'}`, 'ok');
+      } catch(e) { tick(`  ✗ Nómina: ${e.message}`, 'err'); }
+    }
+
+    /* Ingresos */
+    const ing = tryParse('np_ingresos_cap_' + cid) || tryParse('np_ingresos_cap');
+    const ingArr = Array.isArray(ing) ? ing : (ing?.registros || ing?.ventas || []);
+    for (const r of ingArr) {
+      try {
+        await post('/ingresos', {
+          ciclo_id: cid,
+          fecha: r.fecha || null,
+          cultivo: r.cultivo || null,
+          cliente: r.cliente || r.comprador || null,
+          kilos: parseFloat(r.kilos || r.kg || r.cantidad) || 0,
+          precio_kg: parseFloat(r.precioKg || r.precio || r.precio_kg) || 0,
+          total: parseFloat(r.total || r.monto) || 0,
+          factura: r.factura || null,
+          nota: r.nota || null,
+        });
+        tick(`  ✓ Ingreso: ${r.fecha || '—'}`, 'ok');
+      } catch(e) { tick(`  ✗ Ingreso: ${e.message}`, 'err'); }
+    }
+
+    /* RESA */
+    const resa = tryParse('np_resa_' + cid) || tryParse('np_resa');
+    const resaArr = Array.isArray(resa) ? resa : (resa?.registros || []);
+    for (const r of resaArr) {
+      try {
+        await post('/resa', {
+          ciclo_id: cid,
+          fecha: r.fecha || null,
+          cultivo: r.cultivo || null,
+          lote: r.lote || r.block || null,
+          concepto: r.concepto || r.actividad || null,
+          cantidad: parseFloat(r.cantidad || r.monto) || 0,
+          unidad: r.unidad || null,
+          nota: r.nota || null,
+        });
+        tick(`  ✓ RESA: ${r.concepto || r.actividad || '—'}`, 'ok');
+      } catch(e) { tick(`  ✗ RESA: ${e.message}`, 'err'); }
+    }
+  }
+
+  setProgress(100);
+  log('\nMigración completada ✅', 'ok');
+  document.getElementById('doneMsg').style.display = 'block';
+}
+
+document.getElementById('btnMigrar').addEventListener('click', migrar);
+analizar();
+</script>
+</body>
+</html>

@@ -1,0 +1,1368 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="auth.js"></script>
+<title>RESA — Reporte Semanal Agrícola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --primary: #2d7a4f; --dark: #1a5c35; --light: #e8f5e9;
+  --accent: #4aad75; --sand: #c8b98a;
+  --text: #1a1a2e; --muted: #555; --bg: #e4e8ed;
+  --border: #b8bec8; --card: #fff;
+  --warn: #f59e0b; --danger: #c0392b; --info: #3b82f6;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Barlow',sans-serif; background:var(--bg); color:var(--text); }
+a { text-decoration:none; color:inherit; }
+
+/* ── Header ── */
+header { background:#fff; border-bottom:3px solid var(--primary); position:sticky; top:0; z-index:200; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+.hdr { display:flex; justify-content:space-between; align-items:center; padding:12px 32px; gap:12px; flex-wrap:wrap; }
+.hdr-left { display:flex; align-items:center; gap:14px; }
+.btn-back { display:inline-flex; align-items:center; gap:6px; font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); background:#f4f6f8; border:1px solid var(--border); border-radius:6px; padding:6px 12px; cursor:pointer; transition:all .2s; }
+.btn-back:hover { background:var(--light); border-color:var(--accent); color:var(--dark); }
+.hdr-title { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--dark); }
+.hdr-sub { font-size:12px; color:var(--muted); font-weight:400; letter-spacing:.02em; }
+.hdr-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+/* ── Buttons ── */
+.btn { display:inline-flex; align-items:center; gap:7px; padding:8px 16px; border-radius:8px; font-family:'Barlow',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all .15s; border:none; white-space:nowrap; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--dark); }
+.btn-secondary { background:#fff; color:var(--text); border:1px solid var(--border); }
+.btn-secondary:hover { background:#f4f6f8; }
+.btn-danger { background:#fff5f5; color:var(--danger); border:1px solid #fecaca; }
+.btn-danger:hover { background:#fee2e2; }
+.btn-sm { padding:5px 11px; font-size:12px; }
+.btn-icon { width:28px; height:28px; padding:0; justify-content:center; border:1px solid var(--border); background:#fff; border-radius:6px; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; transition:all .15s; }
+.btn-icon:hover { border-color:var(--accent); color:var(--accent); }
+.btn-add-row { display:inline-flex; align-items:center; gap:5px; padding:5px 12px; font-size:12px; font-weight:600; color:var(--primary); background:var(--light); border:1px dashed var(--accent); border-radius:6px; cursor:pointer; transition:all .15s; }
+.btn-add-row:hover { background:#c8e6c9; }
+
+/* ── Week bar ── */
+.week-bar { background:#fff; border-bottom:1px solid var(--border); padding:10px 32px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.week-select-wrap { display:flex; align-items:center; gap:8px; }
+.week-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); }
+select.week-sel { font-family:'Barlow',sans-serif; font-size:14px; font-weight:600; color:var(--dark); background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 12px; cursor:pointer; outline:none; min-width:200px; }
+select.week-sel:focus { border-color:var(--accent); }
+.week-meta { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.week-chip { display:inline-flex; align-items:center; gap:5px; background:var(--light); border:1px solid #c8e6c9; border-radius:20px; padding:3px 10px; font-size:12px; font-weight:600; color:var(--dark); }
+.week-chip svg { color:var(--primary); }
+
+/* ── Empty state ── */
+.empty-week { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:60vh; gap:16px; color:var(--muted); }
+.empty-week svg { color:#ccc; }
+.empty-week h3 { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:700; text-transform:uppercase; color:var(--muted); letter-spacing:.08em; }
+.empty-week p { font-size:14px; text-align:center; max-width:360px; line-height:1.6; }
+
+/* ── Layout ── */
+.container { padding:24px 32px; }
+.sections-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.col-full { grid-column:1/-1; }
+.sec-group-label { grid-column:1/-1; font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--primary); padding:4px 2px 0; border-bottom:2px solid var(--light); margin-bottom:-4px; }
+html.dark .sec-group-label { color:var(--accent); border-color:#263040; }
+@media(max-width:900px) { .sections-grid { grid-template-columns:1fr; } .col-full { grid-column:1; } .sec-group-label { grid-column:1; } }
+
+/* ── Section card ── */
+.sec-card { background:var(--card); border:1px solid var(--border); border-top:3px solid var(--primary); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.14); }
+.sec-head { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; background:#fafafa; border-bottom:1px solid var(--border); gap:8px; }
+.sec-title { display:flex; align-items:center; gap:8px; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--dark); }
+.sec-badge { background:var(--light); color:var(--primary); border-radius:20px; padding:2px 8px; font-size:11px; font-weight:700; }
+.sec-actions { display:flex; align-items:center; gap:6px; }
+.sec-body { overflow-x:auto; }
+
+/* ── Table ── */
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; padding:9px 14px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--border); white-space:nowrap; }
+td { padding:10px 14px; border-bottom:1px solid #f0f0f0; font-size:13px; vertical-align:top; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:#fafff8; }
+.td-empty { text-align:center; padding:32px; color:var(--muted); font-size:13px; }
+.td-num { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+.td-actions { display:flex; gap:4px; }
+.td-multiline { white-space:pre-wrap; max-width:260px; font-size:12px; line-height:1.5; }
+
+/* ── Badges ── */
+.badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+.badge-green { background:#d1fae5; color:#065f46; }
+.badge-orange { background:#fef3c7; color:#92400e; }
+.badge-red { background:#fee2e2; color:#991b1b; }
+.badge-blue { background:#dbeafe; color:#1e40af; }
+.badge-gray { background:#f3f4f6; color:#374151; }
+
+/* ── Summary row ── */
+.sum-row { display:flex; gap:12px; flex-wrap:wrap; padding:12px 18px; background:#fafff8; border-top:1px solid var(--border); }
+.sum-item { text-align:center; }
+.sum-item .s-lbl { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.sum-item .s-val { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:700; color:var(--dark); }
+
+/* ── Dias siembra card ── */
+.dias-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; padding:16px; }
+.dias-item { background:var(--light); border:1px solid #c8e6c9; border-radius:10px; padding:14px; text-align:center; }
+.dias-cultivo { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--primary); margin-bottom:6px; }
+.dias-dias { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:800; color:var(--dark); line-height:1; }
+.dias-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* ── Modal ── */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:500; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity .2s; }
+.overlay.show { opacity:1; pointer-events:auto; }
+.modal { background:#fff; border-radius:14px; width:100%; max-width:600px; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.2); transform:translateY(16px); transition:transform .2s; }
+.overlay.show .modal { transform:none; }
+.modal-hdr { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--border); }
+.modal-title { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--dark); }
+.modal-body { padding:22px; overflow-y:auto; flex:1; }
+.modal-foot { padding:16px 22px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:10px; }
+
+/* ── Form ── */
+.field-group { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.field { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.field.full { grid-column:1/-1; }
+.field label { font-size:11px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); }
+.field input, .field select, .field textarea {
+  padding:9px 12px; border:1px solid var(--border); border-radius:8px;
+  font-family:'Barlow',sans-serif; font-size:14px; color:var(--text);
+  background:#fff; outline:none; transition:border-color .2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(74,173,117,.12); }
+.field textarea { resize:vertical; min-height:80px; }
+
+/* ── Toast ── */
+.toast-wrap { position:fixed; bottom:24px; right:24px; z-index:900; display:flex; flex-direction:column; gap:8px; }
+.toast { background:#1a2b0e; color:#fff; padding:12px 18px; border-radius:10px; font-size:13px; font-weight:500; box-shadow:0 4px 20px rgba(0,0,0,.25); animation:slideUp .25s ease; display:flex; align-items:center; gap:8px; }
+@keyframes slideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+.toast.err { background:#c0392b; }
+
+/* ── Import modal specific ── */
+.import-drop { border:2px dashed var(--border); border-radius:10px; padding:40px; text-align:center; cursor:pointer; transition:all .2s; color:var(--muted); }
+.import-drop:hover, .import-drop.drag { border-color:var(--accent); background:var(--light); color:var(--primary); }
+.import-drop svg { display:block; margin:0 auto 10px; }
+.import-drop p { font-size:14px; }
+.import-drop small { font-size:12px; opacity:.7; }
+.import-result { margin-top:16px; }
+.import-sheet-item { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px; font-size:13px; }
+.import-sheet-item.ok { border-color:#c8e6c9; background:#f1f8f1; }
+
+/* ── Dark mode ── */
+html.dark body { background:#111827; color:#e2e8f0; }
+html.dark header, html.dark .week-bar { background:#1e2535; border-color:#2a3148; }
+html.dark .hdr-title, html.dark .sec-title { color:#e2e8f0; }
+html.dark .btn-back { background:#1e2535; border-color:#2a3148; color:#94a3b8; }
+html.dark .btn-back:hover { background:#263040; border-color:var(--accent); color:var(--accent); }
+html.dark select.week-sel { background:#1e2535; border-color:#2a3148; color:#e2e8f0; }
+html.dark .sec-card { background:#1e2535; border-color:#2a3148; }
+html.dark .sec-head { background:#181c27; border-color:#2a3148; }
+html.dark td { border-color:#2a3148; }
+html.dark th { color:#64748b; border-color:#2a3148; }
+html.dark tbody tr:hover { background:#1a2535; }
+html.dark .modal { background:#1e2535; }
+html.dark .modal-hdr, html.dark .modal-foot { border-color:#2a3148; }
+html.dark .modal-title { color:#e2e8f0; }
+html.dark .field label { color:#64748b; }
+html.dark .field input, html.dark .field select, html.dark .field textarea { background:#181c27; border-color:#2a3148; color:#e2e8f0; }
+html.dark .overlay { background:rgba(0,0,0,.85); }
+html.dark .btn-secondary { background:#1e2535; border-color:#2a3148; color:#e2e8f0; }
+html.dark .btn-secondary:hover { background:#263040; }
+html.dark .dias-item { background:#263040; border-color:#2a3148; }
+html.dark .sum-row { background:#181c27; border-color:#2a3148; }
+html.dark .import-drop { border-color:#2a3148; }
+html.dark .week-chip { background:#263040; border-color:#2a3148; color:#e2e8f0; }
+html.dark .td-empty { color:#64748b; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="hdr">
+    <div class="hdr-left">
+      <button class="btn-back" onclick="history.back()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver
+      </button>
+      <div>
+        <div class="hdr-title">RESA</div>
+        <div class="hdr-sub">Reporte Ejecutivo Semanal Agrícola</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <button class="btn btn-secondary btn-sm np-write" onclick="openImport()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar Excel
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="exportExcel()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar
+      </button>
+      <button class="btn btn-primary btn-sm np-write" onclick="openNuevaSemana()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nueva Semana
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Week bar -->
+<div class="week-bar">
+  <div class="week-select-wrap">
+    <span class="week-label">Semana</span>
+    <select class="week-sel" id="weekSel" onchange="selectWeek(this.value)">
+      <option value="">— Selecciona semana —</option>
+    </select>
+  </div>
+  <div class="week-meta" id="weekMeta"></div>
+</div>
+
+<!-- Main content -->
+<div class="container" id="mainContent">
+  <div class="empty-week" id="emptyState">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <h3>Sin semana seleccionada</h3>
+    <p>Importa el Excel RESA o crea una nueva semana para comenzar a ver y registrar datos.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn btn-primary" onclick="openImport()">Importar Excel</button>
+      <button class="btn btn-secondary" onclick="openNuevaSemana()">Nueva Semana</button>
+    </div>
+  </div>
+  <div id="weekContent" style="display:none;"></div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ── MODAL: Nueva / Editar Semana ── -->
+<div class="overlay" id="modalSemana">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modalSemanaTitle">Nueva Semana</span>
+      <button class="btn-icon" onclick="closeModal('modalSemana')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Nombre semana (ej. S18)</label>
+        <input type="text" id="fs_nombre" placeholder="S18" />
+      </div>
+      <div class="field">
+        <label>Rango de fechas</label>
+        <input type="text" id="fs_fecha" placeholder="26/04/2026 - 02/05/2026" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('modalSemana')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSemana()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: Importar Excel ── -->
+<div class="overlay" id="modalImport">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-hdr">
+      <span class="modal-title">Importar RESA.xlsx</span>
+      <button class="btn-icon" onclick="closeModal('modalImport')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="import-drop" id="importDrop" onclick="document.getElementById('fileInput').click()">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>Haz clic o arrastra el archivo RESA.xlsx aquí</p>
+        <small>Solo se leen los datos — el archivo original no se modifica</small>
+        <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" onchange="handleFile(this.files[0])">
+      </div>
+      <div class="import-result" id="importResult"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('modalImport')">Cerrar</button>
+      <button class="btn btn-primary" id="btnConfirmImport" style="display:none" onclick="confirmImport()">Importar seleccionadas</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: Agregar / Editar fila ── -->
+<div class="overlay" id="modalRow">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modalRowTitle">Agregar registro</span>
+      <button class="btn-icon" onclick="closeModal('modalRow')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalRowBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('modalRow')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveRow()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="shared.css">
+<script src="user-widget.js?v=7"></script>
+<script src="sidebar.js"></script>
+
+<script>
+authGuard();
+// ───────────────────────────────────────────────────
+//  STORAGE
+// ───────────────────────────────────────────────────
+const _cycleId = (sessionStorage.getItem('np_current_ciclo') || sessionStorage.getItem('np_cycle') || 'Ciclo 26-27').replace('Ciclo ', '').replace('-', '');
+const STORAGE_KEY = 'np_resa_' + _cycleId;
+const API_BASE = 'http://localhost:3000/api';
+if (_cycleId === '2627' && !localStorage.getItem(STORAGE_KEY) && localStorage.getItem('np_resa')) {
+  localStorage.setItem(STORAGE_KEY, localStorage.getItem('np_resa'));
+}
+
+let _resaState = null;
+
+function loadData() {
+  if (_resaState) return _resaState;
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { semanas: {} }; }
+  catch { return { semanas: {} }; }
+}
+
+function saveData(d) {
+  _resaState = d;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+  fetch(`${API_BASE}/blob/${_cycleId}/resa`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+    .catch(e => console.warn('API no disponible:'));
+}
+
+async function initResaData() {
+  try {
+    const r = await fetch(`${API_BASE}/blob/${_cycleId}/resa`);
+    if (r.ok) {
+      const blob = await r.json();
+      if (blob) { _resaState = blob; localStorage.setItem(STORAGE_KEY, JSON.stringify(blob)); }
+    }
+  } catch(e) { console.warn('API no disponible, usando localStorage:'); }
+  if (!_resaState) { try { _resaState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { semanas: {} }; } catch { _resaState = { semanas: {} }; } }
+  populateWeekSel();
+  renderWeek();
+}
+
+function getSemana(nombre) {
+  return loadData().semanas[nombre] || null;
+}
+
+function upsertSemana(s) {
+  const d = loadData();
+  d.semanas[s.nombre] = s;
+  saveData(d);
+}
+
+function deleteSemana(nombre) {
+  const d = loadData();
+  delete d.semanas[nombre];
+  saveData(d);
+}
+
+function emptySemana(nombre, fecha) {
+  return {
+    nombre, fecha,
+    diasSiembra:     [],
+    gastoHA:         [],
+    ingresos:        [],
+    recomendaciones: [],
+    aplicaciones:    [],
+    personalCampo:   [],
+    personalBase:    [],
+    gastos:          [],
+    pagos:           [],
+    cxp:             [],
+    saldos:          [],
+    credito:         [],
+    diesel:          [],
+    nominaBase:      []
+  };
+}
+
+// ───────────────────────────────────────────────────
+//  THEME
+// ───────────────────────────────────────────────────
+(function() {
+  if (localStorage.getItem('np_theme') === 'dark') document.documentElement.classList.add('dark');
+})();
+
+// ───────────────────────────────────────────────────
+//  WEEK SELECTOR
+// ───────────────────────────────────────────────────
+let currentWeek = null;
+
+function populateWeekSel() {
+  const sel = document.getElementById('weekSel');
+  const d = loadData();
+  const names = Object.keys(d.semanas).sort((a,b) => semOrder(a)-semOrder(b));
+  sel.innerHTML = '<option value="">— Selecciona semana —</option>' +
+    names.map(n => `<option value="${escHtml(n)}">${escHtml(n)} — ${escHtml(d.semanas[n].fecha||'')}</option>`).join('');
+  if (currentWeek && d.semanas[currentWeek]) sel.value = currentWeek;
+}
+
+function semOrder(name) {
+  const m = name.match(/\d+/);
+  const n = m ? parseInt(m[0]) : 99;
+  return name.includes('S47') ? -2 : (n < 40 ? n + 100 : n); // S49..S52 = 49..52, S01..S17 = 101..117
+}
+
+function selectWeek(name) {
+  currentWeek = name || null;
+  renderWeek();
+}
+
+// ───────────────────────────────────────────────────
+//  RENDER WEEK
+// ───────────────────────────────────────────────────
+function renderWeek() {
+  const empty = document.getElementById('emptyState');
+  const content = document.getElementById('weekContent');
+  const meta = document.getElementById('weekMeta');
+
+  if (!currentWeek) {
+    empty.style.display = 'flex';
+    content.style.display = 'none';
+    meta.innerHTML = '';
+    return;
+  }
+
+  const s = getSemana(currentWeek);
+  if (!s) { empty.style.display = 'flex'; content.style.display = 'none'; return; }
+
+  empty.style.display = 'none';
+  content.style.display = 'block';
+
+  // Meta chips
+  const diasPapa = s.diasSiembra.find(d => d.cultivo.toLowerCase().includes('papa'));
+  const diasMaiz = s.diasSiembra.find(d => d.cultivo.toLowerCase().includes('ma'));
+  const chips = [];
+  if (s.fecha) chips.push(`<span class="week-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${escHtml(s.fecha)}</span>`);
+  if (diasPapa) chips.push(`<span class="week-chip">🥔 Papa · <b>${Number(diasPapa.dias)} DDS</b> · ${Number(diasPapa.hectareas)} Has</span>`);
+  if (diasMaiz) chips.push(`<span class="week-chip">🌽 Maíz · <b>${Number(diasMaiz.dias)} DDS</b> · ${Number(diasMaiz.hectareas)} Has</span>`);
+  meta.innerHTML = chips.join('');
+
+  // Build all sections
+  const totalGastos = s.gastos.reduce((a,r)=>a+parseFloat(r.total||0),0) + s.pagos.reduce((a,r)=>a+parseFloat(r.total||0),0);
+  const totalIngresos = s.ingresos.reduce((a,r)=>a+parseFloat(r.importe||0),0);
+
+  content.innerHTML = `
+    <div class="sections-grid">
+
+      <!-- ── RESUMEN ── -->
+      <div class="col-full sec-group-label">Resumen del ciclo</div>
+
+      ${sectionCard('dias', 'Días de Siembra', 'col-full',
+        diasSiembraBody(s), s.diasSiembra.length
+      )}
+
+      ${sectionCard('gastoHA', 'Gasto Total por Hectárea', 'col-full',
+        tableSection(s.gastoHA, [
+          {k:'cultivo',l:'Cultivo'},{k:'totalHa',l:'$/Ha acum.',cls:'td-num'},
+          {k:'pagado',l:'Pagado',cls:'td-num'},{k:'porPagar',l:'Por Pagar',cls:'td-num'}
+        ], null, 'gastoHA'
+        ), s.gastoHA.length
+      )}
+
+      <!-- ── FINANCIERO ── -->
+      <div class="col-full sec-group-label">Financiero</div>
+
+      ${sectionCard('ingresos', 'Ingresos Papa', '',
+        tableSection(s.ingresos, [
+          {k:'empresa',l:'Empresa'},{k:'banco',l:'Banco'},{k:'importe',l:'Importe',cls:'td-num'}
+        ], r=>fmtMXN(r.importe), 'ingresos'
+        ), s.ingresos.length
+      )}
+
+      ${sectionCard('saldos', 'Saldos Bancas', '',
+        tableSection(s.saldos, [
+          {k:'empresa',l:'Empresa'},{k:'producto',l:'Banco / Producto'},{k:'saldo',l:'Saldo',cls:'td-num'}
+        ], r=>fmtMXN(r.saldo), 'saldos'
+        ), s.saldos.length
+      )}
+
+      ${sectionCard('gastos', 'Total Gastos', 'col-full',
+        tableSection(s.gastos, [
+          {k:'fecha',l:'Fecha'},{k:'proveedor',l:'Proveedor'},{k:'producto',l:'Concepto'},
+          {k:'total',l:'Total',cls:'td-num'},{k:'formaPago',l:'Forma Pago'}
+        ], r=>fmtMXN(r.total), 'gastos'
+        ), s.gastos.length
+      )}
+
+      ${sectionCard('pagos', 'Total Pagos', '',
+        tableSection(s.pagos, [
+          {k:'fecha',l:'Fecha'},{k:'proveedor',l:'Proveedor'},{k:'producto',l:'Concepto'},
+          {k:'total',l:'Total',cls:'td-num'},{k:'formaPago',l:'Forma Pago'}
+        ], r=>fmtMXN(r.total), 'pagos'
+        ), s.pagos.length
+      )}
+
+      ${sectionCard('cxp', 'Cuentas por Pagar Prioritarias', '',
+        tableSection(s.cxp, [
+          {k:'concepto',l:'Concepto'},{k:'proveedor',l:'Proveedor'},
+          {k:'total',l:'Total',cls:'td-num'},{k:'diasVencidos',l:'Días Venc.',cls:'td-num'}
+        ], r=>fmtMXN(r.total), 'cxp'
+        ), s.cxp.length
+      )}
+
+      ${sectionCard('credito', 'Crédito Norman', '',
+        tableSection(s.credito, [
+          {k:'tipo',l:'Tipo'},{k:'prestamo',l:'Préstamo',cls:'td-num'},{k:'intereses',l:'Intereses',cls:'td-num'}
+        ], null, 'credito'
+        ), s.credito.length
+      )}
+
+      ${sectionCard('diesel', 'Control de Diesel', '',
+        tableSection(s.diesel, [
+          {k:'bloqueTag',l:'Campo'},{k:'campoDiesel',l:'Diesel Campo (L)',cls:'td-num'},
+          {k:'vehTag',l:'Vehículo'},{k:'vehDiesel',l:'Diesel Veh. (L)',cls:'td-num'}
+        ], null, 'diesel'
+        ), s.diesel.length
+      )}
+
+      <!-- ── CAMPO & PERSONAL ── -->
+      <div class="col-full sec-group-label">Campo y Personal</div>
+
+      ${sectionCard('personalCampo', 'Personal Campo', 'col-full',
+        tableSection(s.personalCampo, [
+          {k:'block',l:'Block'},{k:'asistencias',l:'Asist.'},{k:'puesto',l:'Puesto'},
+          {k:'actividad',l:'Actividad'},{k:'total',l:'Total',cls:'td-num'}
+        ], r=>fmtMXN(r.total), 'personalCampo'
+        ), s.personalCampo.length
+      )}
+
+      ${sectionCard('nominaBase', 'Nómina Personal Base', '',
+        tableSection(s.nominaBase, [
+          {k:'nombre',l:'Nombre'},{k:'empresa',l:'Empresa'},{k:'area',l:'Área/Puesto'},{k:'total',l:'Total',cls:'td-num'}
+        ], r=>fmtMXN(r.total), 'nominaBase'
+        ), s.nominaBase.length
+      )}
+
+      ${sectionCard('recomendaciones', 'Recomendaciones Bedain', '',
+        tableSection(s.recomendaciones, [
+          {k:'fecha',l:'Fecha'},{k:'block',l:'Block'},
+          {k:'aplicacion',l:'Aplicación',multi:true},{k:'justificacion',l:'Justificación',multi:true}
+        ], null, 'recomendaciones'
+        ), s.recomendaciones.length
+      )}
+
+      ${sectionCard('aplicaciones', 'Aplicaciones Totales', 'col-full',
+        tableSection(s.aplicaciones, [
+          {k:'fecha',l:'Fecha'},{k:'producto',l:'Producto',multi:true},
+          {k:'proveedor',l:'Proveedor'},{k:'total',l:'Total',cls:'td-num'}
+        ], r=>fmtMXN(r.total), 'aplicaciones'
+        ), s.aplicaciones.length
+      )}
+
+    </div>
+  `;
+}
+
+function sectionCard(id, title, extraClass, bodyHtml, count) {
+  const colorDot = count > 0 ? '#d1fae5' : '#f3f4f6';
+  return `
+  <div class="sec-card ${extraClass}" id="sec-${id}">
+    <div class="sec-head">
+      <span class="sec-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${sectionIcon(id)}</svg>
+        ${title}
+        <span class="sec-badge">${count}</span>
+      </span>
+      <div class="sec-actions">
+        <button class="btn-add-row np-write" onclick="openAddRow('${id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Agregar
+        </button>
+      </div>
+    </div>
+    <div class="sec-body">
+      ${bodyHtml}
+    </div>
+  </div>`;
+}
+
+function sectionIcon(id) {
+  const icons = {
+    dias: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    personalCampo: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    personalBase: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    gastos: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+    pagos: '<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+    cxp: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    ingresos: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+    recomendaciones: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    aplicaciones: '<path d="M3 3h18v4H3z"/><path d="M3 10h18v4H3z"/><path d="M3 17h18v4H3z"/>',
+    saldos: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+    credito: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    diesel: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/>',
+    nominaBase: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    gastoHA: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>'
+  };
+  return icons[id] || '<circle cx="12" cy="12" r="4"/>';
+}
+
+function tableSection(rows, cols, sumFn, secId) {
+  if (!rows || rows.length === 0) {
+    return `<div class="td-empty">Sin registros</div>`;
+  }
+  let html = `<table><thead><tr>`;
+  cols.forEach(c => { html += `<th>${c.l}</th>`; });
+  html += `<th></th></tr></thead><tbody>`;
+
+  rows.forEach((r, i) => {
+    html += `<tr>`;
+    cols.forEach(c => {
+      const val = r[c.k] !== undefined ? r[c.k] : '';
+      const display = (c.k === 'total' || c.k === 'importe' || c.k === 'saldo' || c.k === 'pagado' || c.k === 'porPagar' || c.k === 'totalHa' || c.k === 'prestamo' || c.k === 'intereses')
+        ? fmtMXN(val) : escHtml(String(val));
+      const multi = c.multi ? ' class="td-multiline"' : (c.cls ? ` class="${c.cls}"` : '');
+      html += `<td${multi}>${display}</td>`;
+    });
+    html += `<td><div class="td-actions">
+      <button class="btn-icon np-write" title="Editar" onclick="openEditRow('${secId}',${i})">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+      <button class="btn-icon np-write" title="Eliminar" onclick="deleteRow('${secId}',${i})" style="color:#c0392b">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+    </div></td></tr>`;
+  });
+
+  // Total row
+  if (sumFn) {
+    const tot = rows.reduce((a,r) => a + parseFloat(sumFn(r).replace(/[^0-9.\-]/g,'') || 0), 0);
+    html += `<tr style="font-weight:700;background:#f9fffe;">`;
+    cols.forEach((c,i) => {
+      if (i === 0) html += `<td colspan="${cols.length-1}" style="text-align:right;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Total</td>`;
+      if (i === cols.length-1) html += `<td class="td-num">${fmtMXN(tot)}</td>`;
+    });
+    html += `<td></td></tr>`;
+  }
+
+  html += `</tbody></table>`;
+  return html;
+}
+
+function diasSiembraBody(s) {
+  if (!s.diasSiembra || s.diasSiembra.length === 0)
+    return `<div class="td-empty">Sin datos de siembra</div>`;
+  return `<div class="dias-grid">` +
+    s.diasSiembra.map(d => `
+      <div class="dias-item">
+        <div class="dias-cultivo">${escHtml(d.cultivo)}</div>
+        <div class="dias-dias">${d.dias}</div>
+        <div class="dias-sub">DDS · ${d.hectareas} Has</div>
+      </div>`).join('') +
+    `</div>`;
+}
+
+// ───────────────────────────────────────────────────
+//  FORMS DEFINITIONS PER SECTION
+// ───────────────────────────────────────────────────
+const SECTION_FORMS = {
+  diasSiembra: {
+    title: 'Días de Siembra',
+    fields: [
+      { id:'cultivo', label:'Cultivo', type:'select', opts:['Papa','Maíz','Naranja','Otro'] },
+      { id:'dias', label:'Días desde siembra (DDS)', type:'number' },
+      { id:'hectareas', label:'Hectáreas', type:'number' }
+    ],
+    emptyRow: () => ({ cultivo:'Papa', dias:0, hectareas:0 })
+  },
+  gastoHA: {
+    title: 'Gasto por Hectárea',
+    fields: [
+      { id:'cultivo', label:'Cultivo (ej. Papa 90Has)', type:'text' },
+      { id:'totalHa', label:'Gasto total acum. $/Ha', type:'number' },
+      { id:'pagado', label:'Pagado', type:'number' },
+      { id:'porPagar', label:'Por Pagar', type:'number' }
+    ],
+    emptyRow: () => ({ cultivo:'', totalHa:0, pagado:0, porPagar:0 })
+  },
+  ingresos: {
+    title: 'Ingreso Papa',
+    fields: [
+      { id:'empresa', label:'Empresa', type:'text' },
+      { id:'banco', label:'Banco / Cuenta', type:'text' },
+      { id:'importe', label:'Importe', type:'number' }
+    ],
+    emptyRow: () => ({ empresa:'NORMAN', banco:'', importe:0 })
+  },
+  recomendaciones: {
+    title: 'Recomendación Bedain',
+    fields: [
+      { id:'fecha', label:'Fecha', type:'text', placeholder:'26-ene' },
+      { id:'block', label:'Block / Parcela', type:'text' },
+      { id:'aplicacion', label:'Aplicación (productos)', type:'textarea' },
+      { id:'justificacion', label:'Justificación / Observación', type:'textarea' }
+    ],
+    emptyRow: () => ({ fecha:'', block:'', aplicacion:'', justificacion:'' })
+  },
+  aplicaciones: {
+    title: 'Aplicación Total',
+    fields: [
+      { id:'fecha', label:'Fecha', type:'text', placeholder:'18-nov' },
+      { id:'producto', label:'Producto(s)', type:'textarea' },
+      { id:'proveedor', label:'Proveedor', type:'text' },
+      { id:'total', label:'Total ($)', type:'number' }
+    ],
+    emptyRow: () => ({ fecha:'', producto:'', proveedor:'', total:0 })
+  },
+  personalCampo: {
+    title: 'Personal Campo',
+    fields: [
+      { id:'block', label:'Block / Parcela', type:'text' },
+      { id:'asistencias', label:'Asistencias / Cantidad', type:'text' },
+      { id:'puesto', label:'Puesto', type:'select', opts:['Cuadrillas','Velador','Regador','Operadores','Tractorista','Cargadores','Jornales','Auxiliares','Otro'] },
+      { id:'actividad', label:'Actividad', type:'text' },
+      { id:'total', label:'Total ($)', type:'number' }
+    ],
+    emptyRow: () => ({ block:'', asistencias:'', puesto:'Cuadrillas', actividad:'', total:0 })
+  },
+  personalBase: {
+    title: 'Personal Base',
+    fields: [
+      { id:'nombre', label:'Nombre completo', type:'text' },
+      { id:'empresa', label:'Empresa', type:'text', placeholder:'OLCAN GROWERS' },
+      { id:'puesto', label:'Puesto / Área', type:'text' },
+      { id:'total', label:'Total ($)', type:'number' }
+    ],
+    emptyRow: () => ({ nombre:'', empresa:'OLCAN GROWERS', puesto:'', total:0 })
+  },
+  gastos: {
+    title: 'Gasto',
+    fields: [
+      { id:'fecha', label:'Fecha', type:'text', placeholder:'01/12/2025' },
+      { id:'proveedor', label:'Proveedor', type:'text' },
+      { id:'producto', label:'Producto / Concepto', type:'textarea' },
+      { id:'total', label:'Total ($)', type:'number' },
+      { id:'formaPago', label:'Forma de Pago', type:'select', opts:['Efectivo','Transferencia','PPD','Crédito','Banca','EFE','TRANSF'] }
+    ],
+    emptyRow: () => ({ fecha:'', proveedor:'', producto:'', total:0, formaPago:'Transferencia' })
+  },
+  pagos: {
+    title: 'Pago',
+    fields: [
+      { id:'fecha', label:'Fecha', type:'text', placeholder:'30/01/2026' },
+      { id:'proveedor', label:'Proveedor / Beneficiario', type:'text' },
+      { id:'producto', label:'Concepto', type:'textarea' },
+      { id:'total', label:'Total ($)', type:'number' },
+      { id:'formaPago', label:'Forma de Pago', type:'select', opts:['Efectivo','Transferencia','PPD','Crédito','Banca','EFE','TRANSF'] }
+    ],
+    emptyRow: () => ({ fecha:'', proveedor:'', producto:'', total:0, formaPago:'Transferencia' })
+  },
+  cxp: {
+    title: 'Cuenta por Pagar Prioritaria',
+    fields: [
+      { id:'concepto', label:'Concepto', type:'text' },
+      { id:'proveedor', label:'Proveedor / Acreedor', type:'text' },
+      { id:'total', label:'Total ($)', type:'number' },
+      { id:'diasVencidos', label:'Días Vencidos', type:'number' }
+    ],
+    emptyRow: () => ({ concepto:'', proveedor:'', total:0, diasVencidos:0 })
+  },
+  saldos: {
+    title: 'Saldo Bancario',
+    fields: [
+      { id:'empresa', label:'Empresa', type:'text' },
+      { id:'producto', label:'Producto / Banco', type:'text' },
+      { id:'saldo', label:'Saldo ($)', type:'number' }
+    ],
+    emptyRow: () => ({ empresa:'', producto:'', saldo:0 })
+  },
+  credito: {
+    title: 'Crédito Norman',
+    fields: [
+      { id:'tipo', label:'Tipo de crédito', type:'text', placeholder:'OPERACIÓN' },
+      { id:'prestamo', label:'Préstamo ($)', type:'number' },
+      { id:'intereses', label:'Intereses ($)', type:'number' }
+    ],
+    emptyRow: () => ({ tipo:'', prestamo:0, intereses:0 })
+  },
+  diesel: {
+    title: 'Control de Diesel',
+    fields: [
+      { id:'bloqueTag', label:'Etiqueta Campo (ej. 109)', type:'text' },
+      { id:'campoDiesel', label:'Diesel Campo (litros)', type:'number' },
+      { id:'vehTag', label:'Vehículo (ej. VEH6)', type:'text' },
+      { id:'vehDiesel', label:'Diesel Vehículo (litros)', type:'number' }
+    ],
+    emptyRow: () => ({ bloqueTag:'', campoDiesel:0, vehTag:'', vehDiesel:0 })
+  },
+  nominaBase: {
+    title: 'Nómina Personal Base',
+    fields: [
+      { id:'nombre', label:'Nombre completo', type:'text' },
+      { id:'empresa', label:'Empresa', type:'text', placeholder:'OLCAN GROWERS' },
+      { id:'area', label:'Área / Puesto', type:'text' },
+      { id:'total', label:'Total ($)', type:'number' }
+    ],
+    emptyRow: () => ({ nombre:'', empresa:'OLCAN GROWERS', area:'', total:0 })
+  }
+};
+
+// ───────────────────────────────────────────────────
+//  ROW CRUD
+// ───────────────────────────────────────────────────
+let _rowCtx = null; // { secId, idx } — null means new
+
+function openAddRow(secId) {
+  if (!currentWeek) { toast('Selecciona una semana primero', true); return; }
+  _rowCtx = { secId, idx: null };
+  const def = SECTION_FORMS[secId];
+  if (!def) { toast('Sección desconocida', true); return; }
+  document.getElementById('modalRowTitle').textContent = `Agregar — ${def.title}`;
+  renderRowForm(def, def.emptyRow());
+  openModal('modalRow');
+}
+
+function openEditRow(secId, idx) {
+  if (!currentWeek) return;
+  _rowCtx = { secId, idx };
+  const def = SECTION_FORMS[secId];
+  const s = getSemana(currentWeek);
+  const row = s[secId][idx];
+  document.getElementById('modalRowTitle').textContent = `Editar — ${def.title}`;
+  renderRowForm(def, row);
+  openModal('modalRow');
+}
+
+function renderRowForm(def, row) {
+  let html = '<div class="field-group">';
+  def.fields.forEach(f => {
+    const val = row[f.id] !== undefined ? escHtml(String(row[f.id])) : '';
+    const fullClass = (f.type === 'textarea') ? ' full' : '';
+    html += `<div class="field${fullClass}"><label>${f.label}</label>`;
+    if (f.type === 'select') {
+      html += `<select id="rf_${f.id}">${f.opts.map(o=>`<option value="${o}"${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
+    } else if (f.type === 'textarea') {
+      html += `<textarea id="rf_${f.id}" rows="3">${val}</textarea>`;
+    } else {
+      html += `<input type="${f.type}" id="rf_${f.id}" value="${val}" placeholder="${f.placeholder||''}" />`;
+    }
+    html += `</div>`;
+  });
+  html += '</div>';
+  document.getElementById('modalRowBody').innerHTML = html;
+}
+
+function saveRow() {
+  if (!_rowCtx || !currentWeek) return;
+  const { secId, idx } = _rowCtx;
+  const def = SECTION_FORMS[secId];
+  const s = getSemana(currentWeek);
+
+  const row = {};
+  def.fields.forEach(f => {
+    const el = document.getElementById(`rf_${f.id}`);
+    if (!el) return;
+    row[f.id] = (f.type === 'number') ? parseFloat(el.value || 0) : el.value;
+  });
+
+  if (idx === null) {
+    s[secId].push(row);
+  } else {
+    s[secId][idx] = row;
+  }
+  upsertSemana(s);
+  closeModal('modalRow');
+  renderWeek();
+  toast(idx === null ? 'Registro agregado' : 'Registro actualizado');
+}
+
+function deleteRow(secId, idx) {
+  if (!currentWeek) return;
+  if (!confirm('¿Eliminar este registro?')) return;
+  const s = getSemana(currentWeek);
+  s[secId].splice(idx, 1);
+  upsertSemana(s);
+  renderWeek();
+  toast('Registro eliminado');
+}
+
+// ───────────────────────────────────────────────────
+//  NUEVA SEMANA
+// ───────────────────────────────────────────────────
+let _editingSemana = null;
+
+function openNuevaSemana() {
+  _editingSemana = null;
+  document.getElementById('modalSemanaTitle').textContent = 'Nueva Semana';
+  document.getElementById('fs_nombre').value = '';
+  document.getElementById('fs_fecha').value = '';
+  openModal('modalSemana');
+}
+
+function saveSemana() {
+  const nombre = document.getElementById('fs_nombre').value.trim().toUpperCase();
+  const fecha = document.getElementById('fs_fecha').value.trim();
+  if (!nombre) { alert('El nombre de la semana es requerido.'); return; }
+
+  const d = loadData();
+  if (!_editingSemana && d.semanas[nombre]) {
+    if (!confirm(`La semana "${nombre}" ya existe. ¿Sobrescribir?`)) return;
+  }
+
+  const s = emptySemana(nombre, fecha);
+  upsertSemana(s);
+  populateWeekSel();
+  currentWeek = nombre;
+  document.getElementById('weekSel').value = nombre;
+  renderWeek();
+  closeModal('modalSemana');
+  toast(`Semana ${nombre} creada`);
+}
+
+// ───────────────────────────────────────────────────
+//  EXCEL IMPORT
+// ───────────────────────────────────────────────────
+let _parsedSheets = null;
+
+function openImport() {
+  document.getElementById('importResult').innerHTML = '';
+  document.getElementById('btnConfirmImport').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+  _parsedSheets = null;
+  openModal('modalImport');
+}
+
+// Drag & drop
+const drop = document.getElementById('importDrop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('drag'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type:'array', cellText:true, cellDates:true });
+      _parsedSheets = {};
+      const results = [];
+      wb.SheetNames.forEach(name => {
+        try {
+          const ws = wb.Sheets[name];
+          const semana = parseSheet(name, ws);
+          _parsedSheets[name] = semana;
+          const totalGastos = semana.gastos.length + semana.pagos.length;
+          results.push(`<div class="import-sheet-item ok">
+            <span><b>${escHtml(name)}</b> — ${escHtml(semana.fecha || 'sin fecha')}</span>
+            <span style="font-size:11px;color:var(--muted);">
+              ${semana.gastos.length} gastos · ${semana.personalCampo.length+semana.personalBase.length} personal · ${semana.recomendaciones.length} rec.
+            </span>
+          </div>`);
+        } catch(err) {
+          results.push(`<div class="import-sheet-item"><span>${escHtml(name)}</span><span style="color:var(--danger);font-size:11px;">Error: ${escHtml(String(err.message||err))}</span></div>`);
+        }
+      });
+      document.getElementById('importResult').innerHTML =
+        `<p style="font-size:13px;margin-bottom:10px;color:var(--muted);">${results.length} hojas encontradas:</p>` + results.join('');
+      document.getElementById('btnConfirmImport').style.display = 'inline-flex';
+    } catch(err) {
+      document.getElementById('importResult').innerHTML = `<p style="color:var(--danger);">Error al leer el archivo: ${escHtml(String(err.message||err))}</p>`;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function confirmImport() {
+  if (!_parsedSheets) return;
+  let count = 0;
+  Object.values(_parsedSheets).forEach(s => { upsertSemana(s); count++; });
+  populateWeekSel();
+  const names = Object.keys(_parsedSheets);
+  if (names.length > 0 && !currentWeek) {
+    currentWeek = names[names.length-1];
+    document.getElementById('weekSel').value = currentWeek;
+    renderWeek();
+  }
+  closeModal('modalImport');
+  toast(`${count} semanas importadas correctamente`);
+}
+
+// ── PARSER ──────────────────────────────────────────
+function parseSheet(name, ws) {
+  const s = emptySemana(name, '');
+
+  // Get max range
+  const ref = ws['!ref'];
+  if (!ref) return s;
+  const range = XLSX.utils.decode_range(ref);
+  const maxRow = Math.min(range.e.r, 200);
+  const maxCol = Math.min(range.e.c, 25);
+
+  // Build 2D array (0-indexed)
+  const rows = [];
+  for (let r = 0; r <= maxRow; r++) {
+    const row = [];
+    for (let c = 0; c <= maxCol; c++) {
+      const cell = ws[XLSX.utils.encode_cell({r, c})];
+      row.push(cell ? (cell.w !== undefined ? cell.w : (cell.v !== undefined ? String(cell.v) : '')) : '');
+    }
+    rows.push(row);
+  }
+
+  const g = (r, c) => (rows[r] && rows[r][c] !== undefined ? String(rows[r][c]).trim() : '');
+
+  // Col indices (0-based): C=2, D=3, E=4, F=5, G=6, I=8, J=9, K=10, L=11, N=13, O=14, P=15, Q=16, R=17
+  const C=2, D=3, E=4, F=5, G=6, I=8, J=9, K=10, L=11, N=13, O=14, P=15, Q=16, R=17;
+
+  // Row 4 (0-indexed) = row 5 in Excel
+  s.fecha = g(4, D).replace(/^SEM\s*\d+\s*[-–—]?\s*/i,'').trim();
+
+  // Section mode trackers
+  let leftMode = '';  // diasSiembra | gastoHA | personalCampo | personalBase
+  let midMode  = '';  // rec | ingresos | saldos | diesel | aplicaciones | credito
+  let rightMode = ''; // gastos | pagos | cxp | nominaBase
+
+  for (let r = 4; r < rows.length; r++) {
+    const cC = g(r,C), cD = g(r,D), cE = g(r,E), cF = g(r,F), cG = g(r,G);
+    const cI = g(r,I), cJ = g(r,J), cK = g(r,K), cL = g(r,L);
+    const cN = g(r,N), cO = g(r,O), cP = g(r,P), cQ = g(r,Q), cR = g(r,R);
+
+    // ── LEFT COLUMN HEADER DETECTION ──
+    if (/DÍAS DE SIEMBRA/i.test(cC)) { leftMode = 'diasSiembra'; }
+    else if (/GASTO TOTAL POR HECTÁREA/i.test(cC)) { leftMode = 'gastoHA'; }
+    else if (/PERSONAL SEMANAL BASE/i.test(cC)) { leftMode = 'personalBase'; }
+    else if (/PERSONAL SEMANAL/i.test(cC) && !/BASE/i.test(cC)) { leftMode = 'personalCampo'; }
+
+    // ── MIDDLE COLUMN HEADER DETECTION ──
+    if (/RECOMENDACIONES BEDAIN/i.test(cI)) { midMode = 'rec'; }
+    else if (/INGRESOS PAPA/i.test(cI)) { midMode = 'ingresos'; }
+    else if (/SALDOS BANCAS/i.test(cI)) { midMode = 'saldos'; }
+    else if (/CONTROL DE DIESEL/i.test(cI)) { midMode = 'diesel'; }
+    else if (/APLICACIONES TOTALES/i.test(cI)) { midMode = 'aplicaciones'; }
+    else if (/CRÉDITO NORMAN|CREDITO NORMAN/i.test(cI)) { midMode = 'credito'; }
+    else if (/EFECTIVOS NÓMINA|EFECTIVOS NOMINA/i.test(cI)) { midMode = 'credito'; }
+
+    // ── RIGHT COLUMN HEADER DETECTION ──
+    if (/NÓMINA SEMANAL PERSONAL BASE|NOMINA SEMANAL PERSONAL BASE/i.test(cN)) { rightMode = 'nominaBase'; }
+    else if (/CUENTAS POR PAGAR/i.test(cN)) { rightMode = 'cxp'; }
+    else if (/TOTAL PAGOS/i.test(cN)) { rightMode = 'pagos'; }
+    else if ((/TOTAL GASTOS|^GASTOS$/i.test(cN)) && !/CUENTAS/i.test(cN)) { rightMode = 'gastos'; }
+
+    // ── LEFT DATA EXTRACTION ──
+    if (leftMode === 'diasSiembra') {
+      // Format: col C = "PAPA:" or "MAÍZ:", col D = days, and sometimes in same row as multiline
+      if (/PAPA/i.test(cC) && !/(GASTO|HECTÁREA)/i.test(cC)) {
+        const dias = parseInt(cE) || parseInt(cD) || 0;
+        s.diasSiembra.push({ cultivo:'Papa', dias, hectareas: 0 });
+      }
+      if (/MA[IÍ]Z/i.test(cC)) {
+        const dias = parseInt(cE) || parseInt(cD) || 0;
+        s.diasSiembra.push({ cultivo:'Maíz', dias, hectareas: 0 });
+      }
+      if (/NARANJA/i.test(cC)) {
+        s.diasSiembra.push({ cultivo:'Naranja', dias: parseInt(cE)||0, hectareas: 0 });
+      }
+      // Handle multiline cell: "PAPA:\nMAÍZ:" in col D with nums in col E (split by newline)
+      if (cD && /PAPA/i.test(cD)) {
+        const lines = cD.split(/\n/);
+        const nums = (cE || '').split(/\n/);
+        lines.forEach((l,i) => {
+          if (/PAPA/i.test(l)) s.diasSiembra.push({ cultivo:'Papa', dias: parseInt(nums[i])||0, hectareas:0 });
+          if (/MA[IÍ]Z/i.test(l)) s.diasSiembra.push({ cultivo:'Maíz', dias: parseInt(nums[i])||0, hectareas:0 });
+        });
+      }
+    }
+
+    if (leftMode === 'gastoHA') {
+      if (/PAPA\s+\d+/i.test(cC) || /MAIZ\s+\d+|MAÍZ\s+\d+/i.test(cC) || /NARANJA\s+\d+/i.test(cC)) {
+        s.gastoHA.push({ cultivo: cC, totalHa: parseMXN(g(r+2,C)), pagado: parseMXN(cE), porPagar: parseMXN(cF) });
+      }
+    }
+
+    if (leftMode === 'personalCampo') {
+      const isHeader = /BLOCK|PUESTO|ACTIVIDAD/i.test(cC);
+      const isTotal  = /^TOTAL/i.test(cC);
+      const isLabel  = /PERSONAL|SE PAGAN|EMPRESA/i.test(cC);
+      if (!isHeader && !isTotal && !isLabel && cC && cE) {
+        s.personalCampo.push({ block: cC, asistencias: cD, puesto: cE, actividad: cF, total: parseMXN(cG) });
+      }
+    }
+
+    if (leftMode === 'personalBase') {
+      const isHeader = /EMPRESA|NOMBRE/i.test(cC);
+      const isTotRow = /^TOTAL|^\$|^OLCAN/i.test(cC) && !cD;
+      if (!isHeader && cC && cD && !isTotRow) {
+        s.personalBase.push({ nombre: cD, empresa: cC, puesto: cF || cE, total: parseMXN(cG) });
+      }
+    }
+
+    // ── MIDDLE DATA EXTRACTION ──
+    if (midMode === 'rec') {
+      const isHeader = /FECHA|BLOCK|APLICA|JUSTIF/i.test(cI);
+      if (!isHeader && cI && cJ) {
+        s.recomendaciones.push({ fecha: cI, block: String(cJ), aplicacion: cK, justificacion: cL });
+      }
+    }
+
+    if (midMode === 'ingresos') {
+      const isHeader = /EMPRESA|BANCO|IMPORTE|TOTAL/i.test(cI);
+      if (!isHeader && cI && cK) {
+        s.ingresos.push({ empresa: cI, banco: cJ, importe: parseMXN(cK) });
+      }
+    }
+
+    if (midMode === 'saldos') {
+      const isHeader = /EMPRESA|PRODUCTO|SALDO/i.test(cI);
+      if (!isHeader && cI && cL) {
+        s.saldos.push({ empresa: cI, producto: cK, saldo: parseMXN(cL) });
+      }
+    }
+
+    if (midMode === 'diesel') {
+      const isHeader = /CAMPO|DIESEL|CAMIONETAS/i.test(cI);
+      const isTotal  = /^TOTAL/i.test(cI);
+      if (!isHeader && !isTotal && (cI||cJ)) {
+        s.diesel.push({ bloqueTag: cI, campoDiesel: parseFloat(cJ)||0, vehTag: cK, vehDiesel: parseFloat(cL)||0 });
+      }
+    }
+
+    if (midMode === 'aplicaciones') {
+      const isHeader = /FECHA|PRODUCTO|PROVEEDOR|TOTAL/i.test(cI);
+      if (!isHeader && cI && cJ) {
+        s.aplicaciones.push({ fecha: cI, producto: cJ, proveedor: cK, total: parseMXN(cL) });
+      }
+    }
+
+    if (midMode === 'credito') {
+      const isHeader = /TIPO|PRÉSTAMO|PRESTAMO|OPERACIÓN|EFECTIVOS/i.test(cI);
+      if (!isHeader && cI && (cK||cL)) {
+        s.credito.push({ tipo: cI, prestamo: parseMXN(cK), intereses: parseMXN(cL) });
+      }
+    }
+
+    // ── RIGHT DATA EXTRACTION ──
+    if (rightMode === 'gastos') {
+      const isHeader = /FECHA|PROVEEDOR|PRODUCTO|CONCEPTO|FORMA/i.test(cN);
+      const isTotal  = /^TOTAL/i.test(cN) || (!cN && /^TOTAL/i.test(cP));
+      if (!isHeader && !isTotal && cQ && (cN || cO || cP)) {
+        s.gastos.push({ fecha: cN, proveedor: cO||cP, producto: cP||cO, total: parseMXN(cQ), formaPago: cR });
+      }
+    }
+
+    if (rightMode === 'pagos') {
+      const isHeader = /FECHA|PROVEEDOR|PRODUCTO|CONCEPTO|FORMA/i.test(cN);
+      const isTotal  = /^TOTAL/i.test(cP);
+      if (!isHeader && !isTotal && (cN||cO) && cQ) {
+        s.pagos.push({ fecha: cN, proveedor: cO||cP, producto: cP||cO, total: parseMXN(cQ), formaPago: cR });
+      }
+    }
+
+    if (rightMode === 'cxp') {
+      const isHeader = /CONCEPTO|PROVEEDOR|VENCIMIENTO|DÍAS/i.test(cN);
+      const isTotal  = /^TOTAL/i.test(cP);
+      if (!isHeader && !isTotal && (cN||cO) && cQ) {
+        s.cxp.push({ concepto: cN||cO, proveedor: cO||cP, total: parseMXN(cQ), diasVencidos: parseInt(cR)||0 });
+      }
+    }
+
+    if (rightMode === 'nominaBase') {
+      const isHeader = /NOMBRE|EMPRESA|ÁREA|AREA|PUESTO|TOTAL/i.test(cN);
+      const isTotal  = /^TOTAL/i.test(cP);
+      if (!isHeader && !isTotal && cN && cQ) {
+        s.nominaBase.push({ nombre: cN, empresa: cO||cP, area: cP||cO, total: parseMXN(cQ) });
+      }
+    }
+  }
+
+  // De-dupe dias siembra (can pick up multiline twice)
+  const seen = new Set();
+  s.diasSiembra = s.diasSiembra.filter(d => {
+    const k = d.cultivo + d.dias;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+
+  // Try to get hectareas from gastoHA
+  s.gastoHA.forEach(g => {
+    const m = g.cultivo.match(/(\d+)\s*[Hh]as?/);
+    if (m) {
+      const has = parseInt(m[1]);
+      const ds = s.diasSiembra.find(d => d.cultivo.toLowerCase().includes(g.cultivo.toLowerCase().split(' ')[0]));
+      if (ds) ds.hectareas = has;
+    }
+  });
+
+  return s;
+}
+
+// ───────────────────────────────────────────────────
+//  EXPORT
+// ───────────────────────────────────────────────────
+function exportExcel() {
+  const d = loadData();
+  const wb = XLSX.utils.book_new();
+  Object.values(d.semanas).forEach(s => {
+    const rows = [];
+    rows.push(['REPORTE EJECUTIVO SEMANAL AGRÍCOLA']);
+    rows.push([]);
+    rows.push(['FECHA', s.fecha]);
+    rows.push([]);
+
+    if (s.diasSiembra.length) {
+      rows.push(['DÍAS DE SIEMBRA']);
+      rows.push(['Cultivo','DDS','Hectáreas']);
+      s.diasSiembra.forEach(r => rows.push([r.cultivo, r.dias, r.hectareas]));
+      rows.push([]);
+    }
+
+    if (s.gastoHA.length) {
+      rows.push(['GASTO TOTAL POR HECTÁREA']);
+      rows.push(['Cultivo','$/Ha acum.','Pagado','Por Pagar']);
+      s.gastoHA.forEach(r => rows.push([r.cultivo, r.totalHa, r.pagado, r.porPagar]));
+      rows.push([]);
+    }
+
+    if (s.personalCampo.length) {
+      rows.push(['PERSONAL SEMANAL CAMPO']);
+      rows.push(['Block','Asistencias','Puesto','Actividad','Total']);
+      s.personalCampo.forEach(r => rows.push([r.block, r.asistencias, r.puesto, r.actividad, r.total]));
+      rows.push([]);
+    }
+
+    if (s.personalBase.length) {
+      rows.push(['PERSONAL BASE']);
+      rows.push(['Empresa','Nombre','Puesto','Total']);
+      s.personalBase.forEach(r => rows.push([r.empresa, r.nombre, r.puesto, r.total]));
+      rows.push([]);
+    }
+
+    if (s.ingresos.length) {
+      rows.push(['INGRESOS PAPA']);
+      rows.push(['Empresa','Banco','Importe']);
+      s.ingresos.forEach(r => rows.push([r.empresa, r.banco, r.importe]));
+      rows.push([]);
+    }
+
+    if (s.recomendaciones.length) {
+      rows.push(['RECOMENDACIONES BEDAIN']);
+      rows.push(['Fecha','Block','Aplicación','Justificación']);
+      s.recomendaciones.forEach(r => rows.push([r.fecha, r.block, r.aplicacion, r.justificacion]));
+      rows.push([]);
+    }
+
+    if (s.aplicaciones.length) {
+      rows.push(['APLICACIONES TOTALES']);
+      rows.push(['Fecha','Producto','Proveedor','Total']);
+      s.aplicaciones.forEach(r => rows.push([r.fecha, r.producto, r.proveedor, r.total]));
+      rows.push([]);
+    }
+
+    if (s.gastos.length) {
+      rows.push(['TOTAL GASTOS']);
+      rows.push(['Fecha','Proveedor','Producto/Concepto','Total','Forma Pago']);
+      s.gastos.forEach(r => rows.push([r.fecha, r.proveedor, r.producto, r.total, r.formaPago]));
+      rows.push([]);
+    }
+
+    if (s.pagos.length) {
+      rows.push(['TOTAL PAGOS']);
+      rows.push(['Fecha','Proveedor','Concepto','Total','Forma Pago']);
+      s.pagos.forEach(r => rows.push([r.fecha, r.proveedor, r.producto, r.total, r.formaPago]));
+      rows.push([]);
+    }
+
+    if (s.cxp.length) {
+      rows.push(['CUENTAS POR PAGAR PRIORITARIAS']);
+      rows.push(['Concepto','Proveedor','Total','Días Vencidos']);
+      s.cxp.forEach(r => rows.push([r.concepto, r.proveedor, r.total, r.diasVencidos]));
+      rows.push([]);
+    }
+
+    if (s.saldos.length) {
+      rows.push(['SALDOS BANCAS']);
+      rows.push(['Empresa','Producto/Banco','Saldo']);
+      s.saldos.forEach(r => rows.push([r.empresa, r.producto, r.saldo]));
+      rows.push([]);
+    }
+
+    if (s.credito.length) {
+      rows.push(['CRÉDITO NORMAN']);
+      rows.push(['Tipo','Préstamo','Intereses']);
+      s.credito.forEach(r => rows.push([r.tipo, r.prestamo, r.intereses]));
+      rows.push([]);
+    }
+
+    if (s.diesel.length) {
+      rows.push(['CONTROL DE DIESEL']);
+      rows.push(['Campo','Diesel Campo','Vehículo','Diesel Veh.']);
+      s.diesel.forEach(r => rows.push([r.bloqueTag, r.campoDiesel, r.vehTag, r.vehDiesel]));
+      rows.push([]);
+    }
+
+    if (s.nominaBase.length) {
+      rows.push(['NÓMINA SEMANAL PERSONAL BASE']);
+      rows.push(['Nombre','Empresa','Área','Total']);
+      s.nominaBase.forEach(r => rows.push([r.nombre, r.empresa, r.area, r.total]));
+      rows.push([]);
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, s.nombre.substring(0,31));
+  });
+  XLSX.writeFile(wb, 'RESA_Export.xlsx');
+  toast('Archivo exportado: RESA_Export.xlsx');
+}
+
+// ───────────────────────────────────────────────────
+//  MODAL HELPERS
+// ───────────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  document.body.style.overflow = '';
+}
+// Close on overlay click
+document.querySelectorAll('.overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+});
+
+// ───────────────────────────────────────────────────
+//  TOAST
+// ───────────────────────────────────────────────────
+function toast(msg, err) {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${err ? '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' : '<polyline points="20 6 9 17 4 12"/>'}</svg> `;
+  t.appendChild(document.createTextNode(msg));
+  wrap.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ───────────────────────────────────────────────────
+//  HELPERS
+// ───────────────────────────────────────────────────
+function fmtMXN(val) {
+  const n = parseFloat(String(val).replace(/[^0-9.\-]/g,''));
+  if (isNaN(n)) return '—';
+  return new Intl.NumberFormat('es-MX', { style:'currency', currency:'MXN', minimumFractionDigits:2 }).format(n);
+}
+
+function parseMXN(str) {
+  if (!str) return 0;
+  const n = parseFloat(String(str).replace(/[$,\s]/g,'').replace(/\s/g,''));
+  return isNaN(n) ? 0 : n;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ───────────────────────────────────────────────────
+//  INIT
+// ───────────────────────────────────────────────────
+initResaData();
+</script>
+</body>
+</html>
+

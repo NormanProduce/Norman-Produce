@@ -1,0 +1,651 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="auth.js"></script>
+    <title>Captura de Ingresos | Ciclo 26-27</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-green: #4a7a20; --dark-green: #1a2b0e; --light-green: #e8ede0;
+            --text-dark: #0e1108; --text-light: #7a7460; --border-color: #a8a49c;
+            --bg-gray: #e8e4de; --sand: #c8b98a;
+        }
+        body { font-family: 'Barlow', sans-serif; color: var(--text-dark); background: var(--bg-gray); min-height: 100vh; }
+
+        header { background: #fff; border-bottom: 3px solid var(--primary-green); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .header-container { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; }
+        .btn-back { display: inline-flex; align-items: center; gap: 7px; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-light); background: none; border: 1px solid var(--border-color); padding: 7px 14px; cursor: pointer; text-decoration: none; transition: color 0.2s, border-color 0.2s, background 0.2s; margin-right: 16px; }
+        .btn-back:hover { color: var(--primary-green); border-color: var(--primary-green); background: rgba(74,122,32,0.05); }
+        .header-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3em; font-weight: 700; color: var(--dark-green); letter-spacing: 0.05em; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+
+        .action-bar { background: var(--light-green); border-bottom: 1px solid #c8e6c9; padding: 12px 40px; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+        .action-info { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: var(--dark-green); display: flex; align-items: center; gap: 8px; }
+        .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-action { background: var(--primary-green); color: white; border: none; padding: 8px 20px; border-radius: 20px; font-size: 0.85em; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s; font-family: 'Barlow', sans-serif; text-decoration: none; }
+        .btn-action:hover { background: var(--dark-green); }
+        .btn-action.sec { background: transparent; color: var(--dark-green); border: 1.5px solid var(--dark-green); }
+        .btn-action.sec:hover { background: var(--dark-green); color: white; }
+
+        .container { padding: 32px 40px; }
+
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .stat-card { background: white; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-green); border-radius: 10px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+        .stat-label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-light); margin-bottom: 8px; }
+        .stat-value { font-family: 'Barlow Condensed', sans-serif; font-size: 1.7em; font-weight: 700; color: var(--dark-green); }
+        .stat-value.green { color: var(--primary-green); }
+        .stat-value.warn { color: #f59e0b; }
+
+        .table-section { background: white; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+        .table-header { padding: 20px 24px; border-bottom: 2px solid var(--primary-green); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .table-header h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3em; font-weight: 700; color: var(--dark-green); }
+        .search-input { height: 36px; border: 1px solid var(--border-color); border-radius: 20px; padding: 0 14px 0 36px; font-family: 'Barlow', sans-serif; font-size: 13px; outline: none; width: 200px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a7460' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 12px center; transition: border-color 0.2s; }
+        .search-input:focus { border-color: var(--primary-green); }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: var(--light-green); }
+        th { padding: 12px 16px; text-align: left; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; color: var(--dark-green); font-size: 0.85em; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-size: 0.9em; vertical-align: middle; }
+        tbody tr:hover { background: #fafaf8; }
+        tbody tr:last-child td { border-bottom: none; }
+        .amount { font-weight: 700; color: var(--primary-green); font-variant-numeric: tabular-nums; }
+        .warning { color: #f59e0b; font-weight: 700; }
+        .btn-row { background: none; border: none; cursor: pointer; padding: 5px 8px; border-radius: 5px; font-size: 0.85em; transition: background 0.2s; }
+        .btn-row-edit { color: var(--primary-green); }
+        .btn-row-edit:hover { background: #dcfce7; }
+        .btn-row-del { color: #ef4444; }
+        .btn-row-del:hover { background: #fee2e2; }
+        .empty-state { text-align: center; padding: 70px 20px; color: var(--text-light); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .empty-state i { font-size: 2.8em; color: var(--border-color); }
+
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.78em; font-weight: 700; white-space: nowrap; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; }
+        .badge-liq { background: #dcfce7; color: #15803d; }
+        .badge-ant { background: #fef9c3; color: #854d0e; }
+        .badge-pre { background: #dbeafe; color: #1d4ed8; }
+        .badge-pen { background: #fee2e2; color: #b91c1c; }
+        .badge-cultivo { display:inline-block; padding:2px 9px; border-radius:10px; font-size:0.78em; font-weight:700; background:#ede9fe; color:#6d28d9; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(14,17,8,0.78); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal-card { background: white; border-radius: 12px; width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 2px solid var(--primary-green); }
+        .modal-header h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3em; font-weight: 700; color: var(--dark-green); text-transform: uppercase; }
+        .modal-close { background: none; border: none; font-size: 1.3em; cursor: pointer; color: var(--text-light); transition: color 0.2s; }
+        .modal-close:hover { color: #ef4444; }
+        .modal-body { padding: 24px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-light); margin-bottom: 6px; }
+        .form-group input, .form-group select { width: 100%; height: 42px; background: #fff; border: 1px solid var(--border-color); padding: 0 14px; font-family: 'Barlow', sans-serif; font-size: 14px; color: var(--text-dark); outline: none; border-radius: 6px; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary-green); box-shadow: 0 0 0 3px rgba(74,122,32,0.1); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-hint { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+        .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-cancel { background: none; border: 1px solid var(--border-color); color: var(--text-light); padding: 9px 20px; border-radius: 6px; font-family: 'Barlow', sans-serif; font-size: 0.88em; font-weight: 600; cursor: pointer; }
+        .btn-save { background: var(--primary-green); color: white; border: none; padding: 9px 22px; border-radius: 6px; font-family: 'Barlow', sans-serif; font-size: 0.88em; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+        .btn-save:hover { background: var(--dark-green); }
+        .field-error { border-color: #ef4444 !important; }
+        .error-msg { color: #ef4444; font-size: 11px; margin-top: 4px; display: none; }
+        .error-msg.show { display: block; }
+
+        footer { background: var(--dark-green); color: rgba(255,255,255,0.7); padding: 24px 40px; text-align: center; margin-top: 40px; font-size: 0.85em; }
+        footer strong { color: white; }
+
+        @media (max-width: 768px) {
+            .header-container { padding: 12px 20px; flex-wrap: wrap; }
+            .action-bar { padding: 10px 20px; }
+            .container { padding: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .search-input { width: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <div style="display:flex;align-items:center;">
+            <a href="index.html" class="btn-back">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Ciclos
+            </a>
+            <span class="header-title"><i class="fas fa-hand-holding-usd" style="color:var(--primary-green);margin-right:8px;"></i>Captura de Ingresos</span>
+        </div>
+        <div class="header-right">
+            <a href="INGRESOS_2627.html" class="btn-action sec" style="font-size:0.8em;"><i class="fas fa-chart-bar"></i> Ver Resumen</a>
+            <a href="Datos_2627.html" class="btn-action sec" style="font-size:0.8em;"><i class="fas fa-receipt"></i> Captura Gastos</a>
+        </div>
+    </div>
+</header>
+
+<div class="action-bar">
+    <div class="action-info">
+        <i class="fas fa-info-circle" style="color:var(--primary-green);"></i>
+        <span><strong id="statusCount">0 registros</strong> capturados &nbsp;|&nbsp; <strong id="statusHa">—</strong> ha totales del ciclo</span>
+    </div>
+    <div class="action-buttons">
+        <button class="btn-action" onclick="openAdd()"><i class="fas fa-plus"></i> Agregar Ingreso</button>
+        <button class="btn-action sec" onclick="descargarPlantillaExcel()"><i class="fas fa-file-excel"></i> Plantilla Excel</button>
+        <button class="btn-action sec" onclick="exportar()"><i class="fas fa-download"></i> Exportar JSON</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Total Facturado</div><div class="stat-value" id="statTotal">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total Cobrado</div><div class="stat-value green" id="statCobrado">—</div></div>
+        <div class="stat-card"><div class="stat-label">Pendiente por Cobrar</div><div class="stat-value warn" id="statPendiente">—</div></div>
+        <div class="stat-card"><div class="stat-label">% Liquidado</div><div class="stat-value green" id="statPct">—</div></div>
+        <div class="stat-card"><div class="stat-label">Ingreso / Ha</div><div class="stat-value" id="statXHa">—</div></div>
+    </div>
+
+    <div class="table-section">
+        <div class="table-header">
+            <h2><i class="fas fa-list" style="color:var(--primary-green);margin-right:8px;"></i>Registros de Ingresos</h2>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <input class="search-input" id="searchInput" type="text" placeholder="Buscar empresa, cliente..." oninput="renderTable()">
+                <select class="search-input" id="filterCultivo" style="padding:0 12px;background-position:unset;" onchange="renderTable()">
+                    <option value="">Todos los cultivos</option>
+                </select>
+                <select class="search-input" id="filterEstado" style="padding:0 12px;background-position:unset;" onchange="renderTable()">
+                    <option value="">Todos los estados</option>
+                    <option value="LIQUIDADO">Liquidado</option>
+                    <option value="ANTICIPO">Anticipo</option>
+                    <option value="PRELIQUIDADO">Preliquidado</option>
+                    <option value="PENDIENTE">Pendiente</option>
+                </select>
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Fecha</th>
+                        <th>Cultivo</th>
+                        <th>Empresa</th>
+                        <th>Cliente</th>
+                        <th>Concepto</th>
+                        <th>Estado</th>
+                        <th>Método</th>
+                        <th>Factura</th>
+                        <th>Remisión</th>
+                        <th style="text-align:right;">Total Facturado</th>
+                        <th style="text-align:right;">Total Cobrado</th>
+                        <th style="text-align:right;">Pendiente</th>
+                        <th style="text-align:center;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyIngresos"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p><strong>Captura de Ingresos</strong></p>
+    <p>Norman Produce | Los datos se guardan en este dispositivo</p>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="modalTitle">Agregar Ingreso</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+            <button class="btn-save" id="btnSave" onclick="saveModal()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+authGuard();
+try { const _u = JSON.parse(sessionStorage.getItem('np_current_user')); if (_u && _u.rol === 'Consulta') { location.replace('INGRESOS_2627.html'); } } catch(e) {}
+
+const _cycleId = (sessionStorage.getItem('np_current_ciclo') || sessionStorage.getItem('np_cycle') || 'Ciclo 26-27').replace('Ciclo ', '').replace('-', '');
+const LS_KEY = 'np_ingresos_cap_' + _cycleId;
+const API_BASE = 'http://localhost:3000/api';
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const esc = s => String(s||'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+let data = { registros: [] };
+let editingId = null;
+
+const ESTADOS = ['LIQUIDADO', 'ANTICIPO', 'PRELIQUIDADO', 'PENDIENTE'];
+const METODOS = ['Transferencia', 'Cheque', 'Efectivo', 'Depósito'];
+
+const fmt  = n => '$' + Number(n||0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtM = n => n ? fmt(n) : '—';
+const setEl = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+
+function getCultivosConfig() {
+    try {
+        const cfg = JSON.parse(localStorage.getItem('np_config')) || { ciclos: {} };
+        return (cfg.ciclos['Ciclo 26-27'] || {}).cultivos || [];
+    } catch { return []; }
+}
+
+function estadoBadge(e) {
+    if (!e) return '<span class="badge badge-pen">—</span>';
+    const u = e.toUpperCase();
+    if (u.includes('LIQUID')) return `<span class="badge badge-liq">${e}</span>`;
+    if (u.includes('ANTICIPO')) return `<span class="badge badge-ant">${e}</span>`;
+    if (u.includes('PRE')) return `<span class="badge badge-pre">${e}</span>`;
+    return `<span class="badge badge-pen">${e}</span>`;
+}
+
+async function load() {
+    try {
+        const r = await fetch(`${API_BASE}/ingresos/${_cycleId}`);
+        if (!r.ok) throw new Error('servidor no disponible');
+        const rows = await r.json();
+        data.registros = rows.map(g => ({
+            id: String(g.id), fecha: g.fecha, cultivo: g.cultivo,
+            empresa: g.empresa, cliente: g.cliente, concepto: g.concepto,
+            metodo: g.metodo, estado: g.estado, factura: g.factura,
+            remision: g.remision, totalFacturado: g.total || 0, totalCobrado: g.total_cobrado || 0,
+        }));
+        localStorage.setItem(LS_KEY, JSON.stringify(data));
+    } catch(e) {
+        console.warn('API no disponible, usando localStorage:');
+        const s = localStorage.getItem(LS_KEY);
+        if (s) { try { data = JSON.parse(s); } catch(_) {} }
+    }
+    if (!data.registros) data.registros = [];
+    refresh();
+}
+
+function syncLocal() { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+
+function refresh() {
+    const regs = data.registros || [];
+    const cfgCultivos = getCultivosConfig();
+    const totalHa = cfgCultivos.reduce((s, c) => s + (c.hectareas || 0), 0);
+    const gt  = regs.reduce((s, r) => s + (r.totalFacturado || 0), 0);
+    const tc  = regs.reduce((s, r) => s + (r.totalCobrado || 0), 0);
+    const pen = gt - tc;
+    const pct = gt > 0 ? (tc / gt * 100).toFixed(1) : 0;
+
+    const fc = document.getElementById('filterCultivo');
+    if (fc) {
+        const prev = fc.value;
+        fc.innerHTML = '<option value="">Todos los cultivos</option>'
+            + cfgCultivos.map(cv => `<option value="${esc(cv.nombre)}" ${prev === cv.nombre ? 'selected' : ''}>${esc(cv.nombre)}</option>`).join('');
+    }
+
+    setEl('statusCount', regs.length);
+    setEl('statusHa', totalHa || '—');
+    setEl('statTotal', fmtM(gt));
+    setEl('statCobrado', fmtM(tc));
+    setEl('statPendiente', fmtM(pen));
+    setEl('statPct', pct + '%');
+    setEl('statXHa', totalHa > 0 ? fmtM(gt / totalHa) : '—');
+
+    renderTable();
+}
+
+function renderTable() {
+    const q  = (document.getElementById('searchInput').value || '').toLowerCase();
+    const fc = (document.getElementById('filterCultivo') || {}).value || '';
+    const fe = (document.getElementById('filterEstado') || {}).value || '';
+
+    const regs = (data.registros || []).filter(r => {
+        const matchQ = !q
+            || (r.empresa || '').toLowerCase().includes(q)
+            || (r.cliente || '').toLowerCase().includes(q)
+            || (r.factura || '').toLowerCase().includes(q)
+            || (r.concepto || '').toLowerCase().includes(q)
+            || (r.remision || '').toLowerCase().includes(q)
+            || (r.cultivo || '').toLowerCase().includes(q);
+        const matchC = !fc || r.cultivo === fc;
+        const matchE = !fe || r.estado === fe;
+        return matchQ && matchC && matchE;
+    }).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+    if (!regs.length) {
+        document.getElementById('tbodyIngresos').innerHTML = `
+            <tr><td colspan="14" style="padding:0;">
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>${data.registros.length ? 'Sin resultados para el filtro.' : 'Aún no hay registros — usa "Agregar Ingreso" para comenzar.'}</p>
+                    ${!data.registros.length ? '<button class="btn-action" onclick="openAdd()"><i class="fas fa-plus"></i> Agregar primer ingreso</button>' : ''}
+                </div>
+            </td></tr>`;
+        return;
+    }
+
+    document.getElementById('tbodyIngresos').innerHTML = regs.map((r, i) => {
+        const pen = (r.totalFacturado || 0) - (r.totalCobrado || 0);
+        const fechaFmt = r.fecha ? new Date(r.fecha + 'T00:00:00').toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+        return `<tr>
+            <td style="color:var(--text-light);font-size:0.85em;">${i + 1}</td>
+            <td style="font-size:0.85em;white-space:nowrap;">${fechaFmt}</td>
+            <td><span class="badge-cultivo">${r.cultivo ? esc(r.cultivo) : '—'}</span></td>
+            <td style="font-size:0.88em;">${r.empresa ? esc(r.empresa) : '<span style="color:var(--text-light)">—</span>'}</td>
+            <td style="font-size:0.88em;">${r.cliente ? esc(r.cliente) : '<span style="color:var(--text-light)">—</span>'}</td>
+            <td style="font-size:0.85em;color:var(--text-light);">${r.concepto ? esc(r.concepto) : '—'}</td>
+            <td>${estadoBadge(r.estado)}</td>
+            <td style="font-size:0.85em;">${r.metodo ? esc(r.metodo) : '—'}</td>
+            <td style="font-size:0.85em;">${r.factura ? esc(r.factura) : '<span style="color:var(--text-light)">—</span>'}</td>
+            <td style="font-size:0.85em;">${r.remision ? esc(r.remision) : '<span style="color:var(--text-light)">—</span>'}</td>
+            <td class="amount" style="text-align:right;">${fmt(r.totalFacturado || 0)}</td>
+            <td style="text-align:right;">${fmt(r.totalCobrado || 0)}</td>
+            <td class="${pen > 0 ? 'warning' : ''}" style="text-align:right;">${fmt(pen)}</td>
+            <td style="text-align:center;white-space:nowrap;">
+                <button class="btn-row btn-row-edit" onclick="openEdit('${r.id}')" title="Editar"><i class="fas fa-pencil-alt"></i></button>
+                <button class="btn-row btn-row-del" onclick="deleteReg('${r.id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>`;
+    }).join('') + `
+        <tr style="background:var(--light-green);font-weight:bold;">
+            <td colspan="10" style="font-family:'Barlow Condensed',sans-serif;letter-spacing:0.05em;">TOTAL (${regs.length} registros)</td>
+            <td class="amount" style="text-align:right;">${fmt(regs.reduce((s, r) => s + (r.totalFacturado || 0), 0))}</td>
+            <td style="text-align:right;">${fmt(regs.reduce((s, r) => s + (r.totalCobrado || 0), 0))}</td>
+            <td class="warning" style="text-align:right;">${fmt(regs.reduce((s, r) => s + (r.totalFacturado || 0) - (r.totalCobrado || 0), 0))}</td>
+            <td></td>
+        </tr>`;
+}
+
+function ingresoForm(r) {
+    const cfgCultivos = getCultivosConfig();
+    const cultivoOpts = cfgCultivos.map(cv =>
+        `<option value="${esc(cv.nombre)}" ${r && r.cultivo === cv.nombre ? 'selected' : ''}>${esc(cv.nombre)}${cv.hectareas ? ' (' + cv.hectareas + ' ha)' : ''}</option>`
+    ).join('');
+    return `
+        <div class="form-row">
+            <div class="form-group">
+                <label>Fecha</label>
+                <input id="fFecha" type="date" value="${r?.fecha || ''}">
+            </div>
+            <div class="form-group">
+                <label>Cultivo</label>
+                <select id="fCultivo">
+                    <option value="" ${!r || !r.cultivo ? 'selected' : ''} disabled>— Selecciona —</option>
+                    ${cultivoOpts}
+                </select>
+                ${!cfgCultivos.length ? '<div class="form-hint">Configura cultivos en Configuración global.</div>' : ''}
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Empresa <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+                <input id="fEmpresa" type="text" value="${r?.empresa || ''}" placeholder="Nombre de la empresa">
+            </div>
+            <div class="form-group">
+                <label>Cliente <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+                <input id="fCliente" type="text" value="${r?.cliente || ''}" placeholder="Nombre del cliente">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Concepto <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+            <input id="fConcepto" type="text" value="${r?.concepto || ''}" placeholder="Ej: Venta central de abastos, pago parcial...">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Método de Pago</label>
+                <select id="fMetodo">
+                    ${METODOS.map(m => `<option value="${m}" ${r?.metodo === m ? 'selected' : ''}>${m}</option>`).join('')}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Estado</label>
+                <select id="fEstado">
+                    <option value="" ${!r || !r.estado ? 'selected' : ''} disabled>— Selecciona —</option>
+                    ${ESTADOS.map(e => `<option value="${e}" ${r?.estado === e ? 'selected' : ''}>${e}</option>`).join('')}
+                </select>
+                <div class="error-msg" id="errEstado">Selecciona el estado.</div>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Factura <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+                <input id="fFactura" type="text" value="${r?.factura || ''}" placeholder="F-0000">
+            </div>
+            <div class="form-group">
+                <label>Remisión <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+                <input id="fRemision" type="text" value="${r?.remision || ''}" placeholder="R-000">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Total Facturado ($)</label>
+                <input id="fTotalFacturado" type="number" min="0" step="0.01" value="${r?.totalFacturado || ''}">
+                <div class="error-msg" id="errFacturado">Ingresa un monto válido.</div>
+            </div>
+            <div class="form-group">
+                <label>Total Cobrado ($)</label>
+                <input id="fTotalCobrado" type="number" min="0" step="0.01" value="${r?.totalCobrado || ''}">
+                <div class="error-msg" id="errCobrado">No puede superar lo facturado.</div>
+            </div>
+        </div>`;
+}
+
+function openAdd() {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'Agregar Ingreso';
+    document.getElementById('modalBody').innerHTML = ingresoForm();
+    document.getElementById('btnSave').textContent = 'Guardar';
+    document.getElementById('modalOverlay').classList.add('open');
+    setTimeout(() => { const el = document.getElementById('fFecha'); if (el) el.focus(); }, 50);
+}
+
+function openEdit(id) {
+    const r = (data.registros || []).find(r => r.id === id);
+    if (!r) return;
+    editingId = id;
+    document.getElementById('modalTitle').textContent = 'Editar Ingreso';
+    document.getElementById('modalBody').innerHTML = ingresoForm(r);
+    document.getElementById('btnSave').textContent = 'Actualizar';
+    document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+async function saveModal() {
+    const tf = parseFloat(document.getElementById('fTotalFacturado').value) || 0;
+    const tc = parseFloat(document.getElementById('fTotalCobrado').value) || 0;
+    const estado = document.getElementById('fEstado').value;
+    let valid = true;
+
+    if (tc > tf) {
+        document.getElementById('fTotalCobrado').classList.add('field-error');
+        document.getElementById('errCobrado').classList.add('show');
+        valid = false;
+    } else {
+        document.getElementById('fTotalCobrado').classList.remove('field-error');
+        document.getElementById('errCobrado').classList.remove('show');
+    }
+    if (!estado) {
+        document.getElementById('fEstado').classList.add('field-error');
+        document.getElementById('errEstado').classList.add('show');
+        valid = false;
+    } else {
+        document.getElementById('fEstado').classList.remove('field-error');
+        document.getElementById('errEstado').classList.remove('show');
+    }
+    if (!valid) return;
+
+    const entry = {
+        id:             editingId || uid(),
+        fecha:          document.getElementById('fFecha').value,
+        cultivo:        document.getElementById('fCultivo').value,
+        empresa:        document.getElementById('fEmpresa').value.trim(),
+        cliente:        document.getElementById('fCliente').value.trim(),
+        concepto:       document.getElementById('fConcepto').value.trim(),
+        metodo:         document.getElementById('fMetodo').value,
+        estado,
+        factura:        document.getElementById('fFactura').value.trim(),
+        remision:       document.getElementById('fRemision').value.trim(),
+        totalFacturado: tf,
+        totalCobrado:   tc,
+    };
+
+    const payload = { fecha: entry.fecha, cultivo: entry.cultivo, empresa: entry.empresa, cliente: entry.cliente, concepto: entry.concepto, metodo: entry.metodo, estado: entry.estado, factura: entry.factura, remision: entry.remision, total_facturado: entry.totalFacturado, total_cobrado: entry.totalCobrado };
+    try {
+        if (editingId) {
+            await fetch(`${API_BASE}/ingresos/${editingId}`, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+        } else {
+            const r = await fetch(`${API_BASE}/ingresos`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ciclo_id: _cycleId, ...payload }),
+            });
+            const { id } = await r.json();
+            entry.id = String(id);
+        }
+    } catch(e) {
+        console.warn('API no disponible:');
+    }
+    if (editingId) {
+        const i = data.registros.findIndex(r => r.id === editingId);
+        if (i >= 0) data.registros[i] = entry;
+    } else {
+        data.registros.push(entry);
+    }
+    syncLocal(); refresh(); closeModal();
+}
+
+async function deleteReg(id) {
+    if (!confirm('¿Eliminar este registro?')) return;
+    try {
+        await fetch(`${API_BASE}/ingresos/${id}`, { method: 'DELETE' });
+    } catch(e) {
+        console.warn('API no disponible:');
+    }
+    data.registros = data.registros.filter(r => r.id !== id);
+    syncLocal(); refresh();
+}
+
+function descargarPlantillaExcel() {
+  const COLS = [
+    { label: 'Fecha',               ancho: 105 },
+    { label: 'Cultivo',             ancho: 130 },
+    { label: 'Empresa',             ancho: 180 },
+    { label: 'Cliente',             ancho: 180 },
+    { label: 'Concepto',            ancho: 220 },
+    { label: 'Método de Pago',      ancho: 140 },
+    { label: 'Estado',              ancho: 120 },
+    { label: 'Factura',             ancho: 110 },
+    { label: 'Remisión',            ancho: 110 },
+    { label: 'Total Facturado ($)', ancho: 155 },
+    { label: 'Total Cobrado ($)',   ancho: 155 },
+  ];
+  const N = COLS.length;
+
+  const cW = COLS.map(c => `<col style="width:${c.ancho}px">`).join('');
+
+  const thBase = 'background:#4A7A20;color:#FFFFFF;font-weight:bold;font-family:Calibri;font-size:10pt;text-align:center;padding:9px 6px;border:1px solid #2E4A18;white-space:nowrap;';
+  const headers = COLS.map(c => `<td style="${thBase}">${c.label}</td>`).join('');
+
+  let filas = '';
+  for (let i = 0; i < 30; i++) {
+    const bg = i % 2 === 0 ? '#FFFFFF' : '#F0F5E8';
+    const celdas = COLS.map((_, ci) => {
+      const al = ci >= 9 ? 'right' : 'left';
+      return `<td style="background:${bg};font-family:Calibri;font-size:10pt;padding:6px 8px;border:1px solid #D4E6C3;text-align:${al};mso-number-format:'@';">&nbsp;</td>`;
+    }).join('');
+    filas += `<tr>${celdas}</tr>`;
+  }
+
+  // Fila de totales (plantilla visual)
+  const totalCeldas = COLS.map((_, ci) => {
+    if (ci === 0) return `<td colspan="9" style="background:#2E4A18;color:#C8B98A;font-family:Calibri;font-size:9pt;font-weight:bold;padding:7px 8px;border:1px solid #1A2B0E;text-align:right;letter-spacing:0.5px;">TOTAL</td>`;
+    if (ci < 9)  return '';
+    return `<td style="background:#2E4A18;color:#F5F2EC;font-family:Calibri;font-size:10pt;font-weight:bold;padding:7px 8px;border:1px solid #1A2B0E;text-align:right;">&nbsp;</td>`;
+  }).join('');
+
+  const html = `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office"
+  xmlns:x="urn:schemas-microsoft-com:office:excel"
+  xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8">
+<!--[if gte mso 9]><xml>
+<x:ExcelWorkbook><x:ExcelWorksheets>
+  <x:ExcelWorksheet>
+    <x:Name>Ingresos</x:Name>
+    <x:WorksheetOptions><x:DisplayGridlines/><x:FreezePanes/><x:FrozenNoSplit/>
+      <x:SplitHorizontal>4</x:SplitHorizontal><x:TopRowBottomPane>4</x:TopRowBottomPane>
+      <x:ActivePane>2</x:ActivePane>
+    </x:WorksheetOptions>
+  </x:ExcelWorksheet>
+</x:ExcelWorksheets></x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+<body>
+<table border="0" cellspacing="0" cellpadding="0">
+<colgroup>${cW}</colgroup>
+
+<!-- Título -->
+<tr style="height:38px;">
+  <td colspan="${N}" style="background:#1A2B0E;color:#F5F2EC;font-weight:bold;font-size:16pt;
+      text-align:center;padding:10px 20px;font-family:Calibri;letter-spacing:3px;">
+    NORMAN PRODUCE
+  </td>
+</tr>
+
+<!-- Subtítulo -->
+<tr style="height:24px;">
+  <td colspan="${N}" style="background:#2E4A18;color:#C8B98A;font-size:9pt;
+      text-align:center;padding:6px 20px;font-family:Calibri;letter-spacing:1px;">
+    PLANTILLA — CAPTURA DE INGRESOS &nbsp;·&nbsp; CICLO 26-27
+  </td>
+</tr>
+
+<!-- Instrucciones rápidas -->
+<tr style="height:22px;">
+  <td colspan="${N}" style="background:#F5F2EC;color:#7A7460;font-size:8pt;
+      text-align:center;padding:5px 20px;font-family:Calibri;border-bottom:1px solid #C8B98A;">
+    Estado: LIQUIDADO · ANTICIPO · PRELIQUIDADO · PENDIENTE &nbsp;|&nbsp;
+    Método: Transferencia · Cheque · Efectivo · Depósito &nbsp;|&nbsp;
+    Fecha: AAAA-MM-DD
+  </td>
+</tr>
+
+<!-- Encabezados -->
+<tr style="height:34px;">${headers}</tr>
+
+<!-- Filas de datos -->
+${filas}
+
+<!-- Fila total -->
+<tr style="height:30px;">${totalCeldas}</tr>
+
+</table>
+</body></html>`;
+
+  const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'Plantilla_Ingresos_2627.xls';
+  a.target   = '_blank';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exportar() {
+    const b = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'ingresos_cap_2627.json';
+    a.click();
+}
+
+load();
+</script>
+<script src="user-widget.js?v=7"></script>
+<link rel="stylesheet" href="shared.css">
+<script src="sidebar.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,408 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="auth.js"></script>
+    <title>Ingresos | Ciclo 26-27</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-green: #4a7a20; --dark-green: #1a2b0e; --light-green: #e8ede0;
+            --text-dark: #0e1108; --text-light: #7a7460; --border-color: #a8a49c;
+            --bg-gray: #e8e4de; --sand: #c8b98a; --cream: #e8e4de;
+        }
+        body { font-family: 'Barlow', sans-serif; color: var(--text-dark); line-height: 1.6; background: var(--bg-gray); overflow-x: hidden; }
+
+        .action-bar { background: var(--light-green); border-bottom: 1px solid #c8e6c9; padding: 10px 40px; display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.85em; color: var(--dark-green); flex-wrap: wrap; }
+        .action-bar-left { display: flex; align-items: center; gap: 10px; }
+        .action-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .btn-action { background: var(--primary-green); color: white; border: none; padding: 7px 18px; border-radius: 20px; font-size: 0.85em; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.3s; font-family: inherit; text-decoration: none; }
+        .btn-action:hover { background: var(--dark-green); transform: translateY(-1px); }
+        .btn-action.sec { background: transparent; color: var(--dark-green); border: 1.5px solid var(--dark-green); }
+        .btn-action.sec:hover { background: var(--dark-green); color: white; }
+
+        header { background: #fff; border-bottom: 3px solid var(--primary-green); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .header-container { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; }
+        .btn-back { display: inline-flex; align-items: center; gap: 7px; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-light); background: none; border: 1px solid var(--border-color); padding: 7px 14px; cursor: pointer; text-decoration: none; transition: color 0.2s, border-color 0.2s, background 0.2s; margin-right: 16px; flex-shrink: 0; }
+        .btn-back:hover { color: var(--primary-green); border-color: var(--primary-green); background: rgba(74,122,32,0.05); }
+        nav ul { display: flex; list-style: none; gap: 25px; align-items: center; }
+        nav a { color: var(--text-dark); text-decoration: none; font-weight: 500; font-size: 0.95em; transition: color 0.3s; }
+        nav a:hover { color: var(--primary-green); }
+        nav a.nav-cap { background: var(--primary-green); color: white; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.88em; }
+        nav a.nav-cap:hover { background: var(--dark-green); }
+
+        .hero { background: white; border-bottom: 1px solid var(--border-color); padding: 40px 40px 36px; text-align: center; }
+        .hero-container { }
+        .hero h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 2.4em; margin-bottom: 6px; font-weight: 800; letter-spacing: -0.5px; color: var(--dark-green); }
+        .hero p { font-size: 1em; color: var(--text-light); margin-bottom: 28px; }
+        .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+        .stat-box { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 18px 20px; border-top: 3px solid var(--primary-green); box-shadow: 0 2px 8px rgba(0,0,0,.10); transition: transform 0.2s; }
+        .stat-box:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.13); }
+        .stat-box .number { font-family: 'Barlow Condensed', sans-serif; font-size: 1.9em; font-weight: 800; margin-bottom: 4px; color: var(--dark-green); }
+        .stat-box .label { font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-light); }
+
+        .container { padding: 40px; }
+        .section { margin-bottom: 60px; }
+        .section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 2em; color: var(--dark-green); margin-bottom: 25px; padding-bottom: 12px; border-bottom: 3px solid var(--primary-green); display: flex; align-items: center; gap: 12px; font-weight: 700; }
+        .section-title i { color: var(--primary-green); }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 35px; }
+        .card { background: white; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-green); border-radius: 12px; padding: 24px; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+        .card:hover { box-shadow: 0 8px 20px rgba(0,166,81,0.15); transform: translateY(-4px); border-color: var(--primary-green); }
+        .card-icon { font-size: 2.2em; color: var(--primary-green); margin-bottom: 12px; }
+        .card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 0.82em; color: var(--text-light); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; font-weight: 600; }
+        .card-amount { font-family: 'Barlow Condensed', sans-serif; font-size: 1.8em; color: var(--dark-green); font-weight: 700; margin-bottom: 6px; }
+        .card-detail { font-size: 0.82em; color: var(--text-light); }
+        .card-amount.success { color: var(--primary-green); }
+        .card-amount.warning { color: #f59e0b; }
+
+        .charts-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 25px; margin-bottom: 35px; }
+        .chart-wrapper { background: white; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-green); border-radius: 12px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+        .chart-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.05em; color: var(--dark-green); margin-bottom: 18px; font-weight: 700; }
+        .chart-container { position: relative; height: 280px; }
+
+        .table-wrapper { background: white; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-green); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.14); margin-bottom: 30px; overflow-x: auto; }
+        .table-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.15em; color: var(--dark-green); padding: 20px 25px; border-bottom: 2px solid var(--primary-green); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        thead { background: var(--primary-green); color: white; }
+        th { padding: 13px 15px; text-align: left; font-weight: 600; font-size: 0.85em; white-space: nowrap; }
+        td { padding: 12px 15px; border-bottom: 1px solid var(--border-color); font-size: 0.88em; }
+        tbody tr:nth-child(even) { background: #fafafa; }
+        tbody tr:hover { background: var(--light-green); }
+        tr.total-row { background: var(--primary-green) !important; color: white; font-weight: 700; }
+        tr.total-row td { color: white; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .amount { font-weight: 700; color: var(--primary-green); }
+        .warning { color: #f59e0b; font-weight: 700; }
+        .success { color: var(--primary-green); font-weight: 700; }
+
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.78em; font-weight: 600; white-space: nowrap; }
+        .badge-liq { background: #dcfce7; color: #15803d; }
+        .badge-ant { background: #fef9c3; color: #854d0e; }
+        .badge-pre { background: #dbeafe; color: #1d4ed8; }
+        .badge-pen { background: #fee2e2; color: #b91c1c; }
+        .badge-cultivo { display:inline-block; padding:2px 9px; border-radius:10px; font-size:0.78em; font-weight:700; background:#ede9fe; color:#6d28d9; }
+
+        .empty-hero { background: var(--light-green); border: 2px dashed var(--border-color); border-radius: 12px; padding: 50px 20px; text-align: center; color: var(--text-light); margin-bottom: 32px; }
+        .empty-hero i { font-size: 2.5em; color: var(--border-color); margin-bottom: 14px; }
+
+        footer { background: #2a2a2a; color: white; padding: 35px 40px; text-align: center; margin-top: 60px; border-top: 3px solid var(--primary-green); }
+        footer p { margin-bottom: 8px; opacity: 0.9; font-size: 0.95em; }
+
+        @media (max-width: 768px) {
+            .header-container { padding: 15px 20px; flex-wrap: wrap; gap: 12px; }
+            .hero h1 { font-size: 2em; }
+            .container { padding: 20px; }
+            .charts-section { grid-template-columns: 1fr; }
+            .action-bar { padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="action-bar">
+    <div class="action-bar-left">
+        <i class="fas fa-chart-bar" style="color:var(--primary-green);"></i>
+        <span>Resumen de Ingresos &nbsp;|&nbsp; <strong id="statusTotal">0 registros</strong></span>
+    </div>
+    <div class="action-bar-right">
+        <a href="CapturaIngresos_2627.html" class="btn-action np-write"><i class="fas fa-plus"></i> Capturar Ingreso</a>
+        <button class="btn-action sec" onclick="exportar()"><i class="fas fa-download"></i> Exportar</button>
+    </div>
+</div>
+
+<header>
+    <div class="header-container">
+        <div style="display:flex;align-items:center;">
+            <a href="index.html" class="btn-back">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Ciclos
+            </a>
+            <img src="Imagenes/norman_logo.png" alt="Norman Produce" style="height:46px;object-fit:contain;filter:brightness(0);">
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#resumen">Resumen</a></li>
+                <li><a href="#cultivos">Por Cultivo</a></li>
+                <li><a href="#registros">Registros</a></li>
+                <li><a href="Gastos_2627.html">Ver Gastos</a></li>
+                <li class="np-write"><a href="CapturaIngresos_2627.html" class="nav-cap"><i class="fas fa-plus"></i> Capturar</a></li>
+                <li><a href="#" onclick="cerrarSesion()" style="color:var(--text-light);font-size:0.88em;opacity:0.7;"><i class="fas fa-sign-out-alt"></i> Salir</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<section class="hero" id="resumen">
+    <div class="hero-container">
+        <h1>Ingresos</h1>
+        <p>Norman Produce | Resumen general por cultivo</p>
+        <div class="hero-stats">
+            <div class="stat-box"><div class="number" id="heroTotal">—</div><div class="label">Total Facturado</div></div>
+            <div class="stat-box"><div class="number" id="heroCobrado">—</div><div class="label">Total Cobrado</div></div>
+            <div class="stat-box"><div class="number" id="heroPendiente">—</div><div class="label">Pendiente por Cobrar</div></div>
+            <div class="stat-box"><div class="number" id="heroPct">—</div><div class="label">% Liquidado</div></div>
+            <div class="stat-box"><div class="number" id="heroXHa">—</div><div class="label">Ingreso / Ha</div></div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+
+    <!-- POR CULTIVO -->
+    <section class="section" id="cultivos">
+        <h2 class="section-title"><i class="fas fa-seedling"></i> Ingresos por Cultivo</h2>
+        <div class="cards-grid" id="cultivoCards"></div>
+
+        <div class="charts-section">
+            <div class="chart-wrapper">
+                <div class="chart-title">Distribución por Cultivo</div>
+                <div class="chart-container"><canvas id="chartCultivos"></canvas></div>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-title">Estado de Cobro</div>
+                <div class="chart-container"><canvas id="chartEstados"></canvas></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REGISTROS -->
+    <section class="section" id="registros">
+        <h2 class="section-title"><i class="fas fa-list"></i> Todos los Registros</h2>
+        <div class="table-wrapper">
+            <div class="table-title">
+                Registros de Ingresos
+                <span id="badgeTotal" style="font-size:0.8em;background:var(--light-green);color:var(--dark-green);padding:4px 12px;border-radius:12px;font-weight:600;">0 registros</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cultivo</th>
+                        <th>Empresa</th>
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th>Factura</th>
+                        <th>Remisión</th>
+                        <th style="text-align:right;">Total Facturado</th>
+                        <th style="text-align:right;">Total Cobrado</th>
+                        <th style="text-align:right;">Pendiente</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyRegistros"></tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p><strong>Ingresos</strong></p>
+    <p>Norman Produce | Control de Ingresos | Datos guardados en este dispositivo</p>
+</footer>
+
+<script>
+authGuard();
+function cerrarSesion() { if (window.npLogout) window.npLogout(); else location.replace('index.html'); }
+
+const _cycleId = (sessionStorage.getItem('np_current_ciclo') || sessionStorage.getItem('np_cycle') || 'Ciclo 26-27').replace('Ciclo ', '').replace('-', '');
+const LS_KEY = 'np_ingresos_cap_' + _cycleId;
+const API_BASE = 'http://localhost:3000/api';
+const esc = s => String(s||'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+let data = { registros: [] };
+let chartC = null, chartE = null;
+
+const fmt  = n => '$' + Number(n||0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtM = n => n ? fmt(n) : '—';
+const setEl = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+
+const CLR = ['#4a7a20','#1a2b0e','#6ea840','#2e4a18','#8aad5a','#3d6e1a','#a8c87c','#c8b98a'];
+
+function getCultivosConfig() {
+    try {
+        const cfg = JSON.parse(localStorage.getItem('np_config')) || { ciclos: {} };
+        return (cfg.ciclos['Ciclo 26-27'] || {}).cultivos || [];
+    } catch { return []; }
+}
+
+function estadoBadge(e) {
+    if (!e) return '<span class="badge badge-pen">—</span>';
+    const u = e.toUpperCase();
+    const safe = esc(e);
+    if (u.includes('LIQUID')) return `<span class="badge badge-liq">${safe}</span>`;
+    if (u.includes('ANTICIPO')) return `<span class="badge badge-ant">${safe}</span>`;
+    if (u.includes('PRE')) return `<span class="badge badge-pre">${safe}</span>`;
+    return `<span class="badge badge-pen">${safe}</span>`;
+}
+
+async function load() {
+    try {
+        const r = await fetch(`${API_BASE}/ingresos/${_cycleId}`);
+        if (!r.ok) throw new Error('servidor no disponible');
+        const rows = await r.json();
+        data.registros = rows.map(g => ({
+            id: String(g.id), fecha: g.fecha, cultivo: g.cultivo,
+            empresa: g.empresa, cliente: g.cliente, concepto: g.concepto,
+            metodo: g.metodo, estado: g.estado, factura: g.factura,
+            remision: g.remision, totalFacturado: g.total || 0, totalCobrado: g.total_cobrado || 0,
+        }));
+        localStorage.setItem(LS_KEY, JSON.stringify(data));
+    } catch(e) {
+        console.warn('API no disponible, usando localStorage:');
+        const s = localStorage.getItem(LS_KEY);
+        if (s) { try { data = JSON.parse(s); } catch(_) {} }
+    }
+    if (!data.registros) data.registros = [];
+    refresh();
+}
+
+function refresh() {
+    const regs = data.registros || [];
+    const cfgCultivos = getCultivosConfig();
+    const totalHa = cfgCultivos.reduce((s, c) => s + (c.hectareas || 0), 0);
+    const gt  = regs.reduce((s, r) => s + (r.totalFacturado || 0), 0);
+    const tc  = regs.reduce((s, r) => s + (r.totalCobrado || 0), 0);
+    const pen = gt - tc;
+    const pct = gt > 0 ? (tc / gt * 100).toFixed(1) : 0;
+
+    setEl('statusTotal', regs.length + ' registros');
+    setEl('heroTotal', fmtM(gt));
+    setEl('heroCobrado', fmtM(tc));
+    setEl('heroPendiente', fmtM(pen));
+    setEl('heroPct', pct + '%');
+    setEl('heroXHa', totalHa > 0 ? fmtM(gt / totalHa) : '—');
+    setEl('badgeTotal', regs.length + ' registros • ' + fmt(gt));
+
+    renderCultivoCards(regs, cfgCultivos);
+    renderCharts(regs, cfgCultivos);
+    renderTable(regs);
+}
+
+function renderCultivoCards(regs, cfgCultivos) {
+    const gt = regs.reduce((s, r) => s + (r.totalFacturado || 0), 0);
+
+    if (!regs.length) {
+        document.getElementById('cultivoCards').innerHTML = `
+            <div style="grid-column:1/-1;">
+                <div class="empty-hero">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <p style="font-size:1em;margin-top:8px;">Sin ingresos registrados.<br>Usa <a href="CapturaIngresos_2627.html" style="color:var(--primary-green);font-weight:600;">Capturar Ingreso</a> para comenzar.</p>
+                </div>
+            </div>`;
+        return;
+    }
+
+    // Agrupar por cultivo
+    const byC = {};
+    regs.forEach(r => {
+        const k = r.cultivo || 'Sin cultivo';
+        if (!byC[k]) byC[k] = { fac: 0, cob: 0, count: 0 };
+        byC[k].fac += r.totalFacturado || 0;
+        byC[k].cob += r.totalCobrado || 0;
+        byC[k].count++;
+    });
+
+    document.getElementById('cultivoCards').innerHTML = Object.entries(byC).map(([nombre, v]) => {
+        const pen = v.fac - v.cob;
+        const pct = v.fac > 0 ? (v.cob / v.fac * 100).toFixed(0) : 0;
+        const cfgC = cfgCultivos.find(c => c.nombre === nombre);
+        return `<div class="card">
+            <div class="card-icon"><i class="fas fa-seedling"></i></div>
+            <div class="card-title">${esc(nombre)}${cfgC ? ' · ' + Number(cfgC.hectareas || 0) + ' ha' : ''}</div>
+            <div class="card-amount">${fmtM(v.fac)}</div>
+            <div class="card-detail success">Cobrado: ${fmtM(v.cob)} (${pct}%)</div>
+            <div class="card-detail warning" style="margin-top:4px;">Pendiente: ${fmtM(pen)}</div>
+            <div class="card-detail" style="margin-top:4px;">${v.count} registro${v.count !== 1 ? 's' : ''}</div>
+        </div>`;
+    }).join('');
+}
+
+function renderCharts(regs, cfgCultivos) {
+    if (chartC) { chartC.destroy(); chartC = null; }
+    if (chartE) { chartE.destroy(); chartE = null; }
+    if (!regs.length) return;
+
+    // Chart por cultivo
+    const byC = {};
+    regs.forEach(r => {
+        const k = r.cultivo || 'Sin cultivo';
+        byC[k] = (byC[k] || 0) + (r.totalFacturado || 0);
+    });
+    chartC = new Chart(document.getElementById('chartCultivos'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(byC),
+            datasets: [{ data: Object.values(byC), backgroundColor: CLR, borderWidth: 3, borderColor: '#fff' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } }, tooltip: { callbacks: { label: c => ' ' + c.label + ': ' + fmt(c.raw) } } } }
+    });
+
+    // Chart por estado
+    const byE = {};
+    regs.forEach(r => { const k = r.estado || 'Sin estado'; byE[k] = (byE[k] || 0) + (r.totalFacturado || 0); });
+    const eColors = { LIQUIDADO: '#4a7a20', ANTICIPO: '#f59e0b', PRELIQUIDADO: '#3b82f6', PENDIENTE: '#ef4444' };
+    chartE = new Chart(document.getElementById('chartEstados'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(byE),
+            datasets: [{ label: 'Facturado ($)', data: Object.values(byE), backgroundColor: Object.keys(byE).map(k => eColors[k] || '#94a3b8'), borderRadius: 5 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { callback: v => '$' + (v/1e6).toFixed(1) + 'M' } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + fmt(c.raw) } } } }
+    });
+}
+
+function renderTable(regs) {
+    const tb = document.getElementById('tbodyRegistros');
+    if (!regs.length) {
+        tb.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:#999;">Sin registros</td></tr>';
+        return;
+    }
+    const sorted = [...regs].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+    const gt = regs.reduce((s, r) => s + (r.totalFacturado || 0), 0);
+    const tc = regs.reduce((s, r) => s + (r.totalCobrado || 0), 0);
+    const pen = gt - tc;
+    tb.innerHTML = sorted.map(r => {
+        const p = (r.totalFacturado || 0) - (r.totalCobrado || 0);
+        const fechaFmt = r.fecha ? new Date(r.fecha + 'T00:00:00').toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+        return `<tr>
+            <td style="white-space:nowrap;font-size:0.85em;">${esc(fechaFmt)}</td>
+            <td><span class="badge-cultivo">${esc(r.cultivo || '—')}</span></td>
+            <td>${r.empresa ? esc(r.empresa) : '<span style="color:#999">—</span>'}</td>
+            <td>${r.cliente ? esc(r.cliente) : '<span style="color:#999">—</span>'}</td>
+            <td>${estadoBadge(r.estado)}</td>
+            <td style="font-size:0.85em;">${esc(r.factura || '—')}</td>
+            <td style="font-size:0.85em;">${esc(r.remision || '—')}</td>
+            <td class="num amount">${fmt(r.totalFacturado || 0)}</td>
+            <td class="num">${fmt(r.totalCobrado || 0)}</td>
+            <td class="num ${p > 0 ? 'warning' : ''}">${fmt(p)}</td>
+        </tr>`;
+    }).join('') +
+    `<tr class="total-row">
+        <td colspan="7"><strong>TOTAL (${regs.length} registros)</strong></td>
+        <td class="num"><strong>${fmt(gt)}</strong></td>
+        <td class="num"><strong>${fmt(tc)}</strong></td>
+        <td class="num"><strong>${fmt(pen)}</strong></td>
+    </tr>`;
+}
+
+function exportar() {
+    const b = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'ingresos_2627_resumen.json';
+    a.click();
+}
+
+load();
+</script>
+<script src="user-widget.js?v=7"></script>
+<link rel="stylesheet" href="shared.css">
+<script src="sidebar.js"></script>
+</body>
+</html>
+

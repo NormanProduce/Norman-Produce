@@ -1,0 +1,1110 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="auth.js"></script>
+    <title>Gastos | Proyecto PAPA 2025-2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary-green: #4a7a20;
+            --dark-green:    #1a2b0e;
+            --light-green:   #e8ede0;
+            --text-dark:     #0e1108;
+            --text-light:    #7a7460;
+            --border-color:  #a8a49c;
+            --bg-gray:       #e8e4de;
+            --sand:          #c8b98a;
+            --green-mid:     #2e4a18;
+            --cream:         #f5f2ec;
+        }
+
+        body {
+            font-family: 'Barlow', sans-serif;
+            color: var(--text-dark);
+            line-height: 1.6;
+            background-color: var(--bg-gray);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+
+        /* LOADING OVERLAY */
+        #loadingOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.96);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        #loadingOverlay.hidden { display: none; }
+        .loading-spinner {
+            width: 56px; height: 56px;
+            border: 5px solid var(--light-green);
+            border-top-color: var(--primary-green);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { font-size: 1.1em; color: var(--dark-green); font-weight: 600; }
+        .loading-sub { font-size: 0.85em; color: var(--text-light); }
+
+        /* SYNC BAR */
+        .sync-bar {
+            background: var(--light-green);
+            border-bottom: 1px solid #c8e6c9;
+            padding: 10px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            font-size: 0.85em;
+            color: var(--dark-green);
+            flex-wrap: wrap;
+        }
+        .sync-bar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .sync-bar i { color: var(--primary-green); }
+        .sync-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .btn-refresh {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 7px 18px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .btn-refresh:hover { background: var(--dark-green); transform: translateY(-1px); }
+        .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-refresh.spinning i { animation: spin 0.8s linear infinite; }
+
+        /* Manual upload mini button */
+        .btn-manual {
+            background: transparent;
+            color: var(--dark-green);
+            border: 1.5px solid var(--dark-green);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .btn-manual:hover { background: var(--dark-green); color: white; }
+        #fileInputHidden { display: none; }
+
+        #syncStatus { font-size: 0.82em; opacity: 0.75; }
+        #errorBanner {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-left: 5px solid #ef4444;
+            color: #7f1d1d;
+            padding: 14px 40px;
+            font-size: 0.88em;
+        }
+        #errorBanner.show { display: block; }
+        #errorBanner .err-title { font-weight: 700; }
+        #errorBanner .err-detail { display: block; margin-top: 4px; font-family: monospace; font-size: 0.85em; opacity: 0.85; word-break: break-all; }
+        #errorBanner .err-close { float: right; cursor: pointer; font-weight: 700; font-size: 1.1em; margin-left: 12px; opacity: 0.6; }
+        #errorBanner .err-close:hover { opacity: 1; }
+
+        /* HEADER */
+        header {
+            background-color: #ffffff;
+            border-bottom: 3px solid var(--primary-green);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+        }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 7px 14px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        .btn-back:hover {
+            color: var(--primary-green);
+            border-color: var(--primary-green);
+            background: rgba(74,122,32,0.05);
+        }
+        .logo-text { font-size: 1.8em; font-weight: 700; color: var(--dark-green); letter-spacing: -0.5px; }
+        nav ul { display: flex; list-style: none; gap: 25px; align-items: center; }
+        nav a { color: var(--text-dark); text-decoration: none; font-weight: 500; font-size: 0.95em; transition: color 0.3s; }
+        nav a:hover { color: var(--primary-green); }
+        nav a.nav-ingresos {
+            background-color: var(--primary-green); color: white;
+            padding: 8px 16px; border-radius: 20px;
+            font-weight: 600; font-size: 0.88em; transition: all 0.3s;
+        }
+        nav a.nav-ingresos:hover { background-color: var(--dark-green); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,166,81,0.3); }
+
+        /* HERO */
+        .hero { background: white; border-bottom: 1px solid var(--border-color); padding: 40px 40px 36px; text-align: center; }
+        .hero-container { }
+        .hero h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 2.4em; margin-bottom: 6px; font-weight: 800; letter-spacing: -0.5px; color: var(--dark-green); }
+        .hero p { font-size: 1em; color: var(--text-light); margin-bottom: 28px; }
+        .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+        .stat-box { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 18px 20px; border-top: 3px solid var(--primary-green); box-shadow: 0 2px 8px rgba(0,0,0,.10); transition: transform 0.2s; }
+        .stat-box:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.13); }
+        .stat-box .number { font-family: 'Barlow Condensed', sans-serif; font-size: 1.9em; font-weight: 800; margin-bottom: 4px; color: var(--dark-green); }
+        .stat-box .label { font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-light); }
+
+        /* CONTAINER */
+        .container { padding: 40px; position: relative; z-index: 1; }
+        .section { margin-bottom: 60px; }
+        .section-title {
+            font-size: 2.2em; color: var(--dark-green); margin-bottom: 30px;
+            padding-bottom: 15px; border-bottom: 3px solid var(--primary-green);
+            display: flex; align-items: center; gap: 15px;
+            font-weight: 700; letter-spacing: -0.5px;
+        }
+        .section-title i { color: var(--primary-green); font-size: 1.2em; }
+
+        /* CARDS */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .card {
+            background: white; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-green); border-radius: 12px;
+            padding: 24px; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+        }
+        .card:hover { box-shadow: 0 8px 20px rgba(0,166,81,0.15); transform: translateY(-5px); border-color: var(--primary-green); }
+        .card-icon { font-size: 2.5em; color: var(--primary-green); margin-bottom: 15px; }
+        .card-title { font-size: 0.85em; color: var(--text-light); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; font-weight: 600; }
+        .card-amount { font-size: 2em; color: var(--dark-green); font-weight: 700; margin-bottom: 10px; letter-spacing: -0.5px; }
+        .card-detail { font-size: 0.85em; color: var(--text-light); font-weight: 500; }
+
+        /* CHARTS */
+        .charts-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px; margin-bottom: 40px; }
+        .chart-wrapper {
+            background: white; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-green); border-radius: 12px;
+            padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+        }
+        .chart-title { font-size: 1.1em; color: var(--dark-green); margin-bottom: 20px; font-weight: 700; }
+        .chart-container { position: relative; height: 300px; margin-bottom: 15px; }
+
+        /* TABLES */
+        .table-wrapper {
+            background: white; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-green); border-radius: 12px;
+            overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.14); margin-bottom: 30px;
+        }
+        .table-title {
+            font-size: 1.2em; color: var(--dark-green); padding: 22px 25px;
+            border-bottom: 2px solid var(--primary-green); font-weight: 700;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background-color: var(--light-green); }
+        th { padding: 14px 18px; text-align: left; font-weight: 600; color: var(--dark-green); font-size: 0.9em; letter-spacing: 0.5px; }
+        td { padding: 13px 18px; border-bottom: 1px solid var(--border-color); font-size: 0.92em; }
+        tbody tr:hover { background-color: var(--light-green); }
+
+        .amount { font-weight: 700; color: var(--primary-green); letter-spacing: -0.3px; }
+        .warning { color: #f59e0b; font-weight: 700; }
+        .percentage { color: var(--text-light); font-weight: 600; }
+        .success { color: var(--primary-green); font-weight: 700; }
+
+        /* HIGHLIGHT BOX */
+        .highlight-box {
+            background: var(--light-green); border-left: 5px solid var(--primary-green);
+            padding: 25px; margin-bottom: 25px; border-radius: 8px;
+        }
+        .highlight-box h3 { color: var(--dark-green); margin-bottom: 15px; font-size: 1.15em; font-weight: 700; }
+        .highlight-box ul { margin-left: 20px; }
+        .highlight-box li { margin-bottom: 10px; color: var(--text-dark); font-weight: 500; }
+        .highlight-box strong { color: var(--primary-green); font-weight: 700; }
+
+        /* CATEGORIA BADGES */
+        .categoria-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.8em; font-weight: 600; }
+        .badge-adm { background: #dbeafe; color: #1d4ed8; }
+        .badge-op { background: #dcfce7; color: #15803d; }
+
+        /* PROGRESS BAR */
+        .progress-bar-wrap { width: 100%; background: #e5e7eb; border-radius: 4px; height: 8px; margin-top: 4px; }
+        .progress-bar-fill { height: 8px; border-radius: 4px; background: var(--primary-green); }
+
+        /* BTN */
+        .btn {
+            display: inline-block; padding: 12px 30px; background-color: var(--primary-green);
+            color: white; text-decoration: none; border-radius: 6px; transition: all 0.3s;
+            border: none; cursor: pointer; font-size: 0.95em; font-weight: 700; letter-spacing: 0.5px;
+        }
+        .btn:hover { background-color: var(--dark-green); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,166,81,0.3); }
+
+        /* FOOTER */
+        footer { background-color: #2a2a2a; color: white; padding: 40px; text-align: center; margin-top: 60px; border-top: 3px solid var(--primary-green); }
+        .footer-content { }
+        footer p { margin-bottom: 10px; opacity: 0.9; font-weight: 500; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header-container { padding: 15px 20px; flex-wrap: wrap; gap: 15px; }
+            nav ul { flex-direction: row; gap: 12px; flex-wrap: wrap; }
+            .hero h1 { font-size: 2em; }
+            .hero-stats { grid-template-columns: repeat(2, 1fr); }
+            .container { padding: 20px; }
+            .section-title { font-size: 1.5em; }
+            .charts-section { grid-template-columns: 1fr; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .sync-bar { padding: 10px 20px; }
+        }
+
+        .text-center { text-align: center; }
+        .mt-40 { margin-top: 40px; }
+        .mb-30 { margin-bottom: 30px; }
+
+        h1, h2, h3,
+        .section-title,
+        .hero h1,
+        .card-amount,
+        .stat-box .number,
+        .table-title,
+        .chart-title {
+            font-family: 'Barlow Condensed', sans-serif;
+        }
+        .btn, .btn-refresh, .btn-manual, nav a {
+            font-family: 'Barlow', sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Cargando datos desde Excel...</div>
+    <div class="loading-sub">Leyendo gastos.xlsx desde GitHub</div>
+</div>
+
+<!-- SYNC BAR -->
+<div class="sync-bar">
+    <div class="sync-bar-left">
+        <i class="fas fa-sync-alt"></i>
+        <span>Datos en tiempo real desde <strong>gastos.xlsx</strong> en GitHub</span>
+        <span id="syncStatus"></span>
+    </div>
+    <div class="sync-bar-right">
+        <label for="fileInputHidden" class="btn-manual">
+            <i class="fas fa-upload"></i> Subir Excel Manual
+        </label>
+        <input type="file" id="fileInputHidden" accept=".xlsx,.xls">
+        <button class="btn-refresh" id="btnRefresh" onclick="cargarDesdeGitHub()">
+            <i class="fas fa-sync-alt"></i> Actualizar
+        </button>
+    </div>
+</div>
+
+<!-- ERROR BANNER -->
+<div id="errorBanner">
+    <span class="err-close" onclick="this.parentElement.classList.remove('show')">✕</span>
+    <i class="fas fa-exclamation-triangle"></i>
+    <span class="err-title" id="errorTitle"> Error al cargar datos</span>
+    <span class="err-detail" id="errorDetail"></span>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="header-container">
+        <div style="display:flex;align-items:center;">
+            <a href="index.html" class="btn-back">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Ciclos
+            </a>
+            <img src="Imagenes/norman_logo.png" alt="Norman Produce" style="height:46px;object-fit:contain;filter:brightness(0);">
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#resumen">Resumen</a></li>
+                <li><a href="#gastos">Gastos</a></li>
+                <li><a href="#top10">Top 10</a></li>
+                <li><a href="#pendientes">Pendientes</a></li>
+                <li><a href="INGRESOS.html" class="nav-ingresos"><i class="fas fa-money-bill-wave"></i> Ver Ingresos</a></li>
+                <li><a href="#" onclick="cerrarSesion()" style="color:var(--text-light);font-size:0.88em;opacity:0.7;" title="Cerrar sesión"><i class="fas fa-sign-out-alt"></i> Salir</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-container">
+        <h1>Gastos Papa 25-26</h1>
+        <p id="heroSubtitle">Proyecto PAPA | Gastos Operacionales | Norman Produce</p>
+        <div class="hero-stats">
+            <div class="stat-box">
+                <div class="number" id="heroGastoTotal">—</div>
+                <div class="label">Gasto Total</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="heroPagado">—</div>
+                <div class="label">Total Pagado</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="heroPendiente">—</div>
+                <div class="label">Pendiente</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="heroCostoHa">—</div>
+                <div class="label">Costo / Hectárea</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="heroHectareas">—</div>
+                <div class="label">Hectáreas</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN -->
+<div class="container">
+
+    <!-- RESUMEN EJECUTIVO -->
+    <section class="section" id="resumen">
+        <h2 class="section-title"><i class="fas fa-chart-pie"></i> Resumen Ejecutivo</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-receipt"></i></div>
+                <div class="card-title">Gasto Total (Op + Adm)</div>
+                <div class="card-amount" id="cardGastoTotal">—</div>
+                <div class="card-detail">Ya pagado + pendiente</div>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="card-title">Total Pagado</div>
+                <div class="card-amount success" id="cardPagado">—</div>
+                <div class="card-detail" id="cardPagadoPct">—</div>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="card-title">Pendiente de Pago</div>
+                <div class="card-amount warning" id="cardPendiente">—</div>
+                <div class="card-detail" id="cardPendientePct">—</div>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-seedling"></i></div>
+                <div class="card-title">Gastos Operativos</div>
+                <div class="card-amount" id="cardOperativos">—</div>
+                <div class="card-detail">Producción e insumos directos</div>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-building"></i></div>
+                <div class="card-title">Gastos Administrativos</div>
+                <div class="card-amount" id="cardAdministracion">—</div>
+                <div class="card-detail" id="cardAdmPct">—</div>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-tractor"></i></div>
+                <div class="card-title">Costo / Hectárea</div>
+                <div class="card-amount" id="cardCostoHa">—</div>
+                <div class="card-detail" id="cardHectareas">—</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GRÁFICOS -->
+    <section class="section">
+        <h2 class="section-title"><i class="fas fa-chart-bar"></i> Visualización de Datos</h2>
+        <div class="charts-section">
+            <div class="chart-wrapper">
+                <div class="chart-title">Distribución del Gasto por Área</div>
+                <div class="chart-container"><canvas id="chartArea"></canvas></div>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-title">Estado de Pagos: Pagado vs Pendiente</div>
+                <div class="chart-container"><canvas id="chartPagos"></canvas></div>
+            </div>
+        </div>
+        <div class="charts-section">
+            <div class="chart-wrapper" style="grid-column: 1 / -1;">
+                <div class="chart-title">Top 10 Rubros de Gasto Operacional</div>
+                <div class="chart-container" style="height: 380px;"><canvas id="chartTop10"></canvas></div>
+            </div>
+        </div>
+        <div class="charts-section">
+            <div class="chart-wrapper">
+                <div class="chart-title">Gastos por Categoría — Operación</div>
+                <div class="chart-container" style="height: 350px;"><canvas id="chartCategoriasOp"></canvas></div>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-title">Gastos por Categoría — Administración</div>
+                <div class="chart-container"><canvas id="chartCategoriasAdm"></canvas></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GASTOS POR ÁREA -->
+    <section class="section" id="gastos">
+        <h2 class="section-title"><i class="fas fa-wallet"></i> Desglose por Área</h2>
+        <div class="table-wrapper">
+            <div class="table-title">Gastos Operacionales vs Administrativos</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tipo de Gasto</th>
+                        <th>Descripción</th>
+                        <th style="text-align:right;">Total Invertido</th>
+                        <th style="text-align:right;">Total Pagado</th>
+                        <th style="text-align:right;">Pendiente</th>
+                        <th style="text-align:center;">% del Total</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyArea"></tbody>
+            </table>
+        </div>
+        <div class="table-wrapper">
+            <div class="table-title">Detalle por Categoría — Todas las Áreas</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Área</th>
+                        <th>Categoría</th>
+                        <th style="text-align:right;">Total Invertido</th>
+                        <th style="text-align:right;">Total Pagado</th>
+                        <th style="text-align:right;">Pendiente</th>
+                        <th style="text-align:center;">% del Total</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyCategorias"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- TOP 10 -->
+    <section class="section" id="top10">
+        <h2 class="section-title"><i class="fas fa-list-ol"></i> Top 10 Rubros de Mayor Gasto</h2>
+        <div class="table-wrapper">
+            <div class="table-title">10 Principales Partidas de Gasto Operacional</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Rubro</th>
+                        <th style="text-align:right;">Total Invertido</th>
+                        <th style="text-align:center;">% del Total</th>
+                        <th style="text-align:right;">Ya Pagado</th>
+                        <th style="text-align:right;">Pendiente</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyTop10"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- PENDIENTES -->
+    <section class="section" id="pendientes">
+        <h2 class="section-title"><i class="fas fa-exclamation-circle"></i> Pagos Pendientes</h2>
+        <div class="highlight-box" style="border-left-color: #f59e0b; background: #fef3c7;">
+            <h3 style="color: #b45309;">⚠️ Compromisos a Liquidar</h3>
+            <ul>
+                <li><strong id="pendienteTotal">—</strong> total pendiente de pago</li>
+                <li><strong id="pendienteTransacciones">—</strong> transacciones con saldo pendiente</li>
+                <li>El <strong id="pendientePct">—</strong> del gasto operativo aún no ha sido liquidado</li>
+            </ul>
+        </div>
+        <div class="table-wrapper">
+            <div class="table-title">Detalle de Rubros con Saldo Pendiente</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Área</th>
+                        <th>Categoría</th>
+                        <th style="text-align:right;">Total Invertido</th>
+                        <th style="text-align:right;">Total Pagado</th>
+                        <th style="text-align:right;">Pendiente</th>
+                        <th style="text-align:center;">% Pend./Total</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyPendientes"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- HALLAZGOS -->
+    <section class="section">
+        <h2 class="section-title"><i class="fas fa-lightbulb"></i> Hallazgos Clave</h2>
+        <div class="highlight-box">
+            <h3>✅ Control Presupuestario</h3>
+            <ul>
+                <li id="hallazgo1">—</li>
+                <li id="hallazgo2">—</li>
+            </ul>
+        </div>
+        <div class="highlight-box">
+            <h3>💡 Concentración de Gastos</h3>
+            <ul>
+                <li id="hallazgo3">—</li>
+                <li id="hallazgo4">—</li>
+            </ul>
+        </div>
+        <div class="highlight-box">
+            <h3>📈 Eficiencia Operacional</h3>
+            <ul>
+                <li id="hallazgo5">—</li>
+                <li id="hallazgo6">—</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- CONCLUSIÓN -->
+    <section class="section text-center">
+        <div class="highlight-box">
+            <h3 style="font-size: 1.5em; margin-bottom: 20px;">✅ CONCLUSIÓN FINAL</h3>
+            <p style="font-size: 1.1em; margin-bottom: 20px;" id="conclusion1">
+                El <strong>Proyecto PAPA Ciclo 2025-2026</strong> muestra un <strong>CONTROL FINANCIERO SÓLIDO</strong>
+            </p>
+            <p style="font-size: 0.95em; line-height: 1.8;" id="conclusion2">Cargando datos...</p>
+            <div class="mt-40 mb-30">
+                <a href="INGRESOS.html" class="btn"><i class="fas fa-money-bill-wave"></i> Ver Reporte de Ingresos</a>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-content">
+        <p><strong>Reporte Financiero | Proyecto PAPA 2025-2026</strong></p>
+        <p>Norman Produce | Gastos Operacionales | Análisis de Rentabilidad</p>
+        <p id="footerFuente" style="margin-top: 15px; font-size: 0.9em; opacity: 0.7;">
+            Fuente: Reporte_Papa_Graficos.xlsx en GitHub
+        </p>
+    </div>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════
+// SESIÓN
+// ══════════════════════════════════════════════════════
+authGuard();
+function cerrarSesion() { if (window.npLogout) window.npLogout(); else location.replace('index.html'); }
+
+// ══════════════════════════════════════════════════════
+// CONFIGURACIÓN
+// ══════════════════════════════════════════════════════
+const EXCEL_URL = 'http://localhost:3000/api/excel/gastos';
+
+// ══════════════════════════════════════════════════════
+// DATOS
+// ══════════════════════════════════════════════════════
+let datos = {
+    proyecto: 'Proyecto Papa 2025-2026',
+    hectareas: 0,
+    gastoTotal: 0,
+    totalPagado: 0,
+    pendiente: 0,
+    costoHa: 0,
+    gastosOperativos: 0,
+    gastosAdm: 0,
+    transaccionesPendientes: 0,
+    categorias: [],
+    top10: []
+};
+let datosLoaded = false;
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+const fmt = (n) => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const esc = s => String(s||'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+const fmtM = (n) => {
+    if (n >= 1000000) return '$' + (n/1000000).toFixed(2) + 'M';
+    if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'K';
+    return '$' + Number(n).toFixed(0);
+};
+const fmtPct = (n) => (n * 100).toFixed(1) + '%';
+function setEl(id, val) { const e = document.getElementById(id); if (e) e.textContent = val; }
+
+// ══════════════════════════════════════════════════════
+// CARGA AUTOMÁTICA DESDE GOOGLE SHEETS (vía servidor local)
+// ══════════════════════════════════════════════════════
+function showError(title, detail) {
+    setEl('errorTitle', ' ' + title);
+    setEl('errorDetail', detail || '');
+    document.getElementById('errorBanner').classList.add('show');
+    console.error('[Gastos]', title, detail);
+}
+
+async function cargarDesdeGitHub() {
+    const btn = document.getElementById('btnRefresh');
+    btn.disabled = true;
+    btn.classList.add('spinning');
+    document.getElementById('loadingOverlay').classList.remove('hidden');
+    document.getElementById('errorBanner').classList.remove('show');
+
+    const url = EXCEL_URL + '?t=' + Date.now();
+    try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} — URL: ${EXCEL_URL}`);
+        const buffer = await resp.arrayBuffer();
+        // Verificar que es un archivo Excel válido (PK header)
+        const header = new Uint8Array(buffer.slice(0, 4));
+        if (header[0] !== 0x50 || header[1] !== 0x4B) {
+            throw new Error('El archivo descargado no es un Excel válido (posiblemente una página de login). Verifica el link de SharePoint.');
+        }
+        const wb = XLSX.read(buffer, { type: 'array', cellDates: false });
+        procesarWorkbook(wb);
+        const now = new Date().toLocaleString('es-MX');
+        setEl('syncStatus', '• Actualizado: ' + now);
+        document.getElementById('footerFuente').textContent = 'Última actualización: ' + now + ' • Fuente: gastos.xlsx';
+    } catch(err) {
+        showError('No se pudo cargar el Excel.', err.message);
+        if (!datosLoaded) showEmptyState();
+    } finally {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        btn.disabled = false;
+        btn.classList.remove('spinning');
+    }
+}
+
+// ══════════════════════════════════════════════════════
+// PROCESAR WORKBOOK (GitHub o manual)
+// ══════════════════════════════════════════════════════
+function findSheet(wb, keywords) {
+    const names = wb.SheetNames;
+    for (const kw of keywords) {
+        const found = names.find(n => n.toLowerCase().includes(kw.toLowerCase()));
+        if (found) return wb.Sheets[found];
+    }
+    return null;
+}
+
+function procesarWorkbook(wb) {
+    // Config
+    const wsConfig = findSheet(wb, ['Config','config']);
+    if (wsConfig) {
+        const rows = XLSX.utils.sheet_to_json(wsConfig, { header: 1 });
+        rows.forEach(r => {
+            // Buscar en cualquier columna
+            for (let i = 0; i < r.length; i++) {
+                const v = String(r[i]||'').toLowerCase();
+                if ((v.includes('nombre') || v.includes('proyecto')) && r[i+1]) datos.proyecto = String(r[i+1]);
+                if ((v.includes('hect')) && typeof r[i+1] === 'number') datos.hectareas = Number(r[i+1]);
+            }
+        });
+    }
+
+    // Resumen Ejecutivo — leer hectáreas de Config o Resumen
+    const wsRes = findSheet(wb, ['Resumen','resumen','Summary','RESUMEN']);
+    if (wsRes) {
+        const jsonRows = XLSX.utils.sheet_to_json(wsRes, { header: 1 });
+        // Buscar hectáreas: fila que mencione "hect" y tenga un número entre 1 y 9999
+        for (const row of jsonRows) {
+            for (let i = 0; i < row.length; i++) {
+                const v = String(row[i]||'').toLowerCase();
+                if (v.includes('hect') || v.includes('hectáreas') || v.includes('hectareas')) {
+                    for (let j = 0; j < row.length; j++) {
+                        if (typeof row[j] === 'number' && row[j] > 0 && row[j] < 9999) {
+                            datos.hectareas = row[j]; break;
+                        }
+                    }
+                }
+            }
+            if (datos.hectareas) break;
+        }
+    }
+
+    // Por Categoría
+    const wsCat = findSheet(wb, ['Categor','categor','CATEGOR']);
+    if (wsCat) {
+        const rows = XLSX.utils.sheet_to_json(wsCat, { header: 1 });
+        const nuevasCats = [];
+        for (const r of rows) {
+            // Necesita al menos 3 columnas y la tercera debe ser número (invertido)
+            if (r.length < 3) continue;
+            // Detectar columna del área: primera col que sea string no-vacío y la siguiente también string y la siguiente número
+            let aCol = -1;
+            for (let i = 0; i <= Math.min(r.length - 3, 2); i++) {
+                if (typeof r[i] === 'string' && r[i].trim() !== '' &&
+                    typeof r[i+1] === 'string' && r[i+1].trim() !== '' &&
+                    typeof r[i+2] === 'number') {
+                    // Verificar que no sea la fila de encabezados
+                    const v = r[i].trim().toLowerCase();
+                    if (v === 'área' || v === 'area') break;
+                    aCol = i; break;
+                }
+            }
+            if (aCol === -1) continue;
+            const rawArea = String(r[aCol]).trim();
+            // Normalizar el área
+            const areaLow = rawArea.toLowerCase().replace(/[^a-záéíóúñü]/g,'');
+            const area = areaLow.includes('admin') ? 'Administracion' : areaLow.includes('oper') ? 'Operación' : rawArea;
+            const categoria = String(r[aCol+1]).trim();
+            const invertido = Number(r[aCol+2]) || 0;
+            if (categoria && invertido >= 0) {
+                nuevasCats.push({ area, categoria, invertido, pagado: Number(r[aCol+3])||0, pendiente: Number(r[aCol+4])||0, pct: Number(r[aCol+5])||0 });
+            }
+        }
+        if (nuevasCats.length > 0) datos.categorias = nuevasCats;
+    }
+
+    // Top 10 — el rank puede estar en col 0 o col 1
+    const wsTop = findSheet(wb, ['Top 10','Top10','top','TOP']);
+    if (wsTop) {
+        const rows = XLSX.utils.sheet_to_json(wsTop, { header: 1 });
+        const nuevo10 = [];
+        for (const r of rows) {
+            // Buscar columna donde está el rank (número 1-10)
+            let rCol = -1;
+            for (let i = 0; i < Math.min(r.length, 3); i++) {
+                if (typeof r[i] === 'number' && r[i] >= 1 && r[i] <= 10) { rCol = i; break; }
+            }
+            if (rCol === -1) continue;
+            const rank = r[rCol], categoria = r[rCol+1], invertido = r[rCol+2];
+            if (categoria && typeof invertido === 'number') {
+                nuevo10.push({ rank, categoria, invertido: invertido||0, pagado: r[rCol+3]||0, pendiente: r[rCol+4]||0, pct: r[rCol+5]||0 });
+            }
+        }
+        if (nuevo10.length > 0) datos.top10 = nuevo10.sort((a,b) => a.rank - b.rank);
+    }
+
+    // Pendiente por Pagar (transacciones)
+    const wsPend = findSheet(wb, ['Pendiente','pendiente','PENDIENTE']);
+    if (wsPend) {
+        const rows = XLSX.utils.sheet_to_json(wsPend, { header: 1 });
+        for (const r of rows) {
+            if (typeof r[6] === 'number' && r[6] > 0 && r[6] < 1000) {
+                datos.transaccionesPendientes = r[6]; break;
+            }
+        }
+    }
+
+    // Calcular totales desde categorías (fuente de verdad)
+    if (datos.categorias.length > 0) {
+        datos.gastoTotal       = datos.categorias.reduce((s,c) => s + c.invertido, 0);
+        datos.totalPagado      = datos.categorias.reduce((s,c) => s + c.pagado,    0);
+        datos.pendiente        = datos.categorias.reduce((s,c) => s + c.pendiente, 0);
+        datos.gastosOperativos = datos.categorias.filter(c => c.area === 'Operación').reduce((s,c) => s + c.invertido, 0);
+        datos.gastosAdm        = datos.categorias.filter(c => c.area === 'Administracion').reduce((s,c) => s + c.invertido, 0);
+        if (datos.hectareas > 0) datos.costoHa = datos.gastoTotal / datos.hectareas;
+        // Recalcular pct de cada categoría
+        datos.categorias.forEach(c => { c.pct = datos.gastoTotal ? c.invertido / datos.gastoTotal : 0; });
+    }
+
+    // Generar top10 desde categorías si la hoja Top10 no dio datos
+    if (!datos.top10.length && datos.categorias.length > 0) {
+        datos.top10 = [...datos.categorias]
+            .filter(c => c.area === 'Operación')
+            .sort((a,b) => b.invertido - a.invertido)
+            .slice(0,10)
+            .map((c,i) => ({ rank: i+1, categoria: c.categoria, invertido: c.invertido, pagado: c.pagado, pendiente: c.pendiente, pct: datos.gastoTotal ? c.invertido/datos.gastoTotal : 0 }));
+    }
+
+    if (!datos.gastoTotal && !datos.categorias.length) {
+        showEmptyState();
+        return;
+    }
+
+    datosLoaded = true;
+    renderTables();
+    buildCharts();
+
+    // Guardar resumen para el dashboard
+    try {
+        const dashGastos = {
+            categorias: datos.categorias.map(c => ({
+                categoria: c.categoria, area: c.area || 'Operación',
+                invertido: c.invertido || 0, pagado: c.pagado || 0,
+                tipoPago: 'Contado', cultivo: ''
+            }))
+        };
+        localStorage.setItem('np_gastos_2526', JSON.stringify(dashGastos));
+    } catch(e) {}
+}
+
+// ══════════════════════════════════════════════════════
+// LEER EXCEL MANUAL (upload local)
+// ══════════════════════════════════════════════════════
+document.getElementById('fileInputHidden').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    document.getElementById('loadingOverlay').classList.remove('hidden');
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        try {
+            const wb = XLSX.read(ev.target.result, { type: 'array' });
+            procesarWorkbook(wb);
+            const now = new Date().toLocaleString('es-MX');
+            setEl('syncStatus', '• Cargado manualmente: ' + now);
+            document.getElementById('footerFuente').textContent = 'Cargado manualmente: ' + file.name + ' • ' + now;
+        } catch(err) {
+            showError('Error al procesar el archivo: ' + file.name, err.message);
+        } finally {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+    };
+    reader.readAsArrayBuffer(file);
+    this.value = '';
+});
+
+// ══════════════════════════════════════════════════════
+// ESTADO VACÍO
+// ══════════════════════════════════════════════════════
+function showEmptyState() {
+    const msg = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-light);font-size:0.95em;">Sin datos — carga el archivo Excel para ver información</td></tr>`;
+    ['tbodyArea','tbodyCategorias','tbodyTop10','tbodyPendientes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = msg;
+    });
+    ['hallazgo1','hallazgo2','hallazgo3','hallazgo4','hallazgo5','hallazgo6'].forEach(id => setEl(id, '—'));
+    setEl('conclusion2', 'Carga el archivo Excel para ver el análisis.');
+    setEl('pendienteTotal', '—');
+    setEl('pendienteTransacciones', '—');
+    setEl('pendientePct', '—');
+}
+
+// ══════════════════════════════════════════════════════
+// GRÁFICOS
+// ══════════════════════════════════════════════════════
+let charts = {};
+const GRN='#4a7a20', DGRN='#1a2b0e', LGRN='#6ea840', WARN='#c8a030';
+
+function buildCharts() {
+    if (!datosLoaded) return;
+    Object.values(charts).forEach(c => c.destroy());
+    charts = {};
+
+    charts.area = new Chart(document.getElementById('chartArea'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Operación', 'Administración'],
+            datasets: [{ data: [datos.gastosOperativos, datos.gastosAdm], backgroundColor: [GRN, LGRN], borderWidth: 3, borderColor: '#fff' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, font: { size: 13 } } },
+                tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + fmt(ctx.raw) + ' (' + fmtPct(ctx.raw/datos.gastoTotal) + ')' } } } }
+    });
+
+    charts.pagos = new Chart(document.getElementById('chartPagos'), {
+        type: 'pie',
+        data: {
+            labels: ['Ya Pagado (' + fmtPct(datos.totalPagado/datos.gastoTotal) + ')', 'Pendiente (' + fmtPct(datos.pendiente/datos.gastoTotal) + ')'],
+            datasets: [{ data: [datos.totalPagado, datos.pendiente], backgroundColor: [GRN, WARN], borderWidth: 3, borderColor: '#fff' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, font: { size: 13 } } },
+                tooltip: { callbacks: { label: ctx => ' ' + ctx.label.split(' (')[0] + ': ' + fmt(ctx.raw) } } } }
+    });
+
+    const top10Labels = datos.top10.map(r => r.categoria.length > 22 ? r.categoria.substring(0,22) + '…' : r.categoria);
+    charts.top10 = new Chart(document.getElementById('chartTop10'), {
+        type: 'bar',
+        data: { labels: top10Labels,
+            datasets: [
+                { label: 'Ya Pagado', data: datos.top10.map(r => r.pagado), backgroundColor: GRN, borderRadius: 3 },
+                { label: 'Pendiente', data: datos.top10.map(r => r.pendiente), backgroundColor: WARN, borderRadius: 3 }
+            ]},
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            scales: { x: { stacked: true, beginAtZero: true, ticks: { callback: v => '$' + (v/1000000).toFixed(1) + 'M' } }, y: { stacked: true } },
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } },
+                tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.raw) } } } }
+    });
+
+    const catOp = datos.categorias.filter(c => c.area === 'Operación').sort((a,b) => b.invertido - a.invertido).slice(0, 12);
+    const opColors = ['#4a7a20','#1a2b0e','#6ea840','#2e4a18','#8aad5a','#3d6e1a','#a8c87c','#c8b98a','#5a9030','#3b5e15','#7ab835','#9acc60'];
+    charts.catOp = new Chart(document.getElementById('chartCategoriasOp'), {
+        type: 'bar',
+        data: { labels: catOp.map(c => c.categoria.length > 18 ? c.categoria.substring(0,18) + '…' : c.categoria),
+            datasets: [{ label: 'Gasto ($)', data: catOp.map(c => c.invertido), backgroundColor: opColors, borderRadius: 4 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            scales: { x: { beginAtZero: true, ticks: { callback: v => '$' + (v/1000000).toFixed(1) + 'M' } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.raw) } } } }
+    });
+
+    const catAdm = datos.categorias.filter(c => c.area === 'Administracion').sort((a,b) => b.invertido - a.invertido);
+    const admColors = ['#4a7a20','#1a2b0e','#6ea840','#2e4a18','#8aad5a','#3d6e1a','#a8c87c','#c8b98a','#5a9030','#3b5e15'];
+    charts.catAdm = new Chart(document.getElementById('chartCategoriasAdm'), {
+        type: 'doughnut',
+        data: { labels: catAdm.map(c => c.categoria),
+            datasets: [{ data: catAdm.map(c => c.invertido), backgroundColor: admColors, borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12, font: { size: 11 } } },
+                tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + fmt(ctx.raw) } } } }
+    });
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER TABLAS Y TEXTOS
+// ══════════════════════════════════════════════════════
+function renderTables() {
+    if (!datosLoaded) return;
+    // Hero
+    setEl('heroGastoTotal', fmtM(datos.gastoTotal));
+    setEl('heroPagado', fmtM(datos.totalPagado));
+    setEl('heroPendiente', fmtM(datos.pendiente));
+    setEl('heroCostoHa', fmtM(datos.costoHa));
+    setEl('heroHectareas', datos.hectareas);
+    setEl('heroSubtitle', datos.proyecto + ' | Gastos Operacionales | Norman Produce');
+
+    // Cards
+    setEl('cardGastoTotal', fmt(datos.gastoTotal));
+    setEl('cardPagado', fmt(datos.totalPagado));
+    setEl('cardPagadoPct', fmtPct(datos.totalPagado/datos.gastoTotal) + ' del total liquidado');
+    setEl('cardPendiente', fmt(datos.pendiente));
+    setEl('cardPendientePct', fmtPct(datos.pendiente/datos.gastoTotal) + ' por liquidar');
+    setEl('cardOperativos', fmt(datos.gastosOperativos));
+    setEl('cardAdministracion', fmt(datos.gastosAdm));
+    setEl('cardAdmPct', fmtPct(datos.gastosAdm/datos.gastoTotal) + ' del total');
+    setEl('cardCostoHa', fmt(datos.costoHa));
+    setEl('cardHectareas', datos.hectareas + ' hectáreas cultivadas');
+
+    // Pendientes highlight
+    setEl('pendienteTotal', fmt(datos.pendiente));
+    setEl('pendienteTransacciones', datos.transaccionesPendientes);
+    setEl('pendientePct', fmtPct(datos.pendiente/datos.gastoTotal));
+
+    // Tabla por área
+    const opPagado = datos.categorias.filter(c=>c.area==='Operación').reduce((s,c)=>s+c.pagado,0);
+    const admPagado = datos.categorias.filter(c=>c.area==='Administracion').reduce((s,c)=>s+c.pagado,0);
+    const opPend = datos.categorias.filter(c=>c.area==='Operación').reduce((s,c)=>s+c.pendiente,0);
+    const admPend = datos.categorias.filter(c=>c.area==='Administracion').reduce((s,c)=>s+c.pendiente,0);
+    document.getElementById('tbodyArea').innerHTML = `
+        <tr>
+            <td><strong>Administración</strong></td>
+            <td>Nómina administrativa, oficina y gastos generales</td>
+            <td class="amount" style="text-align:right;">${fmt(datos.gastosAdm)}</td>
+            <td style="text-align:right;">${fmt(admPagado)}</td>
+            <td class="${admPend>0?'warning':''}" style="text-align:right;">${fmt(admPend)}</td>
+            <td class="percentage" style="text-align:center;">${fmtPct(datos.gastosAdm/datos.gastoTotal)}</td>
+        </tr>
+        <tr>
+            <td><strong>Operación</strong></td>
+            <td>Producción, insumos, mano de obra y cultivo</td>
+            <td class="amount" style="text-align:right;">${fmt(datos.gastosOperativos)}</td>
+            <td style="text-align:right;">${fmt(opPagado)}</td>
+            <td class="${opPend>0?'warning':''}" style="text-align:right;">${fmt(opPend)}</td>
+            <td class="percentage" style="text-align:center;">${fmtPct(datos.gastosOperativos/datos.gastoTotal)}</td>
+        </tr>
+        <tr style="background-color:var(--light-green); font-weight:bold;">
+            <td>TOTAL GENERAL</td><td></td>
+            <td class="amount" style="text-align:right;">${fmt(datos.gastoTotal)}</td>
+            <td style="text-align:right;">${fmt(datos.totalPagado)}</td>
+            <td class="warning" style="text-align:right;">${fmt(datos.pendiente)}</td>
+            <td class="percentage" style="text-align:center;">100%</td>
+        </tr>`;
+
+    // Categorías
+    const cats = [...datos.categorias].sort((a,b) => b.invertido - a.invertido);
+    document.getElementById('tbodyCategorias').innerHTML = cats.map(c => `
+        <tr>
+            <td><span class="categoria-badge ${c.area==='Operación'?'badge-op':'badge-adm'}">${esc(c.area)}</span></td>
+            <td>${esc(c.categoria)}</td>
+            <td class="amount" style="text-align:right;">${fmt(c.invertido)}</td>
+            <td style="text-align:right;">${fmt(c.pagado)}</td>
+            <td class="${c.pendiente>0?'warning':''}" style="text-align:right;">${fmt(c.pendiente)}</td>
+            <td style="text-align:center;">
+                <div>${fmtPct(c.pct)}</div>
+                <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${Math.min(c.pct*100*3,100)}%"></div></div>
+            </td>
+        </tr>`).join('');
+
+    // Top 10
+    document.getElementById('tbodyTop10').innerHTML = datos.top10.map(r => `
+        <tr>
+            <td><strong>${Number(r.rank)}</strong></td>
+            <td>${esc(r.categoria)}</td>
+            <td class="amount" style="text-align:right;">${fmt(r.invertido)}</td>
+            <td class="percentage" style="text-align:center;">${fmtPct(r.pct)}</td>
+            <td style="text-align:right;">${fmt(r.pagado)}</td>
+            <td class="${r.pendiente>0?'warning':''}" style="text-align:right;">${fmt(r.pendiente)}</td>
+        </tr>`).join('') +
+        `<tr style="background-color:var(--light-green); font-weight:bold;">
+            <td colspan="2">SUBTOTAL TOP 10</td>
+            <td class="amount" style="text-align:right;">${fmt(datos.top10.reduce((s,r)=>s+r.invertido,0))}</td>
+            <td class="percentage" style="text-align:center;">${fmtPct(datos.top10.reduce((s,r)=>s+r.pct,0))}</td>
+            <td style="text-align:right;">${fmt(datos.top10.reduce((s,r)=>s+r.pagado,0))}</td>
+            <td class="warning" style="text-align:right;">${fmt(datos.top10.reduce((s,r)=>s+r.pendiente,0))}</td>
+        </tr>`;
+
+    // Pendientes
+    const conPend = datos.categorias.filter(c => c.pendiente > 0).sort((a,b) => b.pendiente - a.pendiente);
+    if (conPend.length === 0) {
+        document.getElementById('tbodyPendientes').innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--primary-green);font-weight:600;">✅ Sin pagos pendientes</td></tr>`;
+    } else {
+        document.getElementById('tbodyPendientes').innerHTML = conPend.map(c => `
+            <tr>
+                <td><span class="categoria-badge ${c.area==='Operación'?'badge-op':'badge-adm'}">${esc(c.area)}</span></td>
+                <td>${esc(c.categoria)}</td>
+                <td class="amount" style="text-align:right;">${fmt(c.invertido)}</td>
+                <td style="text-align:right;">${fmt(c.pagado)}</td>
+                <td class="warning" style="text-align:right;">${fmt(c.pendiente)}</td>
+                <td style="text-align:center;">${fmtPct(c.pendiente/datos.gastoTotal)}</td>
+            </tr>`).join('') +
+            `<tr style="background-color:#fef3c7;font-weight:bold;">
+                <td colspan="4">TOTAL PENDIENTE</td>
+                <td class="warning" style="text-align:right;">${fmt(conPend.reduce((s,c)=>s+c.pendiente,0))}</td>
+                <td style="text-align:center;">${fmtPct(conPend.reduce((s,c)=>s+c.pendiente,0)/datos.gastoTotal)}</td>
+            </tr>`;
+    }
+
+    // Hallazgos dinámicos
+    const pctPag = fmtPct(datos.totalPagado/datos.gastoTotal);
+    const pctPend = fmtPct(datos.pendiente/datos.gastoTotal);
+    const pctOp = fmtPct(datos.gastosOperativos/datos.gastoTotal);
+    const pctAdm = fmtPct(datos.gastosAdm/datos.gastoTotal);
+    setEl('hallazgo1', `${pctPag} de gastos operacionales ya pagados`);
+    setEl('hallazgo2', `Solo ${fmt(datos.pendiente)} pendientes (${pctPend})`);
+    const top2 = datos.top10.slice(0,2);
+    setEl('hallazgo3', top2[0] ? `${top2[0].categoria}: ${fmtPct(top2[0].pct)} del gasto (mayor partida)` : '—');
+    setEl('hallazgo4', top2[1] ? `${top2[1].categoria}: ${fmtPct(top2[1].pct)} del gasto` : '—');
+    setEl('hallazgo5', `Costo por hectárea: ${fmt(datos.costoHa)} (${datos.hectareas} ha cultivadas)`);
+    setEl('hallazgo6', `Gastos operativos: ${pctOp} del gasto total | Administración: ${pctAdm}`);
+
+    // Conclusión
+    setEl('conclusion2', `Con un ${pctPag} de gastos ya pagados, un costo por hectárea de ${fmt(datos.costoHa)} y solo ${fmt(datos.pendiente)} pendientes, el proyecto demuestra eficiencia operacional y disciplina presupuestaria en todo el ciclo.`);
+}
+
+// ══════════════════════════════════════════════════════
+// INICIO — Cargar automáticamente desde GitHub
+// ══════════════════════════════════════════════════════
+showEmptyState();
+cargarDesdeGitHub();
+</script>
+<script src="user-widget.js?v=7"></script>
+<link rel="stylesheet" href="shared.css">
+<script src="sidebar.js"></script>
+</body>
+</html>
+

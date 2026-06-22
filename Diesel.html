@@ -1,0 +1,1742 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<title>Control de Diésel | Norman Produce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #4a7a20; --dark: #1a2b0e; --light: #e8ede0;
+    --text: #0e1108; --muted: #5a5448; --bg: #e8e4de;
+    --border: #a8a49c; --card: #fff; --sand: #c8b98a;
+    --warn: #f59e0b; --danger: #ef4444; --info: #3b82f6;
+    --diesel: #f59e0b;
+  }
+  body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: #fff; border-bottom: 3px solid var(--primary); position: sticky; top: 0; z-index: 200; box-shadow: 0 2px 5px rgba(0,0,0,.08); }
+  .hdr { display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 60px; gap: 16px; }
+  .hdr-left { display: flex; align-items: center; gap: 14px; }
+  .hdr-left img { height: 34px; object-fit: contain; }
+  .hdr-div { width: 1px; height: 26px; background: var(--border); }
+  .hdr-title { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--dark); }
+  .btn-back { display: inline-flex; align-items: center; gap: 7px; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); background: none; border: 1px solid var(--border); padding: 6px 13px; cursor: pointer; text-decoration: none; transition: color .2s, border-color .2s; }
+  .btn-back:hover { color: var(--primary); border-color: var(--primary); }
+  .hdr-right { display: flex; align-items: center; gap: 10px; }
+
+  /* ACTION BAR */
+  .action-bar { background: var(--light); border-bottom: 1px solid #c8d8b0; padding: 11px 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .action-info { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: var(--dark); display: flex; align-items: center; gap: 6px; }
+  .action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: 'Barlow', sans-serif; transition: all .18s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--dark); }
+  .btn-sec { background: transparent; color: var(--dark); border: 1.5px solid var(--dark); }
+  .btn-sec:hover { background: var(--dark); color: #fff; }
+  .btn-diesel { background: var(--diesel); color: #fff; }
+  .btn-diesel:hover { background: #d97706; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 14px; }
+
+  /* CONTAINER */
+  .container { padding: 28px 40px; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; position: relative; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--sc, var(--primary)); }
+  .stat-label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: 'Barlow Condensed', sans-serif; font-size: 1.75em; font-weight: 700; color: var(--dark); line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .stat-card.diesel { --sc: var(--diesel); }
+  .stat-card.danger { --sc: var(--danger); }
+  .stat-card.info   { --sc: var(--info); }
+  .stat-card.warn   { --sc: var(--warn); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+  .tab-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 10px 22px; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; color: var(--muted); transition: color .15s; }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filter-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .filter-chip { padding: 5px 13px; border-radius: 14px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .12s; font-family: 'Barlow', sans-serif; }
+  .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .filter-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .search-input { height: 34px; border: 1px solid var(--border); border-radius: 17px; padding: 0 14px 0 32px; font-size: 12.5px; font-family: 'Barlow', sans-serif; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%237a7460' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 10px center; outline: none; color: var(--text); transition: border-color .2s; width: 180px; }
+  .search-input:focus { border-color: var(--primary); }
+
+  /* TABLE */
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--primary); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--light); }
+  th { padding: 11px 14px; text-align: left; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; color: var(--dark); font-size: .82em; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: .88em; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafaf8; }
+  .td-num { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .empty-state { text-align: center; padding: 52px 20px; color: var(--muted); }
+  .empty-state svg { margin: 0 auto 12px; display: block; opacity: .3; }
+  .empty-state p { font-size: 13px; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 10.5px; font-weight: 700; font-family: 'Barlow Condensed', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .badge-tractor { background: #dcfce7; color: #15803d; }
+  .badge-vehiculo { background: #dbeafe; color: #1d4ed8; }
+  .badge-sin-precio { background: #fef3c7; color: #92400e; }
+  .badge-ok { background: #dcfce7; color: #15803d; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(14,17,8,.78); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.open { display: flex; }
+  .modal-card { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.22); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 2px solid var(--primary); }
+  .modal-header h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.25em; font-weight: 700; color: var(--dark); text-transform: uppercase; letter-spacing: .06em; }
+  .modal-close { background: none; border: none; font-size: 1.3em; cursor: pointer; color: var(--muted); transition: color .2s; padding: 2px 6px; }
+  .modal-close:hover { color: var(--danger); }
+  .modal-body { padding: 22px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .form-group label .opt { font-weight: 400; color: var(--border); font-size: 9px; text-transform: none; letter-spacing: 0; }
+  .form-control { width: 100%; height: 42px; border: 1px solid var(--border); border-radius: 6px; padding: 0 13px; font-family: 'Barlow', sans-serif; font-size: 14px; color: var(--text); outline: none; transition: border-color .2s; background: #fff; }
+  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74,122,32,.1); }
+  .form-control.error { border-color: var(--danger); }
+  textarea.form-control { height: auto; padding: 10px 13px; resize: vertical; min-height: 70px; }
+  .modal-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+  .btn-cancel { background: none; border: 1px solid var(--border); color: var(--muted); padding: 8px 18px; border-radius: 6px; font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-cancel:hover { border-color: var(--muted); }
+  .btn-save { background: var(--primary); color: #fff; border: none; padding: 9px 22px; border-radius: 6px; font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s; }
+  .btn-save:hover { background: var(--dark); }
+
+  /* tipo switcher */
+  .tipo-group { display: flex; gap: 6px; }
+  .tipo-opt { flex: 1; padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: #fff; font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: all .15s; color: var(--muted); }
+  .tipo-opt:hover { border-color: var(--primary); color: var(--primary); }
+  .tipo-opt.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+
+  /* stock indicator */
+  .stock-bar-wrap { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .stock-bar { height: 100%; border-radius: 3px; background: var(--primary); transition: width .4s; }
+  .stock-bar.low { background: var(--danger); }
+  .stock-bar.mid { background: var(--warn); }
+
+  /* row actions */
+  .row-actions { display: flex; gap: 4px; }
+  .btn-icon { background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 5px; transition: background .15s; }
+  .btn-icon:hover { background: var(--light); }
+  .btn-icon.del:hover { background: #fee2e2; color: var(--danger); }
+  .btn-icon.del { color: var(--muted); }
+  .btn-icon.edit { color: var(--muted); }
+  .btn-icon.edit:hover { color: var(--primary); }
+
+  /* DARK MODE */
+  html.dark body { background: #0f1117; color: #e2e8f0; }
+  html.dark header { background: #141820; border-color: #2d7a4f; }
+  html.dark .hdr-title { color: #e2e8f0; }
+  html.dark .hdr-div { background: #2a3148; }
+  html.dark .action-bar { background: #0f2018; border-color: #1a5c35; color: #4aad75; }
+  html.dark .stat-card, html.dark .table-wrap, html.dark .modal-card { background: #181c27; border-color: #2a3148; }
+  html.dark .stat-value, html.dark .modal-header h3 { color: #e2e8f0; }
+  html.dark thead tr { background: #1a5c35; }
+  html.dark th { color: #e2e8f0; }
+  html.dark td { color: #e2e8f0; border-color: #2a3148; }
+  html.dark tbody tr:hover { background: #1e2535; }
+  html.dark .modal-header { border-color: #2d7a4f; }
+  html.dark .modal-footer { border-color: #2a3148; }
+  html.dark .form-control { background: #1e2535; border-color: #2a3148; color: #e2e8f0; }
+  html.dark .form-control:focus { border-color: #4aad75; }
+  html.dark .form-group label { color: #94a3b8; }
+  html.dark .tipo-opt { background: #1e2535; border-color: #2a3148; color: #94a3b8; }
+  html.dark .tipo-opt.active { background: #2d7a4f; border-color: #2d7a4f; color: #fff; }
+  html.dark .tabs { border-color: #2a3148; }
+  html.dark .tab-btn { color: #64748b; }
+  html.dark .tab-btn.active { color: #4aad75; border-color: #4aad75; }
+  html.dark .filter-chip { background: #1e2535; border-color: #2a3148; color: #94a3b8; }
+  html.dark .filter-chip.active { background: #2d7a4f; border-color: #2d7a4f; color: #fff; }
+  html.dark .search-input { background-color: #1e2535; border-color: #2a3148; color: #e2e8f0; }
+  html.dark .btn-icon.edit:hover { background: #1e2535; }
+  html.dark .btn-cancel { background: #1e2535; border-color: #2a3148; color: #94a3b8; }
+  html.dark .empty-state { color: #475569; }
+
+  /* SELECTION BAR */
+  .sel-bar { display:none; position:sticky; bottom:0; z-index:100; background:#f59e0b; color:#1a1a00; padding:10px 40px; align-items:center; justify-content:space-between; gap:12px; border-top:2px solid #d97706; }
+  .sel-bar.visible { display:flex; }
+  .sel-bar-info { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; letter-spacing:.06em; }
+  .sel-bar-btns { display:flex; gap:8px; }
+  .btn-gastos { background:#1a5c35; color:#fff; border:none; padding:7px 16px; border-radius:16px; font-family:'Barlow',sans-serif; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .btn-gastos:hover { background:#0e3d22; }
+  .btn-desel { background:rgba(0,0,0,.12); color:#1a1a00; border:none; padding:7px 14px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Barlow',sans-serif; }
+  .btn-desel:hover { background:rgba(0,0,0,.2); }
+
+  /* TOAST */
+  .toast-wrap { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+  .toast { padding:10px 18px; border-radius:8px; font-size:13px; font-weight:600; color:#fff; background:#1a5c35; box-shadow:0 4px 16px rgba(0,0,0,.22); opacity:0; transform:translateY(8px); transition:all .25s; pointer-events:none; }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast.error { background:#dc2626; }
+
+  @media (max-width: 768px) {
+    .hdr { padding: 0 16px; }
+    .action-bar { padding: 10px 16px; }
+    .container { padding: 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .sel-bar { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="hdr-left">
+      <a href="dashboard.html" class="btn-back">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Dashboard
+      </a>
+      <img src="Imagenes/norman_logo.png" alt="Norman Produce">
+      <div class="hdr-div"></div>
+      <span class="hdr-title">Control de Diésel</span>
+    </div>
+    <div class="hdr-right" id="headerRight"></div>
+  </div>
+</header>
+
+<div class="action-bar">
+  <div class="action-info">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Registro de cargas a pipa y suministros a tractores y vehículos
+  </div>
+  <div class="action-btns">
+    <button class="btn btn-sec" onclick="descargarPlantillaDiesel()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Plantilla Excel
+    </button>
+    <label class="btn btn-sec np-write" style="cursor:pointer;margin:0;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Importar Excel
+      <input type="file" id="inputImportDiesel" accept=".xlsx,.xls" style="display:none;" onchange="importarDiesel(this)">
+    </label>
+    <button class="btn btn-sec np-write" onclick="abrirModalCarga()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Carga a pipa
+    </button>
+    <button class="btn btn-primary np-write" onclick="abrirModalSuministro()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+      Nuevo suministro
+    </button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- KPIs -->
+  <div class="stats-row">
+    <div class="stat-card diesel">
+      <div class="stat-label">Stock en Pipa</div>
+      <div class="stat-value" id="statStock">— L</div>
+      <div class="stat-sub" id="statStockSub">Disponible</div>
+      <div class="stock-bar-wrap"><div class="stock-bar" id="stockBar" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Cargado</div>
+      <div class="stat-value" id="statCargado">0 L</div>
+      <div class="stat-sub" id="statCargadoSub">0 cargas</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-label">Suministrado</div>
+      <div class="stat-value" id="statSuministrado">0 L</div>
+      <div class="stat-sub" id="statSumSub">0 registros</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="stat-label">Tractores</div>
+      <div class="stat-value" id="statTractores">0 L</div>
+      <div class="stat-sub" id="statTractSub">0 suministros</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Vehículos</div>
+      <div class="stat-value" id="statVehiculos">0 L</div>
+      <div class="stat-sub" id="statVehSub">0 suministros</div>
+    </div>
+    <div class="stat-card danger" id="cardSinPrecio" style="display:none">
+      <div class="stat-label">Sin precio</div>
+      <div class="stat-value" id="statSinPrecio">0</div>
+      <div class="stat-sub">Cargas sin capturar</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setTab('suministros',this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:5px"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+      Suministros
+    </button>
+    <button class="tab-btn" onclick="setTab('cargas',this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:5px"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Cargas a Pipa
+    </button>
+  </div>
+
+  <!-- TAB: SUMINISTROS -->
+  <div class="tab-panel active" id="tab-suministros">
+    <div class="filter-bar">
+      <span class="filter-label">Tipo:</span>
+      <button class="filter-chip active" data-f="todos"   onclick="setFilter('todos',this)">Todos</button>
+      <button class="filter-chip"        data-f="tractor" onclick="setFilter('tractor',this)">Tractores</button>
+      <button class="filter-chip"        data-f="vehiculo" onclick="setFilter('vehiculo',this)">Vehículos</button>
+      <input class="search-input" id="searchSuministro" type="text" placeholder="Buscar unidad…" oninput="renderSuministros()">
+      <span class="filter-label" style="margin-left:8px;">Fecha:</span>
+      <input type="date" id="filtroFechaDesde" style="background:var(--input-bg,#1a2a0a);color:var(--text-primary);border:1px solid var(--border-color);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;" oninput="renderSuministros()" onclick="try{this.showPicker()}catch(e){}">
+      <span style="color:var(--text-light);font-size:12px;">–</span>
+      <input type="date" id="filtroFechaHasta" style="background:var(--input-bg,#1a2a0a);color:var(--text-primary);border:1px solid var(--border-color);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;" oninput="renderSuministros()" onclick="try{this.showPicker()}catch(e){}">
+      <button onclick="document.getElementById('filtroFechaDesde').value='';document.getElementById('filtroFechaHasta').value='';renderSuministros();" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:12px;padding:2px 6px;" title="Limpiar fechas">✕</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;"><input type="checkbox" id="chkAllSum" title="Seleccionar todos" style="accent-color:var(--primary);width:15px;height:15px;cursor:pointer;" onchange="toggleSelAllSum(this.checked)"></th>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Unidad</th>
+            <th>Litros</th>
+            <th>Actividad / KM</th>
+            <th>Campo / Conductor</th>
+            <th>Nota</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbodySuministros"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: CARGAS -->
+  <div class="tab-panel" id="tab-cargas">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;"><input type="checkbox" id="chkAllCargas" title="Seleccionar todas" style="accent-color:var(--primary);width:15px;height:15px;cursor:pointer;" onchange="toggleSelAllCargas(this.checked)"></th>
+            <th>Fecha</th>
+            <th>Litros</th>
+            <th>Proveedor</th>
+            <th>Precio/L</th>
+            <th>Total</th>
+            <th>Nota</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbodyCargas"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- BARRA DE SELECCIÓN CARGAS -->
+<div class="sel-bar" id="selBarCargas">
+  <span class="sel-bar-info" id="selBarCargasInfo">0 cargas seleccionadas</span>
+  <div class="sel-bar-btns">
+    <button class="btn-desel" onclick="deseleccionarTodosCargas()">Cancelar</button>
+    <button class="btn-desel" style="background:rgba(220,38,38,.15);color:#7f1d1d;" onclick="eliminarSeleccionadasCargas()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      Eliminar seleccionadas
+    </button>
+  </div>
+</div>
+
+<!-- BARRA DE SELECCIÓN SUMINISTROS -->
+<div class="sel-bar" id="selBar">
+  <span class="sel-bar-info" id="selBarInfo">0 suministros seleccionados</span>
+  <div class="sel-bar-btns">
+    <button class="btn-desel" onclick="deseleccionarTodosSum()">Cancelar</button>
+    <button class="btn-desel" style="background:rgba(220,38,38,.15);color:#7f1d1d;" onclick="eliminarSeleccionadosSum()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      Eliminar
+    </button>
+    <button class="btn-gastos" onclick="abrirEnviarGastos()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      Enviar a Gastos
+    </button>
+    <button class="btn-desel" style="background:rgba(74,186,74,.12);color:#4ade80;border:1px solid rgba(74,186,74,.3);" onclick="marcarEnviados()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Marcar enviados
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- MODAL ENVIAR A GASTOS -->
+<div class="modal-overlay" id="modalEnviarGastos">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="modal-header">
+      <h3>Enviar a Captura de Gastos</h3>
+      <button class="modal-close" onclick="cerrarModal('modalEnviarGastos')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Lista de suministros seleccionados -->
+      <div style="margin-bottom:16px;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Suministros seleccionados</div>
+        <div id="enviarGastosList" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;font-size:12.5px;"></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--light);border:1px solid var(--border);border-top:none;border-radius:0 0 6px 6px;font-weight:700;font-size:13px;">
+          <span>Total litros:</span>
+          <span id="enviarTotalLitros">0 L</span>
+        </div>
+      </div>
+
+      <div id="enviarAviso" style="display:none;background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:8px 12px;font-size:12px;color:#92400e;margin-bottom:12px;"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Precio/L promedio ponderado ($) <span class="opt">editable</span></label>
+          <input type="number" class="form-control" id="enviarPrecioL" placeholder="Auto-calculado" min="0" step="0.0001" oninput="actualizarTotalGasto()">
+        </div>
+        <div class="form-group">
+          <label>Total calculado ($)</label>
+          <input type="number" class="form-control" id="enviarTotalPeso" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cultivo</label>
+          <select class="form-control" id="enviarCultivo">
+            <option value="Generales">Generales</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <input type="text" class="form-control" id="enviarCategoria" value="Diesel">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Concepto <span class="opt">opcional</span></label>
+        <input type="text" class="form-control" id="enviarConcepto" placeholder="Diesel suministros…">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="cerrarModal('modalEnviarGastos')">Cancelar</button>
+      <button class="btn-save" onclick="confirmarEnviarGastos()">Registrar en Gastos</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTAR DIESEL -->
+<div class="modal-overlay" id="modalImportDiesel">
+  <div class="modal-card" style="max-width:780px;width:95vw;">
+    <div class="modal-header">
+      <h3>Importar registros</h3>
+      <button class="modal-close" onclick="cerrarModal('modalImportDiesel')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="importDieselInfo" style="font-size:.85rem;color:var(--muted);margin-bottom:6px;"></div>
+      <div id="importDieselDebug" style="display:none;font-size:.75rem;font-family:monospace;background:#111;border:1px solid #333;border-radius:6px;padding:10px;margin-bottom:12px;color:#f59e0b;white-space:pre-wrap;max-height:140px;overflow:auto;"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;margin-bottom:14px;cursor:pointer;">
+        <input type="checkbox" id="chkReemplazarDiesel" style="accent-color:var(--primary);width:15px;height:15px;">
+        Reemplazar todos los registros existentes del ciclo
+      </label>
+
+      <!-- Cargas preview -->
+      <div id="importCargasSection" style="margin-bottom:18px;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Cargas a pipa (<span id="importCargasCount">0</span>)</div>
+        <div style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;">
+          <table style="width:100%;font-size:.82rem;border-collapse:collapse;">
+            <thead style="background:var(--light);position:sticky;top:0;">
+              <tr><th style="padding:6px 10px;">Fecha</th><th style="padding:6px 10px;">Litros</th><th style="padding:6px 10px;">Proveedor</th><th style="padding:6px 10px;">Precio/L</th><th style="padding:6px 10px;">Nota</th></tr>
+            </thead>
+            <tbody id="tbodyImportCargas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Suministros preview -->
+      <div id="importSumSection">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Suministros (<span id="importSumCount">0</span>)</div>
+        <div style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;">
+          <table style="width:100%;font-size:.82rem;border-collapse:collapse;">
+            <thead style="background:var(--light);position:sticky;top:0;">
+              <tr><th style="padding:6px 10px;">Fecha</th><th style="padding:6px 10px;">Tipo</th><th style="padding:6px 10px;">Unidad</th><th style="padding:6px 10px;">Litros</th><th style="padding:6px 10px;">Actividad / KM</th><th style="padding:6px 10px;">Campo / Conductor</th></tr>
+            </thead>
+            <tbody id="tbodyImportSum"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="cerrarModal('modalImportDiesel')">Cancelar</button>
+      <button class="btn-save" onclick="confirmarImportDiesel()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SUMINISTRO -->
+<div class="modal-overlay" id="modalSuministro">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="modalSumTitle">Nuevo suministro</h3>
+      <button class="modal-close" onclick="cerrarModal('modalSuministro')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="sumId">
+
+      <!-- Tipo -->
+      <div class="form-group">
+        <label>Tipo de unidad</label>
+        <div class="tipo-group">
+          <button class="tipo-opt active" data-tipo="tractor" onclick="setTipo('tractor',this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3v-4l2-5h9l4 4h3v5h-2"/><path d="M9 17h6"/></svg>
+            Tractor
+          </button>
+          <button class="tipo-opt" data-tipo="vehiculo" onclick="setTipo('vehiculo',this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            Vehículo
+          </button>
+        </div>
+      </div>
+
+      <!-- Fila 1: Fecha + Unidad (siempre visible) -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" class="form-control" id="sumFecha">
+        </div>
+        <div class="form-group">
+          <label>No. de unidad</label>
+          <input type="text" class="form-control" id="sumUnidad" placeholder="Ej. T-04 / Camioneta 3">
+        </div>
+      </div>
+
+      <!-- Fila 2: Litros (siempre) -->
+      <div class="form-group">
+        <label>Litros suministrados</label>
+        <input type="number" class="form-control" id="sumLitros" placeholder="0.0" min="0" step="0.1">
+      </div>
+
+      <!-- Fila 3 TRACTOR: Actividad + Campo -->
+      <div class="form-row" id="rowTractor">
+        <div class="form-group">
+          <label>Actividad</label>
+          <input type="text" class="form-control" id="sumActividad" placeholder="Ej. Barbecho, riego, siembra…">
+        </div>
+        <div class="form-group">
+          <label>Campo / Block</label>
+          <input type="text" class="form-control" id="sumCampo" placeholder="Ej. Lote 1013" list="blocksList" autocomplete="off">
+          <datalist id="blocksList"></datalist>
+        </div>
+      </div>
+
+      <!-- Fila 3 VEHÍCULO: KM + Conductor -->
+      <div class="form-row" id="rowVehiculo" style="display:none">
+        <div class="form-group">
+          <label>Kilometraje actual</label>
+          <input type="number" class="form-control" id="sumKm" placeholder="km" min="0">
+        </div>
+        <div class="form-group">
+          <label>Conductor</label>
+          <input type="text" class="form-control" id="sumConductor" placeholder="Nombre del conductor">
+        </div>
+      </div>
+
+      <!-- Fila 4: Nota (siempre) -->
+      <div class="form-group">
+        <label>Nota <span class="opt">(opcional)</span></label>
+        <input type="text" class="form-control" id="sumNota" placeholder="Observaciones…">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="cerrarModal('modalSuministro')">Cancelar</button>
+      <button class="btn-save" onclick="guardarSuministro()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CARGA PIPA -->
+<div class="modal-overlay" id="modalCarga">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="modalCargaTitle">Carga a pipa</h3>
+      <button class="modal-close" onclick="cerrarModal('modalCarga')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cargaId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" class="form-control" id="cargaFecha">
+        </div>
+        <div class="form-group">
+          <label>Litros cargados</label>
+          <input type="number" class="form-control" id="cargaLitros" placeholder="0.0" min="0" step="0.1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Proveedor <span class="opt">(opcional)</span></label>
+          <input type="text" class="form-control" id="cargaProveedor" placeholder="Nombre o empresa">
+        </div>
+        <div class="form-group">
+          <label>Precio por litro <span class="opt">(opcional)</span></label>
+          <input type="number" class="form-control" id="cargaPrecio" placeholder="$0.00" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nota <span class="opt">(opcional)</span></label>
+        <textarea class="form-control" id="cargaNota" placeholder="Observaciones…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="cerrarModal('modalCarga')">Cancelar</button>
+      <button class="btn-save" onclick="guardarCarga()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL STOCK INSUFICIENTE -->
+<div class="modal-overlay" id="modalStockAlert">
+  <div class="modal-card" style="max-width:420px">
+    <div class="modal-header" style="border-color:var(--danger)">
+      <h3 style="color:var(--danger)">Stock insuficiente</h3>
+      <button class="modal-close" onclick="cerrarModal('modalStockAlert')">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:28px 24px">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p style="font-family:'Barlow Condensed',sans-serif;font-size:1.1em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--danger);margin-bottom:10px">No hay suficiente diésel en la pipa</p>
+      <p id="stockAlertMsg" style="font-size:13px;color:var(--muted);line-height:1.6"></p>
+    </div>
+    <div class="modal-footer" style="justify-content:center">
+      <button class="btn-save" onclick="cerrarModal('modalStockAlert')" style="background:var(--danger);min-width:120px">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script src="user-widget.js?v=7"></script>
+<link rel="stylesheet" href="shared.css">
+<script src="sidebar.js"></script>
+<script>
+authGuard();
+const _cycleId = (sessionStorage.getItem('np_current_ciclo') || sessionStorage.getItem('np_cycle') || 'Ciclo 26-27').replace('Ciclo ', '').replace('-', '');
+const LS_KEY = 'np_diesel_' + _cycleId;
+const API_BASE = 'http://localhost:3000/api';
+if (_cycleId === '2627' && !localStorage.getItem(LS_KEY) && localStorage.getItem('np_diesel')) {
+  localStorage.setItem(LS_KEY, localStorage.getItem('np_diesel'));
+}
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36);
+const today = () => new Date().toISOString().split('T')[0];
+const escH = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtL = n => Number(n||0).toLocaleString('es-MX', {minimumFractionDigits:1, maximumFractionDigits:1}) + ' L';
+const fmtP = n => n ? '$' + Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+const fmtDate = d => d ? d.split('-').reverse().join('/') : '—';
+
+// ── DATA ─────────────────────────────────────────────────
+let _state = { cargas: [], suministros: [] };
+function loadData() { return _state; }
+function syncLocal() { localStorage.setItem(LS_KEY, JSON.stringify(_state)); }
+
+// IDs de suministros marcados como enviados — persisten en localStorage independientemente de la BD
+const LS_ENVIADOS = 'np_diesel_enviados_' + _cycleId;
+function getEnviadosSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(LS_ENVIADOS)) || []); } catch { return new Set(); }
+}
+function saveEnviadosSet(set) {
+  localStorage.setItem(LS_ENVIADOS, JSON.stringify([...set]));
+}
+function marcarEnviadosLocal(ids) {
+  const s = getEnviadosSet();
+  ids.forEach(id => s.add(String(id)));
+  saveEnviadosSet(s);
+}
+
+async function initData() {
+  try {
+    const r = await fetch(`${API_BASE}/diesel/${_cycleId}`);
+    if (!r.ok) throw new Error('servidor no disponible');
+    const { cargas, suministros } = await r.json();
+    const enviadosSet = getEnviadosSet();
+    // Tercera capa: estado guardado previamente en LS_KEY
+    const _savedState = (() => { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; } })();
+    const savedEnviadoIds = new Set((_savedState.suministros || []).filter(s => s.enviado).map(s => String(s.id)));
+
+    _state.cargas = cargas.map(c => ({
+      id: String(c.id), fecha: c.fecha, litros: c.litros,
+      proveedor: c.proveedor, precio: c.precio, nota: c.nota,
+    }));
+    _state.suministros = suministros.map(s => ({
+      id: String(s.id), fecha: s.fecha, litros: s.litros,
+      tipo: s.tipo, unidad: s.equipo, actividad: s.actividad,
+      campo: s.campo, km: s.km, conductor: s.operador, nota: s.nota,
+      enviado: (s.enviado || enviadosSet.has(String(s.id)) || savedEnviadoIds.has(String(s.id))) ? 1 : 0,
+    }));
+
+    // Auto-sincronizar al DB los enviados que falten
+    const dbEnviadoIds = new Set(suministros.filter(s => s.enviado).map(s => String(s.id)));
+    const toSyncToDb = _state.suministros.filter(s => s.enviado && !dbEnviadoIds.has(s.id)).map(s => s.id);
+    if (toSyncToDb.length) {
+      fetch(`${API_BASE}/diesel/suministros/marcar-enviado`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: toSyncToDb }),
+      }).catch(() => {});
+    }
+
+    syncLocal();
+  } catch(e) {
+    console.warn('API no disponible, usando localStorage:');
+    try { _state = JSON.parse(localStorage.getItem(LS_KEY)) || { cargas: [], suministros: [] }; } catch(_) {}
+  }
+  renderAll();
+}
+
+// ── STATE ────────────────────────────────────────────────
+let activeFilter = 'todos';
+let editingSum   = null;
+let editingCarga = null;
+let activeTipo   = 'tractor';
+
+// ── TABS ─────────────────────────────────────────────────
+function setTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ── FILTER ───────────────────────────────────────────────
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSuministros();
+}
+
+// ── KPIs ─────────────────────────────────────────────────
+function renderStats() {
+  const d = loadData();
+  const totalCargado = d.cargas.reduce((s,c) => s + (parseFloat(c.litros)||0), 0);
+  const totalSum     = d.suministros.reduce((s,r) => s + (parseFloat(r.litros)||0), 0);
+  const stock        = totalCargado - totalSum;
+  const tractores    = d.suministros.filter(r => r.tipo === 'tractor');
+  const vehiculos    = d.suministros.filter(r => r.tipo === 'vehiculo');
+  const litTract     = tractores.reduce((s,r) => s+(parseFloat(r.litros)||0), 0);
+  const litVeh       = vehiculos.reduce((s,r) => s+(parseFloat(r.litros)||0), 0);
+  const sinPrecio    = d.cargas.filter(c => !c.precio).length;
+  const maxCapacidad = totalCargado || 1;
+  const pct          = Math.max(0, Math.min(100, (stock / maxCapacidad) * 100));
+
+  document.getElementById('statStock').textContent      = fmtL(stock);
+  document.getElementById('statStockSub').textContent   = pct < 20 ? '⚠ Nivel bajo' : 'Disponible';
+  document.getElementById('statCargado').textContent    = fmtL(totalCargado);
+  document.getElementById('statCargadoSub').textContent = d.cargas.length + ' carga' + (d.cargas.length !== 1 ? 's' : '');
+  document.getElementById('statSuministrado').textContent = fmtL(totalSum);
+  document.getElementById('statSumSub').textContent    = d.suministros.length + ' registro' + (d.suministros.length !== 1 ? 's' : '');
+  document.getElementById('statTractores').textContent  = fmtL(litTract);
+  document.getElementById('statTractSub').textContent   = tractores.length + ' suministro' + (tractores.length !== 1 ? 's' : '');
+  document.getElementById('statVehiculos').textContent  = fmtL(litVeh);
+  document.getElementById('statVehSub').textContent     = vehiculos.length + ' suministro' + (vehiculos.length !== 1 ? 's' : '');
+
+  const bar = document.getElementById('stockBar');
+  bar.style.width = pct + '%';
+  bar.className = 'stock-bar' + (pct < 20 ? ' low' : pct < 40 ? ' mid' : '');
+
+  const cardSP = document.getElementById('cardSinPrecio');
+  if (sinPrecio > 0) {
+    cardSP.style.display = '';
+    document.getElementById('statSinPrecio').textContent = sinPrecio;
+  } else {
+    cardSP.style.display = 'none';
+  }
+}
+
+// ── SUMINISTROS TABLE ────────────────────────────────────
+function renderSuministros() {
+  const d      = loadData();
+  const q      = (document.getElementById('searchSuministro').value || '').toLowerCase();
+  const desde  = document.getElementById('filtroFechaDesde').value;
+  const hasta  = document.getElementById('filtroFechaHasta').value;
+  const rows = d.suministros
+    .filter(r => activeFilter === 'todos' || r.tipo === activeFilter)
+    .filter(r => !q || (r.unidad||'').toLowerCase().includes(q) || (r.conductor||'').toLowerCase().includes(q) || (r.actividad||'').toLowerCase().includes(q))
+    .filter(r => !desde || r.fecha >= desde)
+    .filter(r => !hasta || r.fecha <= hasta)
+    .sort((a,b) => b.fecha.localeCompare(a.fecha));
+
+  const tbody = document.getElementById('tbodySuministros');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+      <p>Sin suministros registrados</p>
+    </div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    const esTractor = r.tipo === 'tractor';
+    const col4 = esTractor ? escH(r.actividad||'—') : (r.km ? Number(r.km).toLocaleString('es-MX') + ' km' : '—');
+    const col5 = esTractor ? escH(r.campo||'—') : escH(r.conductor||'—');
+    const esCalias  = (r.nota||'').toLowerCase().includes('calias');
+    const enviado   = r.enviado == 1;
+    const bloqueado = esCalias || enviado;
+    let estadoBadge;
+    if (enviado)  estadoBadge = `<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;background:#14532d;color:#4ade80;">ENVIADO</span>`;
+    else if (esCalias) estadoBadge = `<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;background:#27272a;color:#71717a;">NO APLICA</span>`;
+    else estadoBadge = `<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;background:#451a03;color:#fb923c;">PENDIENTE</span>`;
+    return `<tr data-id="${r.id}" style="${bloqueado ? 'opacity:.6;' : ''}">
+      <td><input type="checkbox" class="chk-sum" value="${r.id}" style="accent-color:var(--primary);width:15px;height:15px;${bloqueado?'cursor:not-allowed;':'cursor:pointer;'}" onchange="onSumCheck()" ${bloqueado ? 'disabled' : ''}></td>
+      <td>${fmtDate(r.fecha)}</td>
+      <td><span class="badge badge-${r.tipo}">${r.tipo === 'tractor' ? 'Tractor' : 'Vehículo'}</span></td>
+      <td><strong>${escH(r.unidad||'—')}</strong></td>
+      <td class="td-num">${fmtL(r.litros)}</td>
+      <td>${col4}</td>
+      <td>${col5}</td>
+      <td style="color:var(--muted);font-size:11.5px">${escH(r.nota||'')}</td>
+      <td>${estadoBadge}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn-icon edit" title="Editar" onclick="editarSuministro('${r.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon del" title="Eliminar" onclick="eliminarSuministro('${r.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  onSumCheck(); // sync selection bar after re-render
+}
+
+// ── CARGAS TABLE ─────────────────────────────────────────
+function renderCargas() {
+  const d = loadData();
+  const rows = [...d.cargas].sort((a,b) => b.fecha.localeCompare(a.fecha));
+  const tbody = document.getElementById('tbodyCargas');
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <p>Sin cargas registradas</p>
+    </div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(c => {
+    const total = c.litros && c.precio ? (parseFloat(c.litros) * parseFloat(c.precio)) : null;
+    const precioBadge = c.precio
+      ? `<span class="badge badge-ok">${fmtP(c.precio)}</span>`
+      : `<span class="badge badge-sin-precio">Pendiente</span>`;
+    return `<tr data-id="${c.id}">
+      <td><input type="checkbox" class="chk-carga" value="${c.id}" style="accent-color:var(--primary);width:15px;height:15px;cursor:pointer;" onchange="onCargaCheck()"></td>
+      <td>${fmtDate(c.fecha)}</td>
+      <td class="td-num">${fmtL(c.litros)}</td>
+      <td>${escH(c.proveedor||'—')}</td>
+      <td>${precioBadge}</td>
+      <td class="td-num">${total ? fmtP(total) : '—'}</td>
+      <td style="color:var(--muted);font-size:11.5px">${escH(c.nota||'')}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn-icon edit" title="Editar" onclick="editarCarga('${c.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon del" title="Eliminar" onclick="eliminarCarga('${c.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  onCargaCheck();
+}
+
+// ── TIPO SWITCHER ────────────────────────────────────────
+function setTipo(tipo, btn) {
+  activeTipo = tipo;
+  document.querySelectorAll('.tipo-opt').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('rowTractor').style.display  = tipo === 'tractor'  ? '' : 'none';
+  document.getElementById('rowVehiculo').style.display = tipo === 'vehiculo' ? '' : 'none';
+}
+
+// ── MODAL SUMINISTRO ─────────────────────────────────────
+function abrirModalSuministro() {
+  editingSum = null;
+  document.getElementById('modalSumTitle').textContent = 'Nuevo suministro';
+  document.getElementById('sumId').value = '';
+  document.getElementById('sumFecha').value = today();
+  document.getElementById('sumUnidad').value = '';
+  document.getElementById('sumLitros').value = '';
+  document.getElementById('sumActividad').value = '';
+  document.getElementById('sumCampo').value = '';
+  document.getElementById('sumKm').value = '';
+  document.getElementById('sumConductor').value = '';
+  document.getElementById('sumNota').value = '';
+  // reset tipo to tractor
+  document.querySelectorAll('.tipo-opt').forEach(b => b.classList.toggle('active', b.dataset.tipo === 'tractor'));
+  activeTipo = 'tractor';
+  document.getElementById('rowTractor').style.display  = '';
+  document.getElementById('rowVehiculo').style.display = 'none';
+  populateBlocks();
+  document.getElementById('modalSuministro').classList.add('open');
+}
+
+function editarSuministro(id) {
+  const d = loadData();
+  const r = d.suministros.find(s => s.id === id);
+  if (!r) return;
+  editingSum = id;
+  document.getElementById('modalSumTitle').textContent = 'Editar suministro';
+  document.getElementById('sumId').value = r.id;
+  document.getElementById('sumFecha').value = r.fecha || '';
+  document.getElementById('sumUnidad').value = r.unidad || '';
+  document.getElementById('sumLitros').value = r.litros || '';
+  document.getElementById('sumActividad').value = r.actividad || '';
+  document.getElementById('sumCampo').value = r.campo || '';
+  document.getElementById('sumKm').value = r.km || '';
+  document.getElementById('sumConductor').value = r.conductor || '';
+  document.getElementById('sumNota').value = r.nota || '';
+  activeTipo = r.tipo || 'tractor';
+  document.querySelectorAll('.tipo-opt').forEach(b => b.classList.toggle('active', b.dataset.tipo === activeTipo));
+  document.getElementById('rowTractor').style.display  = activeTipo === 'tractor'  ? '' : 'none';
+  document.getElementById('rowVehiculo').style.display = activeTipo === 'vehiculo' ? '' : 'none';
+  populateBlocks();
+  document.getElementById('modalSuministro').classList.add('open');
+}
+
+function calcStock(excludeId) {
+  const d = loadData();
+  const totalCargado  = d.cargas.reduce((s,c) => s + (parseFloat(c.litros)||0), 0);
+  const totalSumado   = d.suministros
+    .filter(r => r.id !== excludeId)
+    .reduce((s,r) => s + (parseFloat(r.litros)||0), 0);
+  return totalCargado - totalSumado;
+}
+
+function populateBlocks() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('np_config')) || {};
+    const ciclo = sessionStorage.getItem('np_current_ciclo') || sessionStorage.getItem('np_cycle') || 'Ciclo 26-27';
+    const cultivos = ((cfg.ciclos || {})[ciclo] || {}).cultivos || [];
+    const blocks = [...new Set(
+      cultivos.map(c => c.block).filter(Boolean).sort()
+    )];
+    document.getElementById('blocksList').innerHTML = blocks.map(b => `<option value="${escH(b)}">`).join('');
+  } catch {}
+}
+
+async function guardarSuministro() {
+  const fecha  = document.getElementById('sumFecha').value;
+  const unidad = document.getElementById('sumUnidad').value.trim();
+  const litros = parseFloat(document.getElementById('sumLitros').value);
+
+  if (!fecha || !unidad || isNaN(litros) || litros <= 0) {
+    ['sumFecha','sumUnidad','sumLitros'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.toggle('error', !el.value || (id === 'sumLitros' && (isNaN(litros)||litros<=0)));
+    });
+    return;
+  }
+  ['sumFecha','sumUnidad','sumLitros'].forEach(id => document.getElementById(id).classList.remove('error'));
+
+  // Validar stock disponible
+  const stockActual = calcStock(editingSum);
+  if (litros > stockActual) {
+    document.getElementById('stockAlertMsg').innerHTML =
+      `Intentas registrar <strong>${litros.toLocaleString('es-MX',{minimumFractionDigits:1})} L</strong> pero la pipa solo tiene <strong>${stockActual.toLocaleString('es-MX',{minimumFractionDigits:1})} L</strong> disponibles.<br><br>Registra primero una carga a la pipa o reduce la cantidad.`;
+    document.getElementById('sumLitros').classList.add('error');
+    document.getElementById('modalStockAlert').classList.add('open');
+    return;
+  }
+  document.getElementById('sumLitros').classList.remove('error');
+
+  const record = {
+    id:        editingSum || uid(),
+    fecha, unidad, litros,
+    tipo:      activeTipo,
+    actividad: activeTipo === 'tractor' ? document.getElementById('sumActividad').value.trim() : '',
+    campo:     activeTipo === 'tractor' ? document.getElementById('sumCampo').value.trim() : '',
+    km:        activeTipo === 'vehiculo' ? (parseFloat(document.getElementById('sumKm').value)||null) : null,
+    conductor: activeTipo === 'vehiculo' ? document.getElementById('sumConductor').value.trim() : '',
+    nota:      document.getElementById('sumNota').value.trim()
+  };
+
+  const payload = { fecha, litros, tipo: activeTipo, equipo: record.unidad, operador: record.conductor, actividad: record.actividad, campo: record.campo, km: record.km, nota: record.nota };
+  try {
+    if (editingSum) {
+      await fetch(`${API_BASE}/diesel/suministros/${editingSum}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const idx = _state.suministros.findIndex(s => s.id === editingSum);
+      if (idx >= 0) _state.suministros[idx] = record;
+    } else {
+      const r = await fetch(`${API_BASE}/diesel/suministros`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ciclo_id: _cycleId, ...payload }) });
+      const { id } = await r.json();
+      record.id = String(id);
+      _state.suministros.push(record);
+    }
+  } catch(e) {
+    console.warn('API no disponible:');
+    if (editingSum) { const idx = _state.suministros.findIndex(s => s.id === editingSum); if (idx >= 0) _state.suministros[idx] = record; }
+    else { _state.suministros.push(record); }
+  }
+  syncLocal();
+  cerrarModal('modalSuministro');
+  renderAll();
+}
+
+async function eliminarSuministro(id) {
+  if (!confirm('¿Eliminar este suministro?')) return;
+  try {
+    await fetch(`${API_BASE}/diesel/suministros/${id}`, { method: 'DELETE' });
+  } catch(e) { console.warn('API no disponible:'); }
+  _state.suministros = _state.suministros.filter(s => s.id !== id);
+  syncLocal(); renderAll();
+}
+
+// ── MODAL CARGA ───────────────────────────────────────────
+function abrirModalCarga() {
+  editingCarga = null;
+  document.getElementById('modalCargaTitle').textContent = 'Carga a pipa';
+  document.getElementById('cargaId').value = '';
+  document.getElementById('cargaFecha').value = today();
+  document.getElementById('cargaLitros').value = '';
+  document.getElementById('cargaProveedor').value = '';
+  document.getElementById('cargaPrecio').value = '';
+  document.getElementById('cargaNota').value = '';
+  document.getElementById('modalCarga').classList.add('open');
+}
+
+function editarCarga(id) {
+  const d = loadData();
+  const c = d.cargas.find(x => x.id === id);
+  if (!c) return;
+  editingCarga = id;
+  document.getElementById('modalCargaTitle').textContent = 'Editar carga';
+  document.getElementById('cargaId').value = c.id;
+  document.getElementById('cargaFecha').value = c.fecha || '';
+  document.getElementById('cargaLitros').value = c.litros || '';
+  document.getElementById('cargaProveedor').value = c.proveedor || '';
+  document.getElementById('cargaPrecio').value = c.precio || '';
+  document.getElementById('cargaNota').value = c.nota || '';
+  document.getElementById('modalCarga').classList.add('open');
+}
+
+async function guardarCarga() {
+  const fecha  = document.getElementById('cargaFecha').value;
+  const litros = parseFloat(document.getElementById('cargaLitros').value);
+  if (!fecha || isNaN(litros) || litros <= 0) {
+    document.getElementById('cargaFecha').classList.toggle('error', !fecha);
+    document.getElementById('cargaLitros').classList.toggle('error', isNaN(litros)||litros<=0);
+    return;
+  }
+  document.getElementById('cargaFecha').classList.remove('error');
+  document.getElementById('cargaLitros').classList.remove('error');
+
+  const precioRaw = document.getElementById('cargaPrecio').value;
+  const record = {
+    id:        editingCarga || uid(),
+    fecha, litros,
+    proveedor: document.getElementById('cargaProveedor').value.trim(),
+    precio:    precioRaw ? parseFloat(precioRaw) : null,
+    nota:      document.getElementById('cargaNota').value.trim()
+  };
+
+  const payload = { fecha, litros, proveedor: record.proveedor, precio: record.precio, nota: record.nota };
+  try {
+    if (editingCarga) {
+      await fetch(`${API_BASE}/diesel/cargas/${editingCarga}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const idx = _state.cargas.findIndex(c => c.id === editingCarga);
+      if (idx >= 0) _state.cargas[idx] = record;
+    } else {
+      const r = await fetch(`${API_BASE}/diesel/cargas`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ciclo_id: _cycleId, ...payload }) });
+      const { id } = await r.json();
+      record.id = String(id);
+      _state.cargas.push(record);
+    }
+  } catch(e) {
+    console.warn('API no disponible:');
+    if (editingCarga) { const idx = _state.cargas.findIndex(c => c.id === editingCarga); if (idx >= 0) _state.cargas[idx] = record; }
+    else { _state.cargas.push(record); }
+  }
+  syncLocal();
+  cerrarModal('modalCarga');
+  renderAll();
+}
+
+async function eliminarCarga(id) {
+  if (!confirm('¿Eliminar esta carga?')) return;
+  try {
+    await fetch(`${API_BASE}/diesel/cargas/${id}`, { method: 'DELETE' });
+  } catch(e) { console.warn('API no disponible:'); }
+  _state.cargas = _state.cargas.filter(c => c.id !== id);
+  syncLocal(); renderAll();
+}
+
+// ── HELPERS ───────────────────────────────────────────────
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function renderAll() {
+  renderStats();
+  renderSuministros();
+  renderCargas();
+}
+
+// Cerrar modal al click fuera
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ── SELECCIÓN Y BORRADO MASIVO ────────────────────────────
+function onCargaCheck() {
+  const checks   = document.querySelectorAll('.chk-carga');
+  const marcados = document.querySelectorAll('.chk-carga:checked');
+  const bar      = document.getElementById('selBarCargas');
+  const info     = document.getElementById('selBarCargasInfo');
+  const chkAll   = document.getElementById('chkAllCargas');
+  bar.classList.toggle('visible', marcados.length > 0);
+  info.textContent = `${marcados.length} carga${marcados.length !== 1 ? 's' : ''} seleccionada${marcados.length !== 1 ? 's' : ''}`;
+  if (chkAll) {
+    chkAll.indeterminate = marcados.length > 0 && marcados.length < checks.length;
+    chkAll.checked = checks.length > 0 && marcados.length === checks.length;
+  }
+}
+
+function toggleSelAllCargas(checked) {
+  document.querySelectorAll('.chk-carga').forEach(c => c.checked = checked);
+  onCargaCheck();
+}
+
+function deseleccionarTodosCargas() {
+  document.querySelectorAll('.chk-carga').forEach(c => c.checked = false);
+  const chkAll = document.getElementById('chkAllCargas');
+  if (chkAll) chkAll.checked = false;
+  onCargaCheck();
+}
+
+async function eliminarSeleccionadasCargas() {
+  const ids = [...document.querySelectorAll('.chk-carga:checked')].map(c => c.value);
+  if (!ids.length) return;
+  const ok = await npConfirmDiesel({
+    title: 'Eliminar cargas',
+    body:  `¿Eliminar ${ids.length} carga${ids.length !== 1 ? 's' : ''} seleccionada${ids.length !== 1 ? 's' : ''}? Esta acción no se puede deshacer.`,
+    okLabel: `Eliminar ${ids.length}`,
+  });
+  if (!ok) return;
+  for (const id of ids) {
+    try { await fetch(`${API_BASE}/diesel/cargas/${id}`, { method: 'DELETE' }); } catch(e) { console.warn(e); }
+    _state.cargas = _state.cargas.filter(c => c.id !== id);
+  }
+  syncLocal(); deseleccionarTodosCargas(); renderAll();
+  showToast(`${ids.length} carga${ids.length !== 1 ? 's' : ''} eliminada${ids.length !== 1 ? 's' : ''}`);
+}
+
+async function eliminarSeleccionadosSum() {
+  const ids = [...document.querySelectorAll('.chk-sum:checked')].map(c => c.value);
+  if (!ids.length) return;
+  const ok = await npConfirmDiesel({
+    title: 'Eliminar suministros',
+    body:  `¿Eliminar ${ids.length} suministro${ids.length !== 1 ? 's' : ''} seleccionado${ids.length !== 1 ? 's' : ''}? Esta acción no se puede deshacer.`,
+    okLabel: `Eliminar ${ids.length}`,
+  });
+  if (!ok) return;
+  for (const id of ids) {
+    try { await fetch(`${API_BASE}/diesel/suministros/${id}`, { method: 'DELETE' }); } catch(e) { console.warn(e); }
+    _state.suministros = _state.suministros.filter(s => s.id !== id);
+  }
+  syncLocal(); deseleccionarTodosSum(); renderAll();
+  showToast(`${ids.length} suministro${ids.length !== 1 ? 's' : ''} eliminado${ids.length !== 1 ? 's' : ''}`);
+}
+
+function npConfirmDiesel({ title = '¿Confirmar?', body = '', okLabel = 'Eliminar' } = {}) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;';
+    ov.innerHTML = `
+      <div style="background:#1a1a1a;border:1px solid #333;border-radius:12px;width:360px;max-width:90vw;box-shadow:0 8px 32px rgba(0,0,0,.6);font-family:inherit;overflow:hidden;">
+        <div style="background:#221a0e;padding:14px 18px;border-bottom:1px solid #333;">
+          <span style="color:#f0e8d8;font-weight:600;font-size:.95rem;">${title}</span>
+        </div>
+        <div style="padding:16px 18px;color:#c8c0b4;font-size:.875rem;line-height:1.6;">${body}</div>
+        <div style="background:#141414;padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #333;">
+          <button id="_dcCancel" style="padding:7px 16px;border-radius:7px;border:1px solid #444;background:transparent;color:#999;cursor:pointer;font-size:.85rem;">Cancelar</button>
+          <button id="_dcOk" style="padding:7px 16px;border-radius:7px;border:none;background:#dc2626;color:#fff;cursor:pointer;font-size:.85rem;font-weight:600;">${okLabel}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#_dcCancel').onclick = () => { ov.remove(); resolve(false); };
+    ov.querySelector('#_dcOk').onclick     = () => { ov.remove(); resolve(true);  };
+    ov.onclick = e => { if (e.target === ov) { ov.remove(); resolve(false); } };
+  });
+}
+
+// ── SELECCIÓN DE SUMINISTROS ──────────────────────────────
+function onSumCheck() {
+  const checks   = document.querySelectorAll('.chk-sum:not([disabled])');
+  const marcados = document.querySelectorAll('.chk-sum:checked');
+  const bar      = document.getElementById('selBar');
+  const info     = document.getElementById('selBarInfo');
+  const chkAll   = document.getElementById('chkAllSum');
+
+  bar.classList.toggle('visible', marcados.length > 0);
+
+  if (marcados.length > 0) {
+    const ids = [...marcados].map(c => c.value);
+    const d   = loadData();
+    const sel = ids.map(id => d.suministros.find(s => String(s.id) === String(id))).filter(Boolean);
+    const { totalCosto, totalLitros } = calcularCostoSeleccionados(sel, d.cargas);
+    const costoStr = totalCosto > 0 ? ` · ${fmtP(totalCosto)}` : '';
+    info.textContent = `${marcados.length} suministro${marcados.length !== 1 ? 's' : ''} — ${fmtL(totalLitros)}${costoStr}`;
+  }
+
+  if (chkAll) {
+    chkAll.indeterminate = marcados.length > 0 && marcados.length < checks.length;
+    chkAll.checked = checks.length > 0 && marcados.length === checks.length;
+  }
+}
+
+function toggleSelAllSum(checked) {
+  document.querySelectorAll('.chk-sum:not([disabled])').forEach(c => c.checked = checked);
+  onSumCheck();
+}
+
+function deseleccionarTodosSum() {
+  document.querySelectorAll('.chk-sum').forEach(c => c.checked = false);
+  const chkAll = document.getElementById('chkAllSum');
+  if (chkAll) chkAll.checked = false;
+  onSumCheck();
+}
+
+async function marcarEnviados() {
+  const ids = [...document.querySelectorAll('.chk-sum:checked')].map(c => c.value);
+  if (!ids.length) return;
+  const ok = await npConfirmDiesel({
+    title: 'Marcar como enviados',
+    body:  `¿Marcar ${ids.length} suministro${ids.length !== 1 ? 's' : ''} como ya enviado${ids.length !== 1 ? 's' : ''} a gastos?`,
+    okLabel: 'Marcar enviados',
+  });
+  if (!ok) return;
+  try {
+    await fetch(`${API_BASE}/diesel/suministros/marcar-enviado`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids }),
+    });
+  } catch(e) { console.warn('API no disponible:'); }
+  marcarEnviadosLocal(ids);
+  ids.forEach(id => {
+    const s = _state.suministros.find(x => String(x.id) === String(id));
+    if (s) s.enviado = 1;
+  });
+  syncLocal();
+  deseleccionarTodosSum();
+  renderSuministros();
+  showToast(`${ids.length} suministro${ids.length !== 1 ? 's' : ''} marcado${ids.length !== 1 ? 's' : ''} como enviados`);
+}
+
+// ── CULTIVOS DESDE CONFIG ─────────────────────────────────
+function getCultivosConfig() {
+  try {
+    const cfg    = JSON.parse(localStorage.getItem('np_config') || '{}');
+    const ciclos = cfg.ciclos || {};
+    const activo = sessionStorage.getItem('np_current_ciclo')
+      || Object.keys(ciclos).filter(k => (ciclos[k].cultivos||[]).some(c=>c.nombre)).sort((a,b)=>b.localeCompare(a))[0]
+      || '';
+    return ((activo ? ciclos[activo] : null)?.cultivos || []).map(c => c.nombre).filter(Boolean);
+  } catch { return []; }
+}
+
+// ── ENVIAR A GASTOS ───────────────────────────────────────
+
+// Devuelve el precio/L de la carga más reciente con fecha <= fechaSuministro
+function getPrecioParaFecha(fecha, cargasConPrecio) {
+  // cargasConPrecio ya viene ordenado desc por fecha
+  const carga = cargasConPrecio.find(c => c.fecha <= fecha);
+  return carga ? parseFloat(carga.precio) : null;
+}
+
+function calcularCostoSeleccionados(seleccionados, cargas) {
+  const cargasConPrecio = [...cargas]
+    .filter(c => c.precio)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+  let totalCosto  = 0;
+  let totalLitros = 0;
+  let sinPrecio   = 0;
+
+  const detalle = seleccionados.map(r => {
+    const litros  = parseFloat(r.litros) || 0;
+    const precio  = getPrecioParaFecha(r.fecha, cargasConPrecio);
+    const costo   = precio ? litros * precio : null;
+    totalLitros  += litros;
+    if (costo !== null) totalCosto += costo; else sinPrecio++;
+    return { ...r, _precio: precio, _costo: costo };
+  });
+
+  return { detalle, totalCosto, totalLitros, sinPrecio };
+}
+
+function abrirEnviarGastos() {
+  const ids = [...document.querySelectorAll('.chk-sum:checked')].map(c => c.value);
+  if (!ids.length) return;
+
+  const d = loadData();
+  const seleccionados = ids.map(id => d.suministros.find(s => s.id === id)).filter(Boolean);
+  const { detalle, totalCosto, totalLitros, sinPrecio } = calcularCostoSeleccionados(seleccionados, d.cargas);
+
+  // Lista preview con precio y costo por fila
+  document.getElementById('enviarGastosList').innerHTML = detalle.map(r => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);gap:8px;">
+      <div style="min-width:0;">
+        <span style="font-weight:700;">${escH(r.unidad||'—')}</span>
+        <span style="color:var(--muted);font-size:11px;margin-left:6px;">${fmtDate(r.fecha)} · ${escH(r.actividad||r.conductor||'—')}</span>
+      </div>
+      <div style="text-align:right;white-space:nowrap;flex-shrink:0;">
+        <span style="font-size:11.5px;">${fmtL(r.litros)}</span>
+        <span style="color:var(--muted);font-size:11px;margin-left:4px;">× ${r._precio ? fmtP(r._precio)+'/L' : '<span style=\'color:var(--warn)\'>sin precio</span>'}</span>
+        <span style="font-weight:700;margin-left:6px;">${r._costo !== null ? fmtP(r._costo) : '—'}</span>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('enviarTotalLitros').textContent = fmtL(totalLitros);
+
+  // Precio promedio ponderado (solo referencia)
+  const precioPromedio = totalLitros > 0 && totalCosto > 0
+    ? (totalCosto / totalLitros).toFixed(4) : '';
+  document.getElementById('enviarPrecioL').value = precioPromedio;
+  document.getElementById('enviarPrecioL').placeholder = sinPrecio > 0
+    ? `${sinPrecio} registro(s) sin precio de carga` : 'Promedio ponderado';
+  document.getElementById('enviarTotalPeso').value = totalCosto > 0 ? totalCosto.toFixed(2) : '';
+
+  // Aviso si hay suministros sin precio de carga asignado
+  const aviso = document.getElementById('enviarAviso');
+  if (aviso) {
+    aviso.style.display = sinPrecio > 0 ? '' : 'none';
+    aviso.textContent = `⚠ ${sinPrecio} suministro(s) no tienen carga con precio anterior a su fecha — revisa el precio total.`;
+  }
+
+  // Concepto auto
+  const fechas = [...new Set(seleccionados.map(r => r.fecha))].sort();
+  const desdeHasta = fechas.length > 1
+    ? `${fmtDate(fechas[0])} — ${fmtDate(fechas[fechas.length-1])}`
+    : fmtDate(fechas[0] || '');
+  document.getElementById('enviarConcepto').value = `Diesel suministros ${desdeHasta} (${seleccionados.length} registros)`;
+
+  // Cultivos
+  const cultivos = getCultivosConfig();
+  const sel = document.getElementById('enviarCultivo');
+  sel.innerHTML = '<option value="Generales">Generales</option>' +
+    cultivos.map(c => `<option value="${escH(c)}">${escH(c)}</option>`).join('');
+
+  document.getElementById('modalEnviarGastos').classList.add('open');
+}
+
+function actualizarTotalGasto() {
+  // Recalcula usando precio promedio ponderado × litros totales
+  const ids = [...document.querySelectorAll('.chk-sum:checked')].map(c => c.value);
+  const d   = loadData();
+  const seleccionados = ids.map(id => d.suministros.find(s => s.id === id)).filter(Boolean);
+  const totalLitros   = seleccionados.reduce((s, r) => s + (parseFloat(r.litros) || 0), 0);
+  const precio = parseFloat(document.getElementById('enviarPrecioL').value) || 0;
+  document.getElementById('enviarTotalPeso').value = precio && totalLitros ? (totalLitros * precio).toFixed(2) : '';
+}
+
+async function confirmarEnviarGastos() {
+  const ids    = [...document.querySelectorAll('.chk-sum:checked')].map(c => c.value);
+  const invertido = parseFloat(document.getElementById('enviarTotalPeso').value) || 0;
+  const cultivo   = document.getElementById('enviarCultivo').value || 'Generales';
+  const categoria = document.getElementById('enviarCategoria').value.trim() || 'Diesel';
+  const concepto  = document.getElementById('enviarConcepto').value.trim();
+
+  if (invertido <= 0) {
+    document.getElementById('enviarTotalPeso').classList.add('error');
+    document.getElementById('enviarPrecioL').classList.add('error');
+    return;
+  }
+  document.getElementById('enviarTotalPeso').classList.remove('error');
+  document.getElementById('enviarPrecioL').classList.remove('error');
+
+  const d = loadData();
+  const seleccionados = ids.map(id => d.suministros.find(s => s.id === id)).filter(Boolean);
+  const fechaRef = [...seleccionados].sort((a,b) => b.fecha.localeCompare(a.fecha))[0]?.fecha || today();
+
+  try {
+    await fetch(`${API_BASE}/gastos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ciclo_id:   _cycleId,
+        fecha:      fechaRef,
+        cultivo,
+        categoria,
+        area:       'Operacion',
+        concepto,
+        factura:    '',
+        empresa:    '',
+        proveedor:  '',
+        invertido,
+        pagado:     invertido,
+        tipo_pago:  'Contado',
+        fecha_pago: fechaRef,
+      }),
+    });
+
+    // Marcar suministros enviados en la BD y en el estado local
+    await fetch(`${API_BASE}/diesel/suministros/marcar-enviado`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids }),
+    });
+    marcarEnviadosLocal(ids);
+    ids.forEach(id => {
+      const s = _state.suministros.find(x => String(x.id) === String(id));
+      if (s) s.enviado = 1;
+    });
+    syncLocal();
+
+    cerrarModal('modalEnviarGastos');
+    deseleccionarTodosSum();
+    renderSuministros();
+    showToast(`✓ Diesel registrado en Gastos — ${fmtP(invertido)}`);
+  } catch(err) {
+    showToast('Error al conectar con el servidor.', true);
+    console.error(err);
+  }
+}
+
+// ── IMPORTACIÓN EXCEL ────────────────────────────────────
+let _importCargas = [];
+let _importSuministros = [];
+
+function descargarPlantillaDiesel() {
+  const wb = XLSX.utils.book_new();
+
+  // Hoja Cargas
+  const cargasData = [
+    ['Fecha *', 'Litros *', 'Proveedor', 'Precio/L ($)', 'Nota'],
+    ['2026-01-10', 5000, 'PEMEX Obregón', 23.50, 'Primera carga'],
+    ['2026-02-15', 4500, 'PEMEX Obregón', 24.20, ''],
+  ];
+  const wsC = XLSX.utils.aoa_to_sheet(cargasData);
+  wsC['!cols'] = [{wch:14},{wch:10},{wch:22},{wch:14},{wch:24}];
+  XLSX.utils.book_append_sheet(wb, wsC, 'Cargas');
+
+  // Hoja Suministros
+  const sumData = [
+    ['Fecha *', 'Tipo * (tractor/vehiculo)', 'Unidad *', 'Litros *', 'Actividad / KM', 'Campo / Conductor', 'Nota'],
+    ['2026-01-12', 'tractor',  'TRACTOR 401',   120, 'Rastreo', 'B-12',       ''],
+    ['2026-01-13', 'vehiculo', 'CAMIONETA F150',  60, 85000,     'Juan Pérez', ''],
+  ];
+  const wsS = XLSX.utils.aoa_to_sheet(sumData);
+  wsS['!cols'] = [{wch:14},{wch:24},{wch:18},{wch:10},{wch:16},{wch:18},{wch:20}];
+  XLSX.utils.book_append_sheet(wb, wsS, 'Suministros');
+
+  XLSX.writeFile(wb, 'Plantilla_Diesel.xlsx');
+}
+
+const DIESEL_NORM = h => String(h||'').toLowerCase().trim()
+  .normalize('NFD').replace(/[̀-ͯ]/g,'')
+  .replace(/[*()$]/g,'').replace(/\s+/g,' ').trim();
+
+const CARGAS_MAP = {
+  fecha:      ['fecha','date'],
+  litros:     ['litros','volumen','lts'],
+  proveedor:  ['proveedor','supplier','estacion'],
+  precio:     ['precio/l','precio/l ($)','precio','precio l','precio por litro','precio litro','p/l','precio ($)'],
+  nota:       ['nota','notas','comentario','observacion'],
+};
+const SUM_MAP = {
+  fecha:      ['fecha','date'],
+  tipo:       ['tipo','tipo tractor/vehiculo','tipo tractor/vehiculo'],
+  unidad:     ['unidad','equipo','unidad/equipo','maquina','maquina/equipo'],
+  litros:     ['litros','lts','volumen'],
+  actividad:  ['actividad','actividad / km','actividad/km','actividad km','km','actividad o km'],
+  campo:      ['campo','campo / conductor','campo/conductor','conductor','operador','campo o conductor'],
+  nota:       ['nota','notas','comentario'],
+};
+
+function mapDieselHeaders(row, colMap) {
+  const map = {};
+  row.forEach((cell, i) => {
+    const h = DIESEL_NORM(cell);
+    for (const [field, aliases] of Object.entries(colMap)) {
+      if (aliases.includes(h)) map[field] = i;
+    }
+  });
+  return map;
+}
+
+function findHeaderRow(rows, colMap, requiredField) {
+  for (let i = 0; i < Math.min(10, rows.length); i++) {
+    const m = mapDieselHeaders(rows[i].map(c => String(c||'')), colMap);
+    if (m[requiredField] !== undefined) return i;
+  }
+  return -1;
+}
+
+function parseSheetCargas(rows) {
+  const hi = findHeaderRow(rows, CARGAS_MAP, 'fecha');
+  if (hi < 0) return [];
+  const cm = mapDieselHeaders(rows[hi].map(c => String(c||'')), CARGAS_MAP);
+  const result = [];
+  for (let i = hi + 1; i < rows.length; i++) {
+    const row = rows[i];
+    const fecha = String(row[cm.fecha] ?? '').trim();
+    const litros = parseFloat(row[cm.litros]);
+    if (!fecha || isNaN(litros) || litros <= 0) continue;
+    // Normalizar fecha Excel serial o string
+    const fechaFmt = normalizarFecha(fecha, row[cm.fecha]);
+    if (!fechaFmt) continue;
+    result.push({
+      fecha: fechaFmt,
+      litros,
+      proveedor: String(row[cm.proveedor] ?? '').trim(),
+      precio:    cm.precio !== undefined ? (parseFloat(row[cm.precio]) || null) : null,
+      nota:      String(row[cm.nota] ?? '').trim(),
+    });
+  }
+  return result;
+}
+
+function parseSheetSuministros(rows) {
+  // Requiere fecha + (unidad o tipo) para distinguir de cargas
+  let hi = -1;
+  for (let i = 0; i < Math.min(15, rows.length); i++) {
+    const m = mapDieselHeaders(rows[i].map(c => String(c||'')), SUM_MAP);
+    console.log('[SUM] fila', i, '→ headers encontrados:', m, '| raw:', rows[i].slice(0,8).map(String));
+    if (m.fecha !== undefined && (m.unidad !== undefined || m.tipo !== undefined)) { hi = i; break; }
+  }
+  console.log('[SUM] header row idx:', hi);
+  if (hi < 0) return [];
+  const cm = mapDieselHeaders(rows[hi].map(c => String(c||'')), SUM_MAP);
+  console.log('[SUM] column map:', cm, '| header row:', rows[hi].slice(0,8).map(String));
+  const result = [];
+  for (let i = hi + 1; i < rows.length; i++) {
+    const row = rows[i];
+    const fecha  = String(row[cm.fecha] ?? '').trim();
+    // unidad: columna mapeada, o si no se detectó, usar tipo como fallback de identificador
+    const unidad = cm.unidad !== undefined ? String(row[cm.unidad] ?? '').trim()
+                                           : String(row[cm.tipo]   ?? '').trim();
+    const litros = parseFloat(row[cm.litros]);
+    if (!fecha || !unidad || isNaN(litros) || litros <= 0) {
+      if (fecha || litros > 0) console.log('[SUM] fila', i, 'omitida: fecha=', fecha, 'unidad=', unidad, 'litros=', litros);
+      continue;
+    }
+    const fechaFmt = normalizarFecha(fecha, row[cm.fecha]);
+    if (!fechaFmt) { console.log('[SUM] fila', i, 'fecha no parseada:', fecha); continue; }
+    const tipoRaw = String(row[cm.tipo] ?? '').trim().toLowerCase();
+    const tipo    = tipoRaw.includes('veh') ? 'vehiculo' : 'tractor';
+    const col5    = String(row[cm.actividad] ?? '').trim();
+    const col6    = String(row[cm.campo]     ?? '').trim();
+    result.push({
+      fecha: fechaFmt, tipo,
+      unidad: cm.unidad !== undefined ? unidad : String(row[cm.unidad] ?? '').trim() || unidad,
+      litros,
+      actividad:  tipo === 'tractor' ? col5 : '',
+      campo:      tipo === 'tractor' ? col6 : '',
+      km:         tipo === 'vehiculo' ? (parseFloat(col5) || '') : '',
+      conductor:  tipo === 'vehiculo' ? col6 : '',
+      nota:       String(row[cm.nota] ?? '').trim(),
+    });
+  }
+  console.log('[SUM] total parseados:', result.length);
+  return result;
+}
+
+function normalizarFecha(strVal, rawVal) {
+  // Si ya es AAAA-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(strVal)) return strVal;
+  // DD/MM/AAAA
+  const dm = strVal.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (dm) return `${dm[3]}-${dm[2].padStart(2,'0')}-${dm[1].padStart(2,'0')}`;
+  // Excel serial number
+  if (typeof rawVal === 'number' && rawVal > 10000) {
+    const d = new Date(Math.round((rawVal - 25569) * 86400 * 1000));
+    return d.toISOString().slice(0, 10);
+  }
+  return null;
+}
+
+function importarDiesel(input) {
+  const file = input.files[0];
+  if (!file) return;
+  input.value = '';
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const names = wb.SheetNames;
+      console.log('[DIESEL] Hojas encontradas:', names);
+
+      // Estrategia: buscar por nombre primero, si no por posición
+      let idxCargas = names.findIndex(n => /carga/i.test(n));
+      let idxSum    = names.findIndex(n => /sumin|sumi|suministro/i.test(n));
+      console.log('[DIESEL] idxCargas por nombre:', idxCargas, '| idxSum por nombre:', idxSum);
+
+      // Si no encontró por nombre, asignar por posición
+      if (idxCargas < 0 && idxSum < 0) {
+        idxCargas = 0;
+        idxSum    = names.length > 1 ? 1 : -1;
+      } else if (idxCargas < 0) {
+        idxCargas = names.findIndex((_, i) => i !== idxSum);
+      } else if (idxSum < 0) {
+        idxSum = names.findIndex((_, i) => i !== idxCargas);
+      }
+      console.log('[DIESEL] Usando hoja cargas:', names[idxCargas], '(idx', idxCargas, ') | hoja suministros:', names[idxSum], '(idx', idxSum, ')');
+
+      const rowsC = idxCargas >= 0 ? XLSX.utils.sheet_to_json(wb.Sheets[names[idxCargas]], { header:1, defval:'' }) : [];
+      const rowsS = idxSum    >= 0 ? XLSX.utils.sheet_to_json(wb.Sheets[names[idxSum]],    { header:1, defval:'' }) : [];
+      console.log('[DIESEL] Filas cargas:', rowsC.length, '| Filas suministros:', rowsS.length);
+      if (rowsS.length > 0) console.log('[DIESEL] Primeras 5 filas suministros:', rowsS.slice(0,5));
+
+      _importCargas      = parseSheetCargas(rowsC);
+      _importSuministros = rowsS.length ? parseSheetSuministros(rowsS) : [];
+
+      // Fallback: si la hoja de suministros está vacía, buscar en la hoja de cargas
+      // (ocurre cuando el template HTML pone ambas tablas en la misma pestaña)
+      if (!_importSuministros.length) {
+        _importSuministros = parseSheetSuministros(rowsC);
+      }
+
+      if (!_importCargas.length && !_importSuministros.length) {
+        showToast('No se encontraron datos válidos en el archivo.', true); return;
+      }
+
+      // Mostrar info
+      const infoEl  = document.getElementById('importDieselInfo');
+      const debugEl = document.getElementById('importDieselDebug');
+      infoEl.textContent = `Se encontraron ${_importCargas.length} carga(s) y ${_importSuministros.length} suministro(s).`;
+      infoEl.style.color = '';
+      debugEl.style.display = 'none';
+      if (_importSuministros.length === 0) {
+        infoEl.style.color = 'var(--warn, #f59e0b)';
+        let dbg = `⚠ Diagnóstico\nHojas en el archivo: ${names.map((n,i)=>`[${i}]"${n}"`).join(', ')}\n`;
+        dbg += `Hoja cargas usada: idx=${idxCargas} "${names[idxCargas]||'—'}"\n`;
+        dbg += `Hoja suministros usada: idx=${idxSum} "${idxSum>=0?names[idxSum]:'NO ENCONTRADA'}"\n`;
+        dbg += `Filas en hoja suministros: ${rowsS.length}\n`;
+        if (rowsS.length > 0) {
+          const topRows = rowsS.slice(0, 8).map((r, i) => {
+            const norm = r.slice(0,7).map(c => DIESEL_NORM(String(c||'')));
+            return `  Fila ${i}: ${r.slice(0,7).map(c => `"${String(c||'').slice(0,16)}"`).join(' | ')}\n         norm: ${norm.join(' | ')}`;
+          }).join('\n');
+          dbg += `\nPrimeras filas:\n${topRows}`;
+        }
+        debugEl.textContent = dbg;
+        debugEl.style.display = 'block';
+      }
+      document.getElementById('importCargasCount').textContent = _importCargas.length;
+      document.getElementById('importSumCount').textContent    = _importSuministros.length;
+
+      document.getElementById('tbodyImportCargas').innerHTML = _importCargas.map(c => `<tr>
+        <td style="padding:5px 10px;">${fmtDate(c.fecha)}</td>
+        <td style="padding:5px 10px;">${fmtL(c.litros)}</td>
+        <td style="padding:5px 10px;">${escH(c.proveedor||'—')}</td>
+        <td style="padding:5px 10px;">${c.precio ? fmtP(c.precio) : '<span style="color:var(--warn)">Pendiente</span>'}</td>
+        <td style="padding:5px 10px;color:var(--muted);">${escH(c.nota||'')}</td>
+      </tr>`).join('') || '<tr><td colspan="5" style="padding:10px;text-align:center;color:var(--muted);">Sin cargas</td></tr>';
+
+      document.getElementById('tbodyImportSum').innerHTML = _importSuministros.map(r => {
+        const col4 = r.tipo === 'tractor' ? escH(r.actividad||'—') : (r.km ? r.km + ' km' : '—');
+        const col5 = r.tipo === 'tractor' ? escH(r.campo||'—') : escH(r.conductor||'—');
+        return `<tr>
+          <td style="padding:5px 10px;">${fmtDate(r.fecha)}</td>
+          <td style="padding:5px 10px;"><span class="badge badge-${r.tipo}">${r.tipo === 'tractor' ? 'Tractor' : 'Vehículo'}</span></td>
+          <td style="padding:5px 10px;font-weight:700;">${escH(r.unidad)}</td>
+          <td style="padding:5px 10px;">${fmtL(r.litros)}</td>
+          <td style="padding:5px 10px;">${col4}</td>
+          <td style="padding:5px 10px;">${col5}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="padding:10px;text-align:center;color:var(--muted);">Sin suministros</td></tr>';
+
+      document.getElementById('modalImportDiesel').classList.add('open');
+    } catch(err) {
+      showToast('Error al leer el archivo. Verifica que sea .xlsx válido.', true);
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+async function confirmarImportDiesel() {
+  const reemplazar = document.getElementById('chkReemplazarDiesel').checked;
+
+  if (reemplazar) {
+    try {
+      await fetch(`${API_BASE}/diesel/${_cycleId}`, { method: 'DELETE' });
+      _state.cargas = [];
+      _state.suministros = [];
+    } catch(e) { console.warn('No se pudo limpiar server:'); }
+  }
+
+  let cOk = 0, sOk = 0, cErr = 0, sErr = 0;
+
+  // Importar cargas
+  for (const c of _importCargas) {
+    try {
+      const r = await fetch(`${API_BASE}/diesel/cargas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ciclo_id: _cycleId, fecha: c.fecha, litros: c.litros, proveedor: c.proveedor, precio: c.precio, nota: c.nota }),
+      });
+      const { id } = await r.json();
+      _state.cargas.push({ ...c, id: String(id) });
+      cOk++;
+    } catch { cErr++; }
+  }
+
+  // Importar suministros
+  for (const s of _importSuministros) {
+    try {
+      const r = await fetch(`${API_BASE}/diesel/suministros`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ciclo_id: _cycleId, fecha: s.fecha, litros: s.litros, tipo: s.tipo, equipo: s.unidad, actividad: s.actividad, campo: s.campo, km: s.km, operador: s.conductor, nota: s.nota }),
+      });
+      const { id } = await r.json();
+      _state.suministros.push({ ...s, id: String(id) });
+      sOk++;
+    } catch { sErr++; }
+  }
+
+  syncLocal();
+  cerrarModal('modalImportDiesel');
+  renderAll();
+  _importCargas = [];
+  _importSuministros = [];
+
+  const partes = [];
+  if (cOk)  partes.push(`${cOk} carga(s)`);
+  if (sOk)  partes.push(`${sOk} suministro(s)`);
+  if (cErr + sErr > 0) partes.push(`${cErr+sErr} error(es)`);
+  showToast(`Importación completada — ${partes.join(', ')}`);
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+function showToast(msg, error = false) {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast' + (error ? ' error' : '');
+  t.textContent = msg;
+  wrap.appendChild(t);
+  requestAnimationFrame(() => { requestAnimationFrame(() => t.classList.add('show')); });
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3200);
+}
+
+initData();
+</script>
+</body>
+</html>
+

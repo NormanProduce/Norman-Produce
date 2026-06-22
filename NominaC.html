@@ -1,0 +1,2624 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="auth.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<title>Nómina Campo — Norman Produce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#2d7a4f; --dark:#1a5c35; --light:#e8f5e9;
+  --accent:#4aad75; --sand:#c8b98a;
+  --text:#1a1a2e; --muted:#555; --bg:#e4e8ed;
+  --border:#b8bec8; --card:#fff;
+  --warn:#f59e0b; --danger:#c0392b; --info:#3b82f6;
+  --purple:#7c3aed;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);}
+a{text-decoration:none;color:inherit;}
+
+/* ── Header ── */
+header{background:#fff;border-bottom:3px solid var(--primary);position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;gap:12px;}
+.hdr-left{display:flex;align-items:center;gap:14px;}
+.btn-back{display:inline-flex;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);background:#f4f6f8;border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;transition:all .2s;}
+.btn-back:hover{background:var(--light);border-color:var(--accent);color:var(--dark);}
+.hdr-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--dark);}
+.hdr-sub{font-size:12px;color:var(--muted);}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+
+/* ── Tabs ── */
+.tabs-bar{background:#fff;border-bottom:1px solid var(--border);padding:0 32px;display:flex;gap:0;overflow-x:auto;}
+.tab-btn{padding:14px 22px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;transition:all .2s;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center;gap:7px;}
+.tab-btn:hover{color:var(--primary);}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* ── Layout ── */
+.container{padding:24px 32px;}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:8px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;border:none;white-space:nowrap;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--dark);}
+.btn-secondary{background:#fff;color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{background:#f4f6f8;}
+.btn-danger{background:#fff5f5;color:var(--danger);border:1px solid #fecaca;}
+.btn-danger:hover{background:#fee2e2;}
+.btn-purple{background:#f5f3ff;color:var(--purple);border:1px solid #ddd6fe;}
+.btn-purple:hover{background:#ede9fe;}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.btn-icon{width:28px;height:28px;padding:0;justify-content:center;border:1px solid var(--border);background:#fff;border-radius:6px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;transition:all .15s;}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent);}
+.btn-icon.del:hover{border-color:var(--danger);color:var(--danger);}
+
+/* ── Action bar ── */
+.action-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+.action-bar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+/* ── Summary cards ── */
+.cards-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.sum-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;border-top:3px solid var(--card-color,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.14);}
+.sum-card-label{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.sum-card-value{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--dark);line-height:1;}
+.sum-card-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* ── Week nav ── */
+.week-nav-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.badge-semanal{background:#d1fae5;color:#065f46;}
+.badge-cuadrilla{background:#fef3c7;color:#92400e;}
+.badge-pagado{background:#dbeafe;color:#1e40af;}
+.badge-pendiente{background:#fee2e2;color:#991b1b;}
+
+/* ── Table ── */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--primary);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14);margin-bottom:20px;}
+.table-head-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);background:#fafafa;}
+.table-head-title{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:10px 14px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border);white-space:nowrap;}
+td{padding:8px 10px;border-bottom:1px solid #f0f0f0;font-size:13px;vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#fafff8;}
+.td-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
+.td-actions{display:flex;gap:4px;}
+.td-empty{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+.tr-group{background:#f0faf4;}
+.tr-group td{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);padding:8px 14px;border-bottom:1px solid var(--border);font-weight:700;}
+.tr-total td{background:#f0faf4;font-weight:700;border-top:2px solid var(--border);}
+
+/* ── Vista compacta ── */
+.tr-compact{cursor:pointer;}
+.tr-compact:hover{background:#edfaf3 !important;}
+.compact-day{text-align:center;padding:6px 4px;min-width:54px;}
+.compact-chip{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.compact-chip.worked{background:#d1fae5;color:#065f46;}
+.compact-chip.empty{color:#c0c8d0;}
+.tr-detail-expand{display:none;background:#f4fdf7;}
+.tr-detail-expand.open{display:table-row;}
+.detail-inner{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px;}
+.detail-day-box{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:#fff;min-width:128px;flex:1;}
+.detail-day-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid #eee;}
+.btn-compact.on{background:#e8f5e9;border-color:var(--primary);color:var(--primary);}
+
+/* ── Cuadrilla grupos (actividades por día) ── */
+.tr-cua-group{cursor:pointer;background:#fefdf6;}
+.tr-cua-group:hover{background:#fef6de !important;}
+.tr-cua-group td{padding:6px 8px;}
+.cua-grp-cell{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;}
+.cua-expand-icon{display:inline-block;transition:transform .18s;font-size:10px;color:var(--muted);flex-shrink:0;}
+.tr-cua-group.open .cua-expand-icon{transform:rotate(90deg);}
+.cua-grp-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tr-cua-act,.tr-cua-add{display:none;}
+.tr-cua-act.open,.tr-cua-add.open{display:table-row;}
+.tr-cua-act>td{background:#fffdf0;padding:3px 5px;}
+.tr-cua-add>td{background:#fffdf0;padding:3px 10px 8px;}
+.cua-act-name-inp{border:1px solid transparent;background:transparent;font-family:'Barlow',sans-serif;font-weight:600;font-size:12px;padding:3px 5px;width:100%;min-width:80px;color:var(--text);outline:none;border-radius:4px;}
+.cua-act-name-inp:focus,.cua-act-name-inp:hover{background:#fef3c7;border-color:#f59e0b;}
+.th-cua-day{text-align:center;min-width:92px;padding:8px 4px;}
+.cua-day-cell{vertical-align:top;padding:3px 4px;min-width:92px;}
+.cua-day-inner{display:flex;flex-direction:column;gap:2px;}
+.cua-day-row{display:flex;align-items:center;gap:3px;}
+.cua-day-lbl{font-size:9px;font-weight:800;color:var(--muted);width:11px;height:22px;line-height:22px;flex-shrink:0;text-align:right;}
+.cua-inp{flex:1;min-width:0;height:22px;padding:0 5px;border:1px solid transparent;border-radius:3px;font-size:12px;font-family:'Barlow',sans-serif;background:transparent;color:var(--text);outline:none;box-sizing:border-box;}
+.cua-inp::-webkit-calendar-picker-indicator{display:none;}
+.cua-inp::-webkit-inner-spin-button,.cua-inp::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+.cua-inp[type=number]{-moz-appearance:textfield;}
+.cua-inp:hover,.cua-inp:focus{border-color:var(--accent);background:#fff;}
+.cua-inp.num{text-align:right;}
+.cua-inp.sm{max-width:58px;}
+.cua-inp.mon{max-width:58px;}
+html.dark .tr-compact:hover{background:#0d1f12 !important;}
+html.dark .tr-detail-expand{background:#0a1a10;}
+html.dark .detail-day-box{background:#1a2535;border-color:#2a3148;}
+html.dark .compact-chip.worked{background:#0f2018;color:var(--accent);}
+html.dark .detail-day-title{border-color:#2a3148;}
+
+/* ── Day cell (weekly grid) ── */
+.day-cell{display:flex;flex-direction:column;gap:4px;min-width:120px;}
+.day-row{display:flex;align-items:center;gap:4px;}
+.day-lbl{font-size:9px;font-weight:800;letter-spacing:.04em;color:var(--muted);min-width:16px;text-align:right;flex-shrink:0;}
+.day-inp{flex:1;min-width:0;padding:3px 5px;border:1px solid transparent;border-radius:4px;font-size:12px;font-family:'Barlow',sans-serif;background:transparent;color:var(--text);outline:none;width:100%;}
+.day-inp:hover,.day-inp:focus{border-color:var(--accent);background:#fff;}
+.day-inp.num{text-align:right;}
+.th-day{text-align:center;min-width:130px;padding:8px 6px;}
+
+/* ── Date input ── */
+input[type="date"]{font-family:'Barlow',sans-serif;font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:#fff;outline:none;cursor:pointer;}
+input[type="date"]:focus{border-color:var(--accent);}
+select.filter-sel{font-family:'Barlow',sans-serif;font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:#fff;outline:none;cursor:pointer;}
+select.filter-sel:focus{border-color:var(--accent);}
+
+/* ── Inline edit cell ── */
+.cell-inp{width:100%;min-width:80px;padding:5px 8px;border:1px solid transparent;border-radius:5px;font-size:13px;font-family:'Barlow',sans-serif;background:transparent;color:var(--text);outline:none;}
+.cell-inp:focus,.cell-inp:hover{border-color:var(--accent);background:#fff;}
+.cell-inp.num{text-align:right;}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.overlay.show{opacity:1;pointer-events:auto;}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.2);transform:translateY(16px);transition:transform .2s;}
+.overlay.show .modal{transform:none;}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dark);}
+.modal-body{padding:22px;overflow-y:auto;flex:1;}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+
+/* ── Form ── */
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:4px;}
+.field.full{grid-column:1/-1;}
+.field label{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+.field input,.field select,.field textarea{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:'Barlow',sans-serif;font-size:14px;color:var(--text);background:#fff;outline:none;transition:border-color .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,173,117,.1);}
+.field textarea{resize:vertical;min-height:70px;}
+.field-hint{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ── Toggle switch ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;}
+.toggle-lbl{font-size:13px;font-weight:600;color:var(--text);}
+.toggle-sw{position:relative;width:40px;height:22px;background:#cbd5e1;border-radius:11px;cursor:pointer;transition:background .2s;flex-shrink:0;border:none;}
+.toggle-sw.on{background:var(--primary);}
+.toggle-sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle-sw.on::after{transform:translateX(18px);}
+
+/* ── Pago chip ── */
+.pago-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.pago-chip.pagado{background:#d1fae5;color:#065f46;}
+.pago-chip.pendiente{background:#fee2e2;color:#991b1b;}
+
+/* ── Toast ── */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:900;display:flex;flex-direction:column;gap:8px;}
+.toast{background:#1a2b0e;color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.25);animation:slideUp .25s ease;display:flex;align-items:center;gap:8px;}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.toast.err{background:var(--danger);}
+
+/* ── Cuadrilla color tag ── */
+.cuad-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;}
+
+/* Dark mode */
+html.dark body{background:#111827;color:#e2e8f0;}
+html.dark header,.html.dark .tabs-bar{background:#1e2535;border-color:#2a3148;}
+html.dark .hdr-title{color:#e2e8f0;}
+html.dark .tab-btn{color:#64748b;}
+html.dark .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+html.dark .table-wrap,.html.dark .sum-card{background:#1e2535;border-color:#2a3148;}
+html.dark .table-head-bar{background:#181c27;border-color:#2a3148;}
+html.dark th{color:#64748b;border-color:#2a3148;}
+html.dark td{border-color:#263040;}
+html.dark tbody tr:hover{background:#1a2535;}
+html.dark .tr-group{background:#0f2018;}
+html.dark .tr-group td{color:var(--accent);}
+html.dark .tr-total td{background:#0f2018;border-color:#2a3148;}
+html.dark .modal{background:#1e2535;}
+html.dark .modal-hdr,.html.dark .modal-foot{border-color:#2a3148;}
+html.dark .modal-title{color:#e2e8f0;}
+html.dark .field label{color:#64748b;}
+html.dark .field input,.html.dark .field select,.html.dark .field textarea{background:#181c27;border-color:#2a3148;color:#e2e8f0;}
+html.dark .btn-secondary{background:#1e2535;border-color:#2a3148;color:#e2e8f0;}
+html.dark .cell-inp{color:#e2e8f0;}
+html.dark .cell-inp:focus,.html.dark .cell-inp:hover{background:#181c27;}
+html.dark input[type="date"],html.dark select.filter-sel{background:#1e2535;border-color:#2a3148;color:#e2e8f0;}
+html.dark .day-inp{color:#e2e8f0;}
+html.dark .day-inp:hover,.html.dark .day-inp:focus{background:#181c27;}
+html.dark .week-nav{background:#1e2535;border-color:#2a3148;}
+html.dark .sum-card{background:#1e2535;border-color:#2a3148;}
+html.dark .sum-card-value{color:#e2e8f0;}
+html.dark .tr-cua-group{background:#0f2018;}
+html.dark .tr-cua-group:hover{background:#0d1f12 !important;}
+html.dark .tr-cua-act>td{background:#0a1a0f;}
+html.dark .tr-cua-add>td{background:#0a1a0f;}
+html.dark .cua-grp-name{color:#e2e8f0;}
+html.dark .cua-act-name-inp{color:#e2e8f0;}
+html.dark .cua-act-name-inp:focus,html.dark .cua-act-name-inp:hover{background:#1e2535;border-color:#f59e0b;}
+html.dark .cua-inp{color:#e2e8f0;background:#0d1f12;border-color:#1a3020;}
+html.dark .cua-inp:hover,html.dark .cua-inp:focus{background:#181c27;border-color:var(--accent);}
+html.dark .cua-day-lbl{color:#64748b;}
+
+@media(max-width:768px){
+  .hdr,.tabs-bar{padding-left:16px;padding-right:16px;}
+  .container{padding:16px;}
+  .field-grid{grid-template-columns:1fr;}
+  .field.full{grid-column:1;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="hdr-left">
+      <button class="btn-back" onclick="history.back()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver
+      </button>
+      <div>
+        <div class="hdr-title">Nómina Campo</div>
+        <div class="hdr-sub">Cuadrillas · Registro semanal Lun→Dom</div>
+      </div>
+    </div>
+    <div class="hdr-right" id="headerRight"></div>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="switchTab('nomina')">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Nómina Semanal
+  </button>
+  <button class="tab-btn" onclick="switchTab('trabajadores')">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Trabajadores
+  </button>
+</div>
+
+<!-- ════════════════════════════════ TAB: NÓMINA SEMANAL ════ -->
+<div class="tab-content active container" id="tab-nomina">
+
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <button class="btn btn-secondary btn-sm" onclick="navWeek(-1)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span id="semanaLabel" style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--dark);min-width:280px;text-align:center;"></span>
+      <button class="btn btn-secondary btn-sm" onclick="navWeek(1)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="goToCurrentWeek()">Hoy</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary btn-sm np-write" onclick="abrirAgregarTrabajador()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Agregar trabajador
+      </button>
+      <button class="btn btn-secondary btn-sm np-write" onclick="copiarSemanaAnterior()" title="Copia trabajadores de la semana anterior con su block, actividad y cultivo (sin montos)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar anterior
+      </button>
+      <button class="btn btn-primary btn-sm np-write" onclick="agregarGrupo()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Grupo cuadrilla
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="generarReportePDF()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Reporte PDF
+      </button>
+      <button class="btn btn-primary btn-sm np-write" onclick="registrarNominaComoGasto()" style="background:#2e4a18;border-color:#2e4a18;" title="Registrar total de esta semana en Captura de Gastos">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Enviar a Gastos
+      </button>
+      <button class="btn btn-secondary btn-sm btn-compact" id="btnCompact" onclick="toggleCompactView()" title="Alternar vista compacta / detalle">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span id="btnCompactLabel">Compacto</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="cards-row" id="cardsNomina"></div>
+
+  <!-- Tabla Semanales (Sáb→Vie) -->
+  <div class="table-wrap">
+    <div class="table-head-bar">
+      <span class="table-head-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Semanales
+        <span class="week-nav-badge badge-semanal">Sáb → Vie</span>
+      </span>
+      <span style="font-size:11px;color:var(--muted);">C = Block · A = Actividad · $ = Monto · E+ = Extras · N = Nota extra</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead id="theadSem"></thead>
+        <tbody id="tbodySem">
+          <tr><td colspan="11" class="td-empty">Usa "Cargar cuadrillas" o "Agregar trabajador".</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tabla Cuadrillas (Lun→Dom) -->
+  <div class="table-wrap">
+    <div class="table-head-bar">
+      <span class="table-head-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Cuadrillas
+        <span class="week-nav-badge badge-cuadrilla">Lun → Dom</span>
+      </span>
+      <span style="font-size:11px;color:var(--muted);">C = Block · A = Actividad · $ = Monto · E+ = Extras · N = Nota extra</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead id="theadCua"></thead>
+        <tbody id="tbodyCua">
+          <tr><td colspan="11" class="td-empty">Usa "Cargar cuadrillas" o "Agregar trabajador".</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ TAB: TRABAJADORES ════════ -->
+<div class="tab-content container" id="tab-trabajadores">
+
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <input type="text" id="buscarTrab" placeholder="Buscar trabajador…" oninput="renderTrabajadores()"
+        style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-family:'Barlow',sans-serif;font-size:13px;outline:none;min-width:220px;">
+      <select class="filter-sel" id="filtroTipo" onchange="renderTrabajadores()">
+        <option value="">Todos</option>
+        <option value="semanal">Semanales</option>
+        <option value="cuadrilla">Cuadrillas</option>
+      </select>
+      <select class="filter-sel" id="filtroActivo" onchange="renderTrabajadores()">
+        <option value="">Activos e inactivos</option>
+        <option value="1">Solo activos</option>
+        <option value="0">Solo inactivos</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-secondary btn-sm" onclick="descargarPlantillaTrab()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Plantilla Excel
+      </button>
+      <label class="btn btn-secondary btn-sm np-write" style="cursor:pointer;margin:0;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar Excel
+        <input type="file" id="inputImportTrab" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importarTrabajadores(this)">
+      </label>
+      <button class="btn btn-primary btn-sm np-write" onclick="abrirModalTrab(null)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo trabajador
+      </button>
+    </div>
+  </div>
+
+  <div class="cards-row" id="cardsTrab"></div>
+
+  <div class="table-wrap">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Tipo</th>
+            <th>Cuadrilla / Equipo</th>
+            <th>Puesto</th>
+            <th class="td-num">Tarifa/día</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbodyTrab"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Trabajador ── -->
+<div class="overlay" id="modalTrab">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modalTrabTitle">Nuevo Trabajador</span>
+      <button class="btn-icon" onclick="closeModal('modalTrab')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field-grid">
+        <div class="field full">
+          <label>Nombre completo *</label>
+          <input type="text" id="ft_nombre" placeholder="Juan Pérez López">
+        </div>
+        <div class="field">
+          <label>Tipo de nómina *</label>
+          <select id="ft_tipo" onchange="toggleCuadrillaField()">
+            <option value="semanal">Semanal (Sáb→Vie)</option>
+            <option value="cuadrilla">Cuadrilla / Equipo (diario)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Puesto / Categoría</label>
+          <input type="text" id="ft_puesto" list="puestosList" placeholder="Velador, Tractorista…">
+          <datalist id="puestosList">
+            <option value="Velador">
+            <option value="Regador">
+            <option value="Tractorista">
+            <option value="Operador">
+            <option value="Jornal">
+            <option value="Cargador">
+            <option value="Auxiliar">
+            <option value="Cocinera">
+          </datalist>
+        </div>
+        <div class="field" id="fieldCuadrilla">
+          <label>Nombre cuadrilla / equipo</label>
+          <input type="text" id="ft_cuadrilla" list="cuadrillasList" placeholder="401, 401 CARGADORES…">
+          <datalist id="cuadrillasList"></datalist>
+          <span class="field-hint">Agrupa trabajadores bajo el mismo equipo.</span>
+        </div>
+        <div class="field">
+          <label>Tarifa por día ($)</label>
+          <input type="number" id="ft_tarifa" placeholder="280" min="0" step="0.01">
+        </div>
+        <div class="field">
+          <label>Block asignado (opcional)</label>
+          <input type="text" id="ft_block" placeholder="1928, 401…">
+        </div>
+        <div class="field full">
+          <div class="toggle-row">
+            <span class="toggle-lbl">Trabajador activo</span>
+            <button class="toggle-sw on" id="ft_activo" type="button" onclick="this.classList.toggle('on')"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('modalTrab')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarTrabajador()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Importar Trabajadores ── -->
+<div class="overlay" id="modalImportTrab">
+  <div class="modal" style="max-width:780px;width:95vw;">
+    <div class="modal-hdr">
+      <span class="modal-title">Importar trabajadores</span>
+      <button class="btn-icon" onclick="closeModal('modalImportTrab')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="importTrabInfo" style="margin-bottom:12px;font-size:.85rem;color:var(--text-light);"></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer;">
+          <input type="checkbox" id="chkReemplazarTrab" style="accent-color:var(--primary);">
+          Reemplazar trabajadores existentes con el mismo nombre
+        </label>
+      </div>
+      <div class="tbl-wrap" style="max-height:340px;overflow-y:auto;">
+        <table id="tblPreviewTrab" style="font-size:.82rem;">
+          <thead id="theadPreviewTrab"></thead>
+          <tbody id="tbodyPreviewTrab"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('modalImportTrab')">Cancelar</button>
+      <button class="btn btn-primary np-write" onclick="confirmarImportTrab()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Cargar cuadrilla ── -->
+<div class="overlay" id="modalCargar">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-hdr">
+      <span class="modal-title">Cargar cuadrillas</span>
+      <button class="btn-icon" onclick="closeModal('modalCargar')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Selecciona las cuadrillas que quieres agregar a esta semana.</p>
+      <div id="cargarCuadrillasList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('modalCargar')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarCargarCuadrillas()">Cargar seleccionadas</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Agregar trabajador a semana ── -->
+<div class="overlay" id="modalAgregar">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-hdr">
+      <span class="modal-title">Agregar trabajadores</span>
+      <button class="btn-icon" onclick="closeModal('modalAgregar')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding-bottom:8px;">
+      <!-- Buscador + controles -->
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="buscarAgrTrab" type="text" placeholder="Buscar…"
+          oninput="filtrarListaAgregar()"
+          style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-family:'Barlow',sans-serif;font-size:13px;outline:none;">
+        <button class="btn btn-secondary btn-sm" onclick="toggleTodosAgregar()" id="btnTodosAgregar" style="white-space:nowrap;">
+          Ninguno
+        </button>
+      </div>
+      <!-- Contador -->
+      <div id="agrTrabCount" style="font-size:11px;color:var(--muted);margin-bottom:8px;"></div>
+      <!-- Lista -->
+      <div id="agregarTrabajadoresList" style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('modalAgregar')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarAgregarTrabajador()">
+        <span id="btnAgregarLabel">Agregar seleccionados</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Datalist actividades (shared) -->
+<datalist id="actividadesList">
+  <option value="Velada"><option value="Riego"><option value="Deshierbe">
+  <option value="Fumigación"><option value="Aplicación foliar"><option value="Rastreo">
+  <option value="Descarga bodegas"><option value="Cargadores"><option value="Flete">
+  <option value="Siembra"><option value="Cosecha"><option value="Tractor">
+</datalist>
+
+<!-- Datalist blocks (from np_config) -->
+<datalist id="blocksList"></datalist>
+
+<!-- Datalist cultivos (from np_config) -->
+<datalist id="cultivosList"></datalist>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="user-widget.js?v=7"></script>
+<link rel="stylesheet" href="shared.css">
+<script src="sidebar.js"></script>
+<script>
+authGuard();
+// ══════════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════════
+const _cycleId = (sessionStorage.getItem('np_current_ciclo') || sessionStorage.getItem('np_cycle') || 'Ciclo 26-27').replace('Ciclo ', '').replace('-', '');
+const SK = 'np_nomina_' + _cycleId;
+const API_BASE = 'http://localhost:3000/api';
+if (_cycleId === '2627' && !localStorage.getItem(SK) && localStorage.getItem('np_nomina')) {
+  localStorage.setItem(SK, localStorage.getItem('np_nomina'));
+}
+
+let _nominaState = null;
+
+function loadData() {
+  if (_nominaState) return _nominaState;
+  try {
+    const d = JSON.parse(localStorage.getItem(SK)) || {};
+    return { trabajadores: d.trabajadores || [], registros: d.registros || [], nominaSemanal: d.nominaSemanal || [], nominaCuadrillas: d.nominaCuadrillas || [] };
+  } catch { return { trabajadores:[], registros:[], nominaSemanal:[], nominaCuadrillas:[] }; }
+}
+
+function saveData(d) {
+  _nominaState = d;
+  localStorage.setItem(SK, JSON.stringify(d));
+  fetch(`${API_BASE}/blob/${_cycleId}/nomina`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+    .then(r => { if (!r.ok) { console.warn('PUT nomina falló:', r.status); toast('⚠️ Error al sincronizar con el servidor (' + r.status + ')', true); } })
+    .catch(e => { console.warn('PUT nomina error de red:', e.message); });
+}
+
+async function initNominaData() {
+  // localStorage es la fuente primaria — siempre tiene los datos más recientes
+  // ya que saveData escribe ahí primero antes de sincronizar al servidor
+  try {
+    const local = JSON.parse(localStorage.getItem(SK)) || {};
+    if (local.trabajadores && local.trabajadores.length > 0) {
+      _nominaState = {
+        trabajadores:     local.trabajadores     || [],
+        registros:        local.registros        || [],
+        nominaSemanal:    local.nominaSemanal     || [],
+        nominaCuadrillas: local.nominaCuadrillas || [],
+      };
+    }
+  } catch {}
+
+  // Si localStorage estaba vacío, cargar del servidor como respaldo
+  if (!_nominaState) {
+    try {
+      const r = await fetch(`${API_BASE}/blob/${_cycleId}/nomina`);
+      if (r.ok) {
+        const blob = await r.json();
+        if (blob) {
+          _nominaState = {
+            trabajadores:     blob.trabajadores     || [],
+            registros:        blob.registros        || [],
+            nominaSemanal:    blob.nominaSemanal     || [],
+            nominaCuadrillas: blob.nominaCuadrillas || [],
+          };
+          localStorage.setItem(SK, JSON.stringify(_nominaState));
+        }
+      }
+    } catch(e) { console.warn('API no disponible, usando localStorage:'); }
+  }
+
+  if (!_nominaState) { _nominaState = { trabajadores:[], registros:[], nominaSemanal:[], nominaCuadrillas:[] }; }
+  populateBlocksList();
+  renderNomina();
+  renderTrabajadores();
+}
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+// ══════════════════════════════════════════════
+//  HELPERS DE FECHA
+// ══════════════════════════════════════════════
+const fmt = d => d.toISOString().slice(0,10);
+const parseDate = s => { const [y,m,dd] = s.split('-').map(Number); return new Date(y,m-1,dd); };
+const fmtDisplay = s => { if (!s) return '—'; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; };
+
+// Semanales: Sáb→Vie
+const DAYS_SEM   = ['sab','dom','lun','mar','mie','jue','vie'];
+const LABELS_SEM = ['Sáb','Dom','Lun','Mar','Mié','Jue','Vie'];
+
+// Cuadrillas: Lun→Dom
+const DAYS_CUA   = ['lun','mar','mie','jue','vie','sab','dom'];
+const LABELS_CUA = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+
+// Todas las claves de días (para calcular totales)
+const ALL_DAYS = ['sab','dom','lun','mar','mie','jue','vie'];
+
+function getSemSemanal(ref) {
+  // Sábado anterior (o el mismo sábado)
+  const d = new Date(ref || new Date()); d.setHours(0,0,0,0);
+  const daysFromSat = (d.getDay() + 1) % 7; // Sáb=0,Dom=1,...,Vie=6
+  const start = new Date(d); start.setDate(d.getDate() - daysFromSat);
+  return fmt(start);
+}
+
+function getSemCuadrilla(ref) {
+  // Lunes anterior (o el mismo lunes)
+  const d = new Date(ref || new Date()); d.setHours(0,0,0,0);
+  const daysFromMon = (d.getDay() + 6) % 7; // Lun=0,Mar=1,...,Dom=6
+  const start = new Date(d); start.setDate(d.getDate() - daysFromMon);
+  return fmt(start);
+}
+
+function getDayDates(semanaInicio, dayKeys) {
+  const start = parseDate(semanaInicio);
+  return (dayKeys || ALL_DAYS).map((_, i) => {
+    const d = new Date(start); d.setDate(start.getDate() + i); return fmt(d);
+  });
+}
+
+function fmtWeekRange(start, end) {
+  const dias  = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  return `${dias[start.getDay()]} ${start.getDate()} ${meses[start.getMonth()]} — ${dias[end.getDay()]} ${end.getDate()} ${meses[end.getMonth()]} ${end.getFullYear()}`;
+}
+
+const fmtMXN = n => {
+  const v = parseFloat(n);
+  if (isNaN(v)) return '—';
+  return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(v);
+};
+
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ══════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    const tabs = ['nomina','trabajadores'];
+    b.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name === 'nomina')       renderNomina();
+  if (name === 'trabajadores') renderTrabajadores();
+}
+
+// ══════════════════════════════════════════════
+//  NÓMINA SEMANAL — DATA
+// ══════════════════════════════════════════════
+function emptyDias() {
+  const dias = {};
+  ALL_DAYS.forEach(d => { dias[d] = { block:'', actividad:'', monto:0, extras:0, nota_extras:'', cultivo:'' }; });
+  return dias;
+}
+
+function getOrCreateNomina(semanaInicio, trabajadorId) {
+  const d = loadData();
+  let nom = d.nominaSemanal.find(n => n.semanaInicio === semanaInicio && n.trabajadorId === trabajadorId);
+  if (!nom) {
+    nom = { id: uid(), semanaInicio, trabajadorId, dias: emptyDias(), abono: 0 };
+    d.nominaSemanal.push(nom);
+    saveData(d);
+  }
+  return nom;
+}
+
+function calcTotal(nom) {
+  return ALL_DAYS.reduce((sum, day) => {
+    const dia = nom.dias[day] || {};
+    return sum + (parseFloat(dia.monto) || 0) + (parseFloat(dia.extras) || 0);
+  }, 0);
+}
+
+// ══════════════════════════════════════════════
+//  NÓMINA SEMANAL — RENDER
+// ══════════════════════════════════════════════
+let _weekRef = new Date();
+let _saveTimer = null;
+let _compactView = true;
+const DAY_LABEL = { sab:'Sáb', dom:'Dom', lun:'Lun', mar:'Mar', mie:'Mié', jue:'Jue', vie:'Vie' };
+
+function toggleCompactView() {
+  try {
+    _compactView = !_compactView;
+    const btn   = document.getElementById('btnCompact');
+    const label = document.getElementById('btnCompactLabel');
+    if (btn)   btn.classList.toggle('on', _compactView);
+    if (label) label.textContent = _compactView ? 'Detalle' : 'Compacto';
+    renderNomina();
+    toast(_compactView ? 'Vista compacta activada' : 'Vista detalle activada');
+  } catch(err) {
+    toast('Error al cambiar vista: ' + err.message, true);
+    console.error('toggleCompactView error:', err);
+  }
+}
+
+function toggleExpandRow(nomId, e) {
+  if (e && (e.target.closest('input') || e.target.closest('button'))) return;
+  const row = document.getElementById('detail-' + nomId);
+  if (row) row.classList.toggle('open');
+}
+
+function navWeek(dir) {
+  _weekRef = new Date(_weekRef);
+  _weekRef.setDate(_weekRef.getDate() + dir * 7);
+  renderNomina();
+}
+function goToCurrentWeek() { _weekRef = new Date(); renderNomina(); }
+
+function buildDayHead(dayKeys, dayLabels, semanaInicio, thClass = 'th-day') {
+  const dates = getDayDates(semanaInicio, dayKeys);
+  return dayKeys.map((_, i) => {
+    const [, m, dd] = dates[i].split('-');
+    return `<th class="${thClass}">${dayLabels[i]}<br><span style="font-size:10px;font-weight:400;letter-spacing:0;">${dd}/${m}</span></th>`;
+  }).join('');
+}
+
+function buildRows(nominas, trabMap, dayKeys, tipoBadge) {
+  if (!nominas.length) {
+    return `<tr><td colspan="11" class="td-empty">Sin registros. Usa "Cargar cuadrillas" o "Agregar trabajador".</td></tr>`;
+  }
+
+  // Group by cuadrilla (or "Sin cuadrilla" for semanales without one)
+  const grupos = {};
+  nominas.forEach(nom => {
+    const trab = trabMap[nom.trabajadorId];
+    const label = trab ? (trab.cuadrilla || '—') : 'Desconocido';
+    if (!grupos[label]) grupos[label] = [];
+    grupos[label].push({ nom, trab });
+  });
+
+  let rows = '';
+  let grandTotal = 0;
+  let grandAbono = 0;
+
+  const safeId = s => s.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+  Object.entries(grupos)
+    .sort(([a], [b]) => a.localeCompare(b, 'es'))
+    .forEach(([cuad, items]) => {
+      const subtot = items.reduce((s, { nom }) => s + calcTotal(nom), 0);
+      grandTotal += subtot;
+      grandAbono += items.reduce((s, { nom }) => s + (parseFloat(nom.abono) || 0), 0);
+      const gid = `sub-${tipoBadge}-${safeId(cuad)}`;
+      rows += `<tr class="tr-group" id="${gid}"><td colspan="11">▸ ${escH(cuad)} &nbsp;—&nbsp; <span class="sub-val">${fmtMXN(subtot)}</span></td></tr>`;
+
+      items.forEach(({ nom, trab }) => {
+        if (!trab) return;
+        const tot    = calcTotal(nom);
+        const abono  = parseFloat(nom.abono) || 0;
+        const recibe = tot - abono;
+        const delBtn = `<button class="btn-icon del np-write" title="Eliminar" onclick="eliminarNomina('${nom.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>`;
+        const abonoInp = `<input class="cell-inp num np-write-input" type="number" value="${abono||''}" placeholder="0" min="0" step="0.01" style="width:90px;text-align:right;" oninput="updateAbono('${nom.id}',this.value)">`;
+        const nameCell = `<td style="padding:8px 10px;"><b style="font-size:13px;">${escH(trab.nombre)}</b>${trab.puesto?`<br><span style="font-size:11px;color:var(--muted);">${escH(trab.puesto)}</span>`:''}</td>`;
+
+        if (_compactView) {
+          const dayChips = dayKeys.map(day => {
+            const dia = nom.dias[day] || {};
+            const val = (parseFloat(dia.monto)||0) + (parseFloat(dia.extras)||0);
+            return `<td class="compact-day" id="chip-${nom.id}-${day}">${val > 0
+              ? `<span class="compact-chip worked">${fmtMXN(val)}</span>`
+              : `<span class="compact-chip empty">—</span>`}</td>`;
+          }).join('');
+          const detailBoxes = dayKeys.map(day => {
+            const dia = nom.dias[day] || {};
+            const cvColor = dia.cultivo ? 'color:var(--primary);font-weight:700;' : 'color:var(--muted);';
+            return `<div class="detail-day-box">
+              <div class="detail-day-title">${DAY_LABEL[day]||day}</div>
+              <div class="day-cell">
+                <div class="day-row"><span class="day-lbl">C</span><input class="day-inp np-write-input" type="text" value="${escH(dia.block||'')}" placeholder="Block" list="blocksList" oninput="updateDayField('${nom.id}','${day}','block',this.value)"></div>
+                <div class="day-row"><span class="day-lbl">A</span><input class="day-inp np-write-input" type="text" value="${escH(dia.actividad||'')}" placeholder="Actividad" list="actividadesList" oninput="updateDayField('${nom.id}','${day}','actividad',this.value)"></div>
+                <div class="day-row"><span class="day-lbl">$</span><input class="day-inp num np-write-input" type="number" value="${dia.monto||''}" placeholder="0" min="0" step="0.01" oninput="updateDayField('${nom.id}','${day}','monto',this.value)"></div>
+                <div class="day-row"><span class="day-lbl">E+</span><input class="day-inp num np-write-input" type="number" value="${dia.extras||''}" placeholder="0" min="0" step="0.01" oninput="updateDayField('${nom.id}','${day}','extras',this.value)"></div>
+                <div class="day-row" title="Concepto del extra"><span class="day-lbl" style="${(parseFloat(dia.extras)||0)>0?'color:var(--warn);font-weight:800;':'color:var(--muted);'}">N</span><input class="day-inp np-write-input" type="text" value="${escH(dia.nota_extras||'')}" placeholder="Razón del extra" style="${(parseFloat(dia.extras)||0)>0?'border-color:rgba(245,158,11,.4);':''}" oninput="updateDayField('${nom.id}','${day}','nota_extras',this.value)"></div>
+                <div class="day-row" title="Cultivo"><span class="day-lbl" style="${cvColor}">Cv</span><input class="day-inp np-write-input" type="text" value="${escH(dia.cultivo||'')}" placeholder="Cultivo" list="cultivosList" style="${dia.cultivo?'border-color:var(--primary);':''}" oninput="updateDayField('${nom.id}','${day}','cultivo',this.value)"></div>
+              </div>
+            </div>`;
+          }).join('');
+          rows += `<tr class="tr-compact" data-nomid="${nom.id}" data-tipo="${tipoBadge}" data-group="${gid}" onclick="toggleExpandRow('${nom.id}',event)">
+            ${nameCell}${dayChips}
+            <td class="td-num" id="tot-${nom.id}" style="font-size:14px;font-weight:800;color:var(--dark);">${fmtMXN(tot)}</td>
+            <td class="td-num" style="padding:5px 8px;">${abonoInp}</td>
+            <td class="td-num" id="rec-${nom.id}" style="font-size:14px;font-weight:800;color:var(--primary);">${fmtMXN(recibe)}</td>
+            <td style="padding:4px;">${delBtn}</td>
+          </tr>
+          <tr class="tr-detail-expand" id="detail-${nom.id}">
+            <td colspan="${dayKeys.length + 4}" style="padding:0;"><div class="detail-inner">${detailBoxes}</div></td>
+          </tr>`;
+        } else {
+          const dayCells = dayKeys.map(day => {
+            const dia = nom.dias[day] || { block:'', actividad:'', monto:0, extras:0, cultivo:'' };
+            const cvColor = dia.cultivo ? 'color:var(--primary);font-weight:700;' : 'color:var(--muted);';
+            return `<td style="padding:5px 6px;vertical-align:top;">
+              <div class="day-cell">
+                <div class="day-row"><span class="day-lbl">C</span><input class="day-inp np-write-input" type="text" value="${escH(dia.block || '')}" placeholder="Block" list="blocksList" oninput="updateDayField('${nom.id}','${day}','block',this.value)"></div>
+                <div class="day-row"><span class="day-lbl">A</span><input class="day-inp np-write-input" type="text" value="${escH(dia.actividad || '')}" placeholder="Actividad" list="actividadesList" oninput="updateDayField('${nom.id}','${day}','actividad',this.value)"></div>
+                <div class="day-row"><span class="day-lbl">$</span><input class="day-inp num np-write-input" type="number" value="${dia.monto || ''}" placeholder="0" min="0" step="0.01" oninput="updateDayField('${nom.id}','${day}','monto',this.value)"></div>
+                <div class="day-row"><span class="day-lbl">E+</span><input class="day-inp num np-write-input" type="number" value="${dia.extras || ''}" placeholder="0" min="0" step="0.01" oninput="updateDayField('${nom.id}','${day}','extras',this.value)"></div>
+                <div class="day-row" title="Concepto del extra"><span class="day-lbl" style="${(parseFloat(dia.extras)||0)>0?'color:var(--warn);font-weight:800;':'color:var(--muted);'}">N</span><input class="day-inp np-write-input" type="text" value="${escH(dia.nota_extras||'')}" placeholder="Razón del extra" style="${(parseFloat(dia.extras)||0)>0?'border-color:rgba(245,158,11,.4);':''}" oninput="updateDayField('${nom.id}','${day}','nota_extras',this.value)"></div>
+                <div class="day-row" title="Cultivo de este día"><span class="day-lbl" style="${cvColor}">Cv</span><input class="day-inp np-write-input" type="text" value="${escH(dia.cultivo || '')}" placeholder="Cultivo" list="cultivosList" style="${dia.cultivo ? 'border-color:var(--primary);' : ''}" oninput="updateDayField('${nom.id}','${day}','cultivo',this.value)"></div>
+              </div>
+            </td>`;
+          }).join('');
+          rows += `<tr data-nomid="${nom.id}" data-tipo="${tipoBadge}" data-group="${gid}">
+            ${nameCell}${dayCells}
+            <td class="td-num" id="tot-${nom.id}" style="font-size:14px;font-weight:800;color:var(--dark);">${fmtMXN(tot)}</td>
+            <td class="td-num" style="padding:5px 8px;">${abonoInp}</td>
+            <td class="td-num" id="rec-${nom.id}" style="font-size:14px;font-weight:800;color:var(--primary);">${fmtMXN(recibe)}</td>
+            <td style="padding:4px;">${delBtn}</td>
+          </tr>`;
+        }
+      });
+    });
+
+  const cols = dayKeys.length + 1; // days + name
+  rows += `<tr class="tr-total" id="foot-${tipoBadge}">
+    <td colspan="${cols}" style="text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);">Total</td>
+    <td class="td-num" id="foot-tot-${tipoBadge}">${fmtMXN(grandTotal)}</td>
+    <td class="td-num" id="foot-abo-${tipoBadge}">${fmtMXN(grandAbono)}</td>
+    <td class="td-num" id="foot-rec-${tipoBadge}" style="color:var(--primary);">${fmtMXN(grandTotal - grandAbono)}</td>
+    <td></td>
+  </tr>`;
+
+  return rows;
+}
+
+// ══════════════════════════════════════════════
+//  CUADRILLA GRUPOS — HELPERS
+// ══════════════════════════════════════════════
+function emptyDiasCua() {
+  const dias = {};
+  DAYS_CUA.forEach(d => { dias[d] = { bloque:'', cantidad:0, monto:0 }; });
+  return dias;
+}
+function calcActTotal(act) {
+  return DAYS_CUA.reduce((s, day) => s + (parseFloat((act.dias||{})[day]?.monto) || 0), 0);
+}
+function calcGrupoTotal(grupo) {
+  return (grupo.actividades||[]).reduce((s, act) => s + calcActTotal(act), 0);
+}
+
+// ══════════════════════════════════════════════
+//  CUADRILLA GRUPOS — RENDER
+// ══════════════════════════════════════════════
+function renderCuadrillasGrupos() {
+  const semCua = getSemCuadrilla(_weekRef);
+  const d = loadData();
+  const grupos = (d.nominaCuadrillas||[]).filter(g => g.semanaInicio === semCua);
+
+  // Rebuild thead
+  const thead = document.getElementById('theadCua');
+  if (thead) thead.innerHTML = `<tr>
+    <th style="min-width:190px;">Grupo / Actividad</th>
+    ${buildDayHead(DAYS_CUA, LABELS_CUA, semCua, 'th-cua-day')}
+    <th class="td-num" style="min-width:80px;">TOTAL</th>
+    <th class="td-num" style="min-width:90px;">ABONO</th>
+    <th class="td-num" style="min-width:80px;">RECIBE</th>
+    <th style="width:36px;"></th>
+  </tr>`;
+
+  const tbody = document.getElementById('tbodyCua');
+  if (!tbody) return;
+
+  if (!grupos.length) {
+    tbody.innerHTML = `<tr><td colspan="${DAYS_CUA.length + 5}" class="td-empty">
+      Sin grupos — usa "+ Grupo cuadrilla" para empezar.
+    </td></tr>`;
+    refreshCuaKPIs();
+    return;
+  }
+
+  let html = '';
+  let grandTotal = 0, grandAbono = 0;
+
+  grupos.forEach(grupo => {
+    const grupoTot = calcGrupoTotal(grupo);
+    const abono    = parseFloat(grupo.abono) || 0;
+    grandTotal    += grupoTot;
+    grandAbono    += abono;
+    const isOpen   = !_compactView;
+
+    // Day chips (sum of all activities per day)
+    const chips = DAYS_CUA.map(day => {
+      const dayTot = (grupo.actividades||[]).reduce((s, act) =>
+        s + (parseFloat((act.dias||{})[day]?.monto) || 0), 0);
+      return `<td class="compact-day" id="cuaChip-${grupo.id}-${day}">${dayTot > 0
+        ? `<span class="compact-chip worked">${fmtMXN(dayTot)}</span>`
+        : `<span class="compact-chip empty">—</span>`}</td>`;
+    }).join('');
+
+    const cultivoBadge = grupo.cultivo
+      ? `<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:10px;font-weight:700;margin-left:6px;">${escH(grupo.cultivo)}</span>`
+      : '';
+
+    html += `<tr class="tr-cua-group${isOpen?' open':''}" id="cuaGrp-${grupo.id}" onclick="toggleCuadGroup('${grupo.id}',event)">
+      <td style="max-width:190px;">
+        <div class="cua-grp-cell">
+          <span class="cua-expand-icon">▸</span>
+          <span class="cua-grp-name">${escH(grupo.nombre||'(sin nombre)')}</span>
+          ${cultivoBadge}
+          <button class="btn-icon np-write" style="flex-shrink:0;width:20px;height:20px;" title="Editar" onclick="editarGrupo('${grupo.id}',event)">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+        </div>
+      </td>
+      ${chips}
+      <td class="td-num" id="cuaTot-${grupo.id}" style="font-size:14px;font-weight:800;color:var(--dark);">${fmtMXN(grupoTot)}</td>
+      <td class="td-num" style="padding:5px 8px;">
+        <input class="cell-inp num np-write-input" type="number" value="${abono||''}" placeholder="0" min="0" step="0.01" style="width:90px;text-align:right;" oninput="updateCuadAbono('${grupo.id}',this.value)">
+      </td>
+      <td class="td-num" id="cuaRec-${grupo.id}" style="font-size:14px;font-weight:800;color:var(--primary);">${fmtMXN(grupoTot - abono)}</td>
+      <td style="padding:4px;">
+        <button class="btn-icon del np-write" title="Eliminar grupo" onclick="eliminarGrupo('${grupo.id}',event)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </td>
+    </tr>`;
+
+    // Activity rows
+    (grupo.actividades||[]).forEach(act => {
+      const actTot = calcActTotal(act);
+      const dayCells = DAYS_CUA.map(day => {
+        const dia = (act.dias||{})[day] || {};
+        return `<td class="cua-day-cell">
+          <div class="cua-day-inner">
+            <div class="cua-day-row"><span class="cua-day-lbl">C</span><input class="cua-inp sm np-write-input" type="text" value="${escH(dia.bloque||'')}" placeholder="—" list="blocksList" oninput="updateCuadField('${grupo.id}','${act.id}','${day}','bloque',this.value)"></div>
+            <div class="cua-day-row"><span class="cua-day-lbl">T</span><input class="cua-inp sm num np-write-input" type="number" value="${dia.cantidad||''}" placeholder="—" min="0" oninput="updateCuadField('${grupo.id}','${act.id}','${day}','cantidad',this.value)"></div>
+            <div class="cua-day-row"><span class="cua-day-lbl">$</span><input class="cua-inp mon num np-write-input" type="number" value="${dia.monto||''}" placeholder="—" min="0" step="0.01" oninput="updateCuadField('${grupo.id}','${act.id}','${day}','monto',this.value)"></div>
+          </div>
+        </td>`;
+      }).join('');
+
+      html += `<tr class="tr-cua-act${isOpen?' open':''}" data-gid="${grupo.id}">
+        <td style="padding:4px 10px 4px 26px;vertical-align:top;">
+          <input class="cua-act-name-inp np-write-input" type="text" value="${escH(act.nombre||'')}" placeholder="Actividad…" oninput="updateCuadActNombre('${grupo.id}','${act.id}',this.value)">
+        </td>
+        ${dayCells}
+        <td class="td-num" id="cuaActTot-${act.id}" style="font-size:12px;font-weight:700;color:var(--dark);">${fmtMXN(actTot)}</td>
+        <td></td><td></td>
+        <td style="padding:4px;">
+          <button class="btn-icon del np-write" title="Eliminar actividad" onclick="eliminarActividad('${grupo.id}','${act.id}',event)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </td>
+      </tr>`;
+    });
+
+    // Add-activity row
+    html += `<tr class="tr-cua-add${isOpen?' open':''}" data-gid="${grupo.id}">
+      <td colspan="${DAYS_CUA.length + 5}" style="padding:3px 10px 8px 26px;">
+        <button class="btn btn-secondary btn-sm np-write" style="font-size:11px;" onclick="agregarActividad('${grupo.id}')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Agregar actividad
+        </button>
+      </td>
+    </tr>`;
+  });
+
+  // Footer
+  html += `<tr class="tr-total">
+    <td colspan="${DAYS_CUA.length + 1}" style="text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);">Total (${grupos.length} grupo${grupos.length !== 1 ? 's' : ''})</td>
+    <td class="td-num" id="foot-tot-cuadrilla">${fmtMXN(grandTotal)}</td>
+    <td class="td-num" id="foot-abo-cuadrilla">${fmtMXN(grandAbono)}</td>
+    <td class="td-num" id="foot-rec-cuadrilla" style="color:var(--primary);">${fmtMXN(grandTotal - grandAbono)}</td>
+    <td></td>
+  </tr>`;
+
+  tbody.innerHTML = html;
+  refreshCuaKPIs();
+}
+
+function toggleCuadGroup(gid, e) {
+  if (e && (e.target.closest('input') || e.target.closest('button'))) return;
+  const grp = document.getElementById('cuaGrp-' + gid);
+  if (!grp) return;
+  const open = grp.classList.toggle('open');
+  document.querySelectorAll(`tr.tr-cua-act[data-gid="${gid}"]`).forEach(r => r.classList.toggle('open', open));
+  document.querySelectorAll(`tr.tr-cua-add[data-gid="${gid}"]`).forEach(r => r.classList.toggle('open', open));
+}
+
+function refreshCuaFooter() {
+  const semCua = getSemCuadrilla(_weekRef);
+  const d = loadData();
+  const grupos = (d.nominaCuadrillas||[]).filter(g => g.semanaInicio === semCua);
+  const tot = grupos.reduce((s, g) => s + calcGrupoTotal(g), 0);
+  const abo = grupos.reduce((s, g) => s + (parseFloat(g.abono)||0), 0);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmtMXN(v); };
+  set('foot-tot-cuadrilla', tot);
+  set('foot-abo-cuadrilla', abo);
+  set('foot-rec-cuadrilla', tot - abo);
+  refreshCuaKPIs();
+}
+
+function refreshCuaKPIs() {
+  const semCua = getSemCuadrilla(_weekRef);
+  const d = loadData();
+  const grupos = (d.nominaCuadrillas||[]).filter(g => g.semanaInicio === semCua);
+  const totCua = grupos.reduce((s, g) => s + calcGrupoTotal(g), 0);
+  const aboCua = grupos.reduce((s, g) => s + (parseFloat(g.abono)||0), 0);
+  const semTot = parseMXN(document.getElementById('foot-tot-semanal')?.textContent);
+  const semAbo = parseMXN(document.getElementById('foot-abo-semanal')?.textContent);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmtMXN(v); };
+  set('kpi-nom-cua', totCua);
+  set('kpi-cua',     totCua - aboCua);
+  set('kpi-tot',     semTot + totCua);
+  set('kpi-abo',     semAbo + aboCua);
+  set('kpi-rec',     (semTot + totCua) - (semAbo + aboCua));
+}
+
+// ── Update handlers ──
+let _cuadTimer = null;
+function updateCuadField(gid, actId, day, field, value) {
+  clearTimeout(_cuadTimer);
+  _cuadTimer = setTimeout(() => {
+    const d = loadData();
+    const grupo = (d.nominaCuadrillas||[]).find(g => g.id === gid);
+    if (!grupo) return;
+    const act = (grupo.actividades||[]).find(a => a.id === actId);
+    if (!act) return;
+    if (!act.dias[day]) act.dias[day] = { bloque:'', cantidad:0, monto:0 };
+    act.dias[day][field] = (field === 'bloque') ? value : (parseFloat(value) || 0);
+    saveData(d);
+    // Refresh activity total
+    const actTot = calcActTotal(act);
+    const actEl = document.getElementById('cuaActTot-' + actId);
+    if (actEl) actEl.textContent = fmtMXN(actTot);
+    // Refresh group total + chip
+    const grupoTot = calcGrupoTotal(grupo);
+    const abono = parseFloat(grupo.abono) || 0;
+    const grpTotEl = document.getElementById('cuaTot-' + gid);
+    const grpRecEl = document.getElementById('cuaRec-' + gid);
+    if (grpTotEl) grpTotEl.textContent = fmtMXN(grupoTot);
+    if (grpRecEl) grpRecEl.textContent = fmtMXN(grupoTot - abono);
+    if (field === 'monto') {
+      const chipEl = document.getElementById('cuaChip-' + gid + '-' + day);
+      if (chipEl) {
+        const dayTot = (grupo.actividades||[]).reduce((s, a) =>
+          s + (parseFloat((a.dias||{})[day]?.monto) || 0), 0);
+        chipEl.innerHTML = dayTot > 0
+          ? `<span class="compact-chip worked">${fmtMXN(dayTot)}</span>`
+          : `<span class="compact-chip empty">—</span>`;
+      }
+    }
+    refreshCuaFooter();
+  }, 300);
+}
+
+function updateCuadActNombre(gid, actId, value) {
+  clearTimeout(_cuadTimer);
+  _cuadTimer = setTimeout(() => {
+    const d = loadData();
+    const grupo = (d.nominaCuadrillas||[]).find(g => g.id === gid);
+    if (!grupo) return;
+    const act = (grupo.actividades||[]).find(a => a.id === actId);
+    if (act) { act.nombre = value; saveData(d); }
+  }, 500);
+}
+
+function updateCuadAbono(gid, value) {
+  clearTimeout(_cuadTimer);
+  _cuadTimer = setTimeout(() => {
+    const d = loadData();
+    const grupo = (d.nominaCuadrillas||[]).find(g => g.id === gid);
+    if (!grupo) return;
+    grupo.abono = parseFloat(value) || 0;
+    saveData(d);
+    const tot = calcGrupoTotal(grupo);
+    const recEl = document.getElementById('cuaRec-' + gid);
+    if (recEl) recEl.textContent = fmtMXN(tot - grupo.abono);
+    refreshCuaFooter();
+  }, 300);
+}
+
+// ── CRUD ──
+let _editGrupoId = null;
+
+function _populateGrupoModal(nombre, cultivo, trabajadorId) {
+  const d = loadData();
+  const cuadrillas = (d.trabajadores||[]).filter(t => t.tipo === 'cuadrilla' && t.activo !== false);
+
+  const selCua = document.getElementById('fg_cuadrilla_sel');
+  selCua.innerHTML = '<option value="">— Selecciona una cuadrilla —</option>'
+    + cuadrillas.map(t => `<option value="${escH(t.id)}">${escH(t.nombre)}</option>`).join('')
+    + '<option value="__otro__">— Nombre personalizado —</option>';
+
+  // Try to match by trabajadorId or by nombre
+  let matched = '';
+  if (trabajadorId) {
+    const found = cuadrillas.find(t => t.id === trabajadorId);
+    if (found) matched = found.id;
+  }
+  if (!matched && nombre) {
+    const found = cuadrillas.find(t => t.nombre === nombre);
+    if (found) matched = found.id;
+    else matched = '__otro__';
+  }
+  selCua.value = matched;
+
+  const otrWrap = document.getElementById('fg_otro_wrap');
+  const inp = document.getElementById('fg_nombre');
+  if (matched === '__otro__') {
+    otrWrap.style.display = '';
+    inp.value = nombre || '';
+  } else {
+    otrWrap.style.display = 'none';
+    inp.value = '';
+  }
+
+  const selCultivo = document.getElementById('fg_cultivo');
+  selCultivo.innerHTML = '<option value="">— Sin cultivo específico —</option>'
+    + getCultivosFromConfig().map(c => `<option value="${escH(c)}">${escH(c)}</option>`).join('');
+  selCultivo.value = cultivo || '';
+}
+
+function onGrupoSelChange() {
+  const val = document.getElementById('fg_cuadrilla_sel').value;
+  const wrap = document.getElementById('fg_otro_wrap');
+  wrap.style.display = val === '__otro__' ? '' : 'none';
+  if (val === '__otro__') setTimeout(() => document.getElementById('fg_nombre').focus(), 40);
+}
+
+function agregarGrupo() {
+  _editGrupoId = null;
+  document.getElementById('modalGrupoTitle').textContent = 'Nuevo Grupo';
+  _populateGrupoModal('', '', '');
+  openModal('modalGrupo');
+  setTimeout(() => document.getElementById('fg_cuadrilla_sel').focus(), 80);
+}
+
+function editarGrupo(gid, e) {
+  e.stopPropagation();
+  _editGrupoId = gid;
+  const d = loadData();
+  const grupo = (d.nominaCuadrillas||[]).find(g => g.id === gid);
+  if (!grupo) return;
+  document.getElementById('modalGrupoTitle').textContent = 'Editar Grupo';
+  _populateGrupoModal(grupo.nombre || '', grupo.cultivo || '', grupo.trabajadorId || '');
+  openModal('modalGrupo');
+  setTimeout(() => document.getElementById('fg_cuadrilla_sel').focus(), 80);
+}
+
+function guardarGrupo() {
+  const selVal  = document.getElementById('fg_cuadrilla_sel').value;
+  if (!selVal) { toast('Selecciona una cuadrilla.', true); return; }
+
+  let nombre, trabajadorId;
+  if (selVal === '__otro__') {
+    nombre = document.getElementById('fg_nombre').value.trim();
+    if (!nombre) { toast('Escribe el nombre del grupo.', true); return; }
+    trabajadorId = '';
+  } else {
+    const d0 = loadData();
+    const trab = (d0.trabajadores||[]).find(t => t.id === selVal);
+    nombre = trab ? trab.nombre : selVal;
+    trabajadorId = selVal;
+  }
+
+  const cultivo = document.getElementById('fg_cultivo').value;
+  const semCua  = getSemCuadrilla(_weekRef);
+  const d = loadData();
+  if (!d.nominaCuadrillas) d.nominaCuadrillas = [];
+
+  if (_editGrupoId) {
+    const grupo = d.nominaCuadrillas.find(g => g.id === _editGrupoId);
+    if (grupo) { grupo.nombre = nombre; grupo.cultivo = cultivo; grupo.trabajadorId = trabajadorId; }
+  } else {
+    d.nominaCuadrillas.push({
+      id: uid(), semanaInicio: semCua, nombre, cultivo, trabajadorId, abono: 0,
+      actividades: [{ id: uid(), nombre: '', dias: emptyDiasCua() }],
+    });
+  }
+  saveData(d);
+  closeModal('modalGrupo');
+  renderCuadrillasGrupos();
+  toast(_editGrupoId ? 'Grupo actualizado' : 'Grupo agregado');
+}
+
+async function eliminarGrupo(gid, e) {
+  e.stopPropagation();
+  const d = loadData();
+  const grupo = (d.nominaCuadrillas||[]).find(g => g.id === gid);
+  const ok = await npConfirm({
+    title: 'Eliminar grupo',
+    body: `¿Eliminar el grupo "${grupo?.nombre || '(sin nombre)'}" y todas sus actividades?`,
+    okLabel: 'Eliminar', okColor: '#c0392b',
+  });
+  if (!ok) return;
+  d.nominaCuadrillas = (d.nominaCuadrillas||[]).filter(g => g.id !== gid);
+  saveData(d);
+  renderCuadrillasGrupos();
+  toast('Grupo eliminado');
+}
+
+function agregarActividad(gid) {
+  const d = loadData();
+  const grupo = (d.nominaCuadrillas||[]).find(g => g.id === gid);
+  if (!grupo) return;
+  if (!grupo.actividades) grupo.actividades = [];
+  grupo.actividades.push({ id: uid(), nombre: '', dias: emptyDiasCua() });
+  saveData(d);
+  renderCuadrillasGrupos();
+  // Re-open the group and focus the new activity name input
+  const grp = document.getElementById('cuaGrp-' + gid);
+  if (grp && !grp.classList.contains('open')) toggleCuadGroup(gid, null);
+}
+
+async function eliminarActividad(gid, actId, e) {
+  e.stopPropagation();
+  const d = loadData();
+  const grupo = (d.nominaCuadrillas||[]).find(g => g.id === gid);
+  if (!grupo) return;
+  const act = (grupo.actividades||[]).find(a => a.id === actId);
+  const ok = await npConfirm({
+    title: 'Eliminar actividad',
+    body: `¿Eliminar "${act?.nombre || 'esta actividad'}" del grupo "${grupo.nombre}"?`,
+    okLabel: 'Eliminar', okColor: '#c0392b',
+  });
+  if (!ok) return;
+  grupo.actividades = grupo.actividades.filter(a => a.id !== actId);
+  saveData(d);
+  renderCuadrillasGrupos();
+  if (document.getElementById('cuaGrp-' + gid)) {
+    const grp = document.getElementById('cuaGrp-' + gid);
+    if (grp && !grp.classList.contains('open')) toggleCuadGroup(gid, null);
+  }
+  toast('Actividad eliminada');
+}
+
+function renderNomina() {
+  const btn   = document.getElementById('btnCompact');
+  const label = document.getElementById('btnCompactLabel');
+  if (btn)   btn.classList.toggle('on', _compactView);
+  if (label) label.textContent = _compactView ? 'Detalle' : 'Compacto';
+
+  const semSem = getSemSemanal(_weekRef);
+  const semCua = getSemCuadrilla(_weekRef);
+  const d      = loadData();
+
+  // Trabaj map para lookup rápido
+  const trabMap = {};
+  d.trabajadores.forEach(t => { trabMap[t.id] = t; });
+
+  // Week label
+  const semSemDates = getDayDates(semSem, DAYS_SEM);
+  const semCuaDates = getDayDates(semCua, DAYS_CUA);
+  const s1 = parseDate(semSem); const e1 = parseDate(semSemDates[6]);
+  const s2 = parseDate(semCua); const e2 = parseDate(semCuaDates[6]);
+  document.getElementById('semanaLabel').textContent =
+    `Sem: ${fmtWeekRange(s1, e1)}  ·  Cuad: ${fmtWeekRange(s2, e2)}`;
+
+  // Nominas separadas por tipo
+  const nominasSem = d.nominaSemanal.filter(n => {
+    const t = trabMap[n.trabajadorId];
+    return t && t.tipo === 'semanal' && n.semanaInicio === semSem;
+  });
+
+  const totSem     = nominasSem.reduce((s, n) => s + calcTotal(n), 0);
+  const abonoSem   = nominasSem.reduce((s, n) => s + (parseFloat(n.abono) || 0), 0);
+
+  // Cuadrilla grupos (nuevo modelo)
+  const gruposCua  = (d.nominaCuadrillas || []).filter(g => g.semanaInicio === semCua);
+  const totCua     = gruposCua.reduce((s, g) => s + calcGrupoTotal(g), 0);
+  const abonoCua   = gruposCua.reduce((s, g) => s + (parseFloat(g.abono) || 0), 0);
+  const totGeneral = totSem + totCua;
+  const totAbono   = abonoSem + abonoCua;
+
+  const kpiCard = (label, value, sub, color, id='') =>
+    `<div class="sum-card" style="--card-color:${color}">
+      <div class="sum-card-label">${label}</div>
+      <div class="sum-card-value"${id ? ` id="${id}"` : ''}>${fmtMXN(value)}</div>
+      <div class="sum-card-sub">${sub}</div>
+    </div>`;
+
+  document.getElementById('cardsNomina').innerHTML =
+    kpiCard('Nómina Semanales',   totSem,              `${nominasSem.length} trabajadores`, 'var(--primary)', 'kpi-nom-sem') +
+    kpiCard('Abonos Semanales',   abonoSem,            'Anticipos / Descuentos',            'var(--warn)')    +
+    kpiCard('Reciben Semanales',  totSem - abonoSem,   'Nómina − Abonos',                   'var(--info)',   'kpi-sem')     +
+    kpiCard('Nómina Cuadrillas',  totCua,              `${gruposCua.length} grupo${gruposCua.length !== 1 ? 's' : ''}`, '#f59e0b', 'kpi-nom-cua') +
+    kpiCard('Abonos Cuadrillas',  abonoCua,            'Anticipos / Descuentos',            '#ef4444')        +
+    kpiCard('Reciben Cuadrillas', totCua - abonoCua,   'Nómina − Abonos',                   'var(--purple)', 'kpi-cua')    +
+    kpiCard('Total Nómina',       totGeneral,          `${nominasSem.length} sem · ${gruposCua.length} grupos`, 'var(--dark)', 'kpi-tot') +
+    kpiCard('Total Abonos',       totAbono,            'Semanales + Cuadrillas',            '#64748b',       'kpi-abo')    +
+    kpiCard('Total a Recibir',    totGeneral - totAbono,'Nómina − Abonos',                  'var(--accent)', 'kpi-rec');
+
+  // Tabla Semanales
+  document.getElementById('theadSem').innerHTML = `<tr>
+    <th style="min-width:160px;">Trabajador</th>
+    ${buildDayHead(DAYS_SEM, LABELS_SEM, semSem)}
+    <th class="td-num" style="min-width:90px;">TOTAL</th>
+    <th class="td-num" style="min-width:100px;">ABONO</th>
+    <th class="td-num" style="min-width:90px;">RECIBE</th>
+    <th style="width:36px;"></th>
+  </tr>`;
+  document.getElementById('tbodySem').innerHTML = buildRows(nominasSem, trabMap, DAYS_SEM, 'semanal');
+
+  // Tabla Cuadrillas (nuevo modelo: grupos con actividades)
+  renderCuadrillasGrupos();
+}
+
+// ══════════════════════════════════════════════
+//  NÓMINA — UPDATE HANDLERS (debounced)
+// ══════════════════════════════════════════════
+function updateDayField(nomId, day, field, value) {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    const d = loadData();
+    const nom = d.nominaSemanal.find(n => n.id === nomId);
+    if (!nom) return;
+    if (!nom.dias[day]) nom.dias[day] = { block:'', actividad:'', monto:0, extras:0 };
+    if (field === 'monto' || field === 'extras') {
+      nom.dias[day][field] = parseFloat(value) || 0;
+    } else {
+      nom.dias[day][field] = value;
+    }
+    saveData(d);
+    refreshRowTotals(nom);
+    if (_compactView && (field === 'monto' || field === 'extras')) {
+      const chipTd = document.getElementById('chip-' + nomId + '-' + day);
+      if (chipTd) {
+        const d2 = nom.dias[day] || {};
+        const val = (parseFloat(d2.monto)||0) + (parseFloat(d2.extras)||0);
+        chipTd.innerHTML = val > 0
+          ? `<span class="compact-chip worked">${fmtMXN(val)}</span>`
+          : `<span class="compact-chip empty">—</span>`;
+      }
+    }
+  }, 350);
+}
+
+function updateAbono(nomId, value) {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    const d = loadData();
+    const nom = d.nominaSemanal.find(n => n.id === nomId);
+    if (!nom) return;
+    nom.abono = parseFloat(value) || 0;
+    saveData(d);
+    refreshRowTotals(nom);
+  }, 350);
+}
+
+function refreshRowTotals(nom) {
+  const tot   = calcTotal(nom);
+  const abono = parseFloat(nom.abono) || 0;
+  const totEl = document.getElementById('tot-' + nom.id);
+  const recEl = document.getElementById('rec-' + nom.id);
+  if (totEl) totEl.textContent = fmtMXN(tot);
+  if (recEl) recEl.textContent = fmtMXN(tot - abono);
+
+  // Refresh group subtotal
+  const row = document.querySelector(`tr[data-nomid="${nom.id}"]`);
+  if (row) {
+    const tipo  = row.dataset.tipo;
+    const gid   = row.dataset.group;
+    const grpEl = gid ? document.getElementById(gid) : null;
+    if (grpEl) {
+      // Sum all rows in this group
+      const groupRows = document.querySelectorAll(`tr[data-group="${gid}"]`);
+      let grpTot = 0;
+      groupRows.forEach(r => {
+        const id = r.dataset.nomid;
+        const el = document.getElementById('tot-' + id);
+        if (el) grpTot += parseMXN(el.textContent);
+      });
+      const valEl = grpEl.querySelector('.sub-val');
+      if (valEl) valEl.textContent = fmtMXN(grpTot);
+    }
+
+    // Refresh table footer and KPI cards
+    if (tipo) refreshTableFooter(tipo);
+  }
+}
+
+function parseMXN(s) {
+  return parseFloat((s || '').replace(/[^0-9.-]/g, '')) || 0;
+}
+
+function refreshTableFooter(tipo) {
+  if (tipo === 'cuadrilla') { refreshCuaFooter(); return; }
+  const tbody = document.getElementById('tbodySem');
+  if (!tbody) return;
+
+  let grandTot = 0, grandAbo = 0;
+  tbody.querySelectorAll(`tr[data-tipo="${tipo}"]`).forEach(r => {
+    const id = r.dataset.nomid;
+    const totEl = document.getElementById('tot-' + id);
+    const aboEl = r.querySelector('.cell-inp.num');
+    if (totEl) grandTot += parseMXN(totEl.textContent);
+    if (aboEl) grandAbo += parseFloat(aboEl.value) || 0;
+  });
+
+  const footTot = document.getElementById(`foot-tot-${tipo}`);
+  const footAbo = document.getElementById(`foot-abo-${tipo}`);
+  const footRec = document.getElementById(`foot-rec-${tipo}`);
+  if (footTot) footTot.textContent = fmtMXN(grandTot);
+  if (footAbo) footAbo.textContent = fmtMXN(grandAbo);
+  if (footRec) footRec.textContent = fmtMXN(grandTot - grandAbo);
+
+  // Refresh KPI cards
+  const semTot = parseMXN(document.getElementById('foot-tot-semanal')?.textContent);
+  const semAbo = parseMXN(document.getElementById('foot-abo-semanal')?.textContent);
+  const cuaTot = parseMXN(document.getElementById('foot-tot-cuadrilla')?.textContent);
+  const cuaAbo = parseMXN(document.getElementById('foot-abo-cuadrilla')?.textContent);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmtMXN(v); };
+  set('kpi-nom-sem', semTot);
+  set('kpi-sem',     semTot - semAbo);
+  set('kpi-nom-cua', cuaTot);
+  set('kpi-cua',     cuaTot - cuaAbo);
+  set('kpi-tot',     semTot + cuaTot);
+  set('kpi-abo',     semAbo + cuaAbo);
+  set('kpi-rec',     (semTot + cuaTot) - (semAbo + cuaAbo));
+}
+
+// ══════════════════════════════════════════════
+//  NÓMINA — ACCIONES
+// ══════════════════════════════════════════════
+function cargarCuadrillas() {
+  const semSem = getSemSemanal(_weekRef);
+  const semCua = getSemCuadrilla(_weekRef);
+  const d = loadData();
+
+  // Cuadrillas con al menos un trabajador activo no cargado aún
+  const cuadrillasMap = {};
+  d.trabajadores.filter(t => t.activo && t.tipo === 'cuadrilla').forEach(t => {
+    const label = t.cuadrilla || '(sin cuadrilla)';
+    if (!cuadrillasMap[label]) cuadrillasMap[label] = [];
+    cuadrillasMap[label].push(t);
+  });
+
+  // Quitar cuadrillas donde TODOS sus miembros ya están cargados
+  const yaEnSemana = new Set(
+    d.nominaSemanal.filter(n => n.semanaInicio === semCua).map(n => n.trabajadorId)
+  );
+  const disponibles = Object.entries(cuadrillasMap)
+    .map(([label, trabajadores]) => ({
+      label,
+      trabajadores,
+      pendientes: trabajadores.filter(t => !yaEnSemana.has(t.id))
+    }))
+    .filter(g => g.pendientes.length > 0)
+    .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+
+  if (!disponibles.length) {
+    toast('Todas las cuadrillas activas ya están registradas esta semana');
+    return;
+  }
+
+  const lista = document.getElementById('cargarCuadrillasList');
+  lista.innerHTML = disponibles.map(g => `
+    <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background .15s;"
+      onmouseover="this.style.background='var(--light)'" onmouseout="this.style.background=''">
+      <input type="checkbox" value="${escH(g.label)}" checked
+        style="width:16px;height:16px;accent-color:var(--primary);flex-shrink:0;">
+      <div>
+        <div style="font-weight:700;font-size:13px;">${escH(g.label)}</div>
+        <div style="font-size:11px;color:var(--muted);">${g.pendientes.length} trabajador${g.pendientes.length !== 1 ? 'es' : ''} por cargar</div>
+      </div>
+    </label>`).join('');
+
+  openModal('modalCargar');
+}
+
+function confirmarCargarCuadrillas() {
+  const semCua = getSemCuadrilla(_weekRef);
+  const d = loadData();
+
+  const checks = document.querySelectorAll('#cargarCuadrillasList input[type="checkbox"]:checked');
+  const seleccionadas = new Set([...checks].map(c => c.value));
+  if (!seleccionadas.size) { toast('Selecciona al menos una cuadrilla', true); return; }
+
+  let cnt = 0;
+  d.trabajadores.filter(t => t.activo && t.tipo === 'cuadrilla' && seleccionadas.has(t.cuadrilla || '(sin cuadrilla)')).forEach(t => {
+    const yaExiste = d.nominaSemanal.some(n => n.semanaInicio === semCua && n.trabajadorId === t.id);
+    if (!yaExiste) { getOrCreateNomina(semCua, t.id); cnt++; }
+  });
+
+  closeModal('modalCargar');
+  renderNomina();
+  toast(`${cnt} trabajador${cnt !== 1 ? 'es' : ''} cargado${cnt !== 1 ? 's' : ''}`);
+}
+
+let _agrTrabDisponibles = [];
+
+function _renderListaAgregar(trabajadores) {
+  const lista = document.getElementById('agregarTrabajadoresList');
+  lista.innerHTML = trabajadores.map(t => `
+    <label data-id="${t.id}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background .15s;user-select:none;"
+      onmouseover="this.style.background='var(--light)'" onmouseout="this.style.background=''">
+      <input type="checkbox" value="${t.id}"
+        style="width:16px;height:16px;accent-color:var(--primary);flex-shrink:0;cursor:pointer;"
+        onchange="_actualizarContadorAgregar()">
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:13px;">${escH(t.nombre)}</div>
+        <div style="font-size:11px;color:var(--muted);">${t.cuadrilla ? escH(t.cuadrilla) + ' · ' : ''}${escH(t.puesto || t.tipo)}</div>
+      </div>
+    </label>`).join('');
+  _actualizarContadorAgregar();
+}
+
+function _actualizarContadorAgregar() {
+  const total     = document.querySelectorAll('#agregarTrabajadoresList input[type="checkbox"]').length;
+  const marcados  = document.querySelectorAll('#agregarTrabajadoresList input[type="checkbox"]:checked').length;
+  document.getElementById('agrTrabCount').textContent = `${marcados} de ${total} seleccionado${marcados !== 1 ? 's' : ''}`;
+  document.getElementById('btnAgregarLabel').textContent = marcados
+    ? `Agregar ${marcados} trabajador${marcados !== 1 ? 'es' : ''}`
+    : 'Agregar seleccionados';
+  const btnTodos = document.getElementById('btnTodosAgregar');
+  btnTodos.textContent = marcados === total ? 'Ninguno' : 'Todos';
+}
+
+function filtrarListaAgregar() {
+  const q = (document.getElementById('buscarAgrTrab').value || '').toLowerCase();
+  const filtrados = q
+    ? _agrTrabDisponibles.filter(t =>
+        t.nombre.toLowerCase().includes(q) ||
+        (t.puesto  || '').toLowerCase().includes(q) ||
+        (t.cuadrilla || '').toLowerCase().includes(q))
+    : _agrTrabDisponibles;
+  _renderListaAgregar(filtrados);
+}
+
+function toggleTodosAgregar() {
+  const checks = document.querySelectorAll('#agregarTrabajadoresList input[type="checkbox"]');
+  const marcados = document.querySelectorAll('#agregarTrabajadoresList input[type="checkbox"]:checked').length;
+  const marcar = marcados < checks.length;
+  checks.forEach(c => c.checked = marcar);
+  _actualizarContadorAgregar();
+}
+
+function abrirAgregarTrabajador() {
+  const semSem = getSemSemanal(_weekRef);
+  const semCua = getSemCuadrilla(_weekRef);
+  const d = loadData();
+
+  const existentes = new Set(
+    d.nominaSemanal
+      .filter(n => n.semanaInicio === semSem || n.semanaInicio === semCua)
+      .map(n => n.trabajadorId)
+  );
+  _agrTrabDisponibles = d.trabajadores
+    .filter(t => t.activo && t.tipo === 'semanal' && !existentes.has(t.id))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+  if (!_agrTrabDisponibles.length) { toast('Todos los trabajadores activos ya están en esta semana'); return; }
+
+  document.getElementById('buscarAgrTrab').value = '';
+  _renderListaAgregar(_agrTrabDisponibles);
+  openModal('modalAgregar');
+}
+
+function confirmarAgregarTrabajador() {
+  const checks = document.querySelectorAll('#agregarTrabajadoresList input[type="checkbox"]:checked');
+  if (!checks.length) { toast('Selecciona al menos un trabajador', true); return; }
+
+  const d = loadData();
+  let cnt = 0;
+  checks.forEach(chk => {
+    const trab = d.trabajadores.find(t => t.id === chk.value);
+    if (!trab) return;
+    const semana = trab.tipo === 'cuadrilla' ? getSemCuadrilla(_weekRef) : getSemSemanal(_weekRef);
+    getOrCreateNomina(semana, trab.id);
+    cnt++;
+  });
+
+  closeModal('modalAgregar');
+  renderNomina();
+  toast(`${cnt} trabajador${cnt !== 1 ? 'es' : ''} agregado${cnt !== 1 ? 's' : ''}`);
+}
+
+async function copiarSemanaAnterior() {
+  const d = loadData();
+  const trabMap = {};
+  d.trabajadores.forEach(t => { trabMap[t.id] = t; });
+
+  const semSem = getSemSemanal(_weekRef);
+  const semCua = getSemCuadrilla(_weekRef);
+
+  const prevRef = new Date(_weekRef);
+  prevRef.setDate(prevRef.getDate() - 7);
+  const prevSemSem = getSemSemanal(prevRef);
+  const prevSemCua = getSemCuadrilla(prevRef);
+
+  // Semanales — trabajadores de semana anterior
+  const prevNominasSem = d.nominaSemanal.filter(n => {
+    const t = trabMap[n.trabajadorId];
+    return t && t.tipo === 'semanal' && n.semanaInicio === prevSemSem;
+  });
+  const existentesSem = new Set(
+    d.nominaSemanal.filter(n => n.semanaInicio === semSem).map(n => n.trabajadorId)
+  );
+  const aCopiarSem = prevNominasSem.filter(n => {
+    const t = trabMap[n.trabajadorId];
+    return t && t.activo && !existentesSem.has(n.trabajadorId);
+  });
+
+  // Cuadrilla grupos de semana anterior
+  const prevGrupos = (d.nominaCuadrillas||[]).filter(g => g.semanaInicio === prevSemCua);
+  const gruposExistentes = new Set(
+    (d.nominaCuadrillas||[]).filter(g => g.semanaInicio === semCua).map(g => g.nombre)
+  );
+  const aCopiarGrupos = prevGrupos.filter(g => !gruposExistentes.has(g.nombre));
+
+  if (!aCopiarSem.length && !aCopiarGrupos.length) {
+    toast('Todo ya está copiado o no hay registros en la semana anterior'); return;
+  }
+
+  const linesSem = aCopiarSem.length
+    ? `Semanales (${aCopiarSem.length}): ${aCopiarSem.map(n => trabMap[n.trabajadorId]?.nombre || '?').join(', ')}`
+    : '';
+  const linesGrp = aCopiarGrupos.length
+    ? `Grupos cuadrilla (${aCopiarGrupos.length}): ${aCopiarGrupos.map(g => g.nombre).join(', ')}`
+    : '';
+  const body = [linesSem, linesGrp].filter(Boolean).join('\n\n');
+
+  const ok = await npConfirm({
+    title: 'Copiar semana anterior',
+    body: `Se copiará la estructura sin montos:\n\n${body}`,
+    okLabel: 'Copiar', okColor: '#2d7a4f',
+  });
+  if (!ok) return;
+
+  // Copiar semanales
+  aCopiarSem.forEach(prevNom => {
+    const nuevaDias = {};
+    ALL_DAYS.forEach(day => {
+      const p = prevNom.dias[day] || {};
+      nuevaDias[day] = { block: p.block||'', actividad: p.actividad||'', monto: 0, extras: 0, nota_extras: '', cultivo: p.cultivo||'' };
+    });
+    d.nominaSemanal.push({ id: uid(), semanaInicio: semSem, trabajadorId: prevNom.trabajadorId, dias: nuevaDias, abono: 0 });
+  });
+
+  // Copiar grupos cuadrilla (estructura + actividades, sin montos)
+  if (!d.nominaCuadrillas) d.nominaCuadrillas = [];
+  aCopiarGrupos.forEach(prevGrupo => {
+    const nuevasActs = (prevGrupo.actividades||[]).map(act => ({
+      id: uid(), nombre: act.nombre, dias: emptyDiasCua(),
+    }));
+    d.nominaCuadrillas.push({
+      id: uid(), semanaInicio: semCua,
+      nombre: prevGrupo.nombre, cultivo: prevGrupo.cultivo||'',
+      abono: 0, actividades: nuevasActs,
+    });
+  });
+
+  saveData(d);
+  renderNomina();
+  const parts = [];
+  if (aCopiarSem.length)    parts.push(`${aCopiarSem.length} trabajador${aCopiarSem.length !== 1 ? 'es' : ''}`);
+  if (aCopiarGrupos.length) parts.push(`${aCopiarGrupos.length} grupo${aCopiarGrupos.length !== 1 ? 's' : ''} cuadrilla`);
+  toast(`Copiado: ${parts.join(' · ')}`);
+}
+
+async function eliminarNomina(id) {
+  const d = loadData();
+  const nom = d.nominaSemanal.find(n => n.id === id);
+  const trab = nom ? (loadData().trabajadores.find(t => t.id === nom.trabajadorId)) : null;
+  const ok = await npConfirm({
+    title: 'Eliminar registro',
+    body: `¿Eliminar la nómina de ${trab ? trab.nombre : 'este trabajador'} de esta semana?`,
+    okLabel: 'Eliminar',
+    okColor: '#c0392b',
+  });
+  if (!ok) return;
+  d.nominaSemanal = d.nominaSemanal.filter(n => n.id !== id);
+  saveData(d);
+  renderNomina();
+  toast('Registro eliminado');
+}
+
+// ══════════════════════════════════════════════
+//  TAB TRABAJADORES
+// ══════════════════════════════════════════════
+let _editTrabId = null;
+
+function renderTrabajadores() {
+  const d    = loadData();
+  const q    = (document.getElementById('buscarTrab').value || '').toLowerCase();
+  const tipo = document.getElementById('filtroTipo').value;
+  const act  = document.getElementById('filtroActivo').value;
+
+  let list = d.trabajadores.filter(t => {
+    if (q && !t.nombre.toLowerCase().includes(q)) return false;
+    if (tipo && t.tipo !== tipo) return false;
+    if (act === '1' && !t.activo) return false;
+    if (act === '0' &&  t.activo) return false;
+    return true;
+  });
+
+  const tots = d.trabajadores.reduce((a, t) => { a[t.tipo] = (a[t.tipo] || 0) + 1; return a; }, {});
+  document.getElementById('cardsTrab').innerHTML = `
+    <div class="sum-card" style="--card-color:var(--primary)">
+      <div class="sum-card-label">Semanales</div>
+      <div class="sum-card-value">${d.trabajadores.filter(t => t.tipo==='semanal' && t.activo).length}</div>
+      <div class="sum-card-sub">activos de ${tots.semanal || 0}</div>
+    </div>
+    <div class="sum-card" style="--card-color:var(--warn)">
+      <div class="sum-card-label">Cuadrillas</div>
+      <div class="sum-card-value">${d.trabajadores.filter(t => t.tipo==='cuadrilla' && t.activo).length}</div>
+      <div class="sum-card-sub">activos de ${tots.cuadrilla || 0}</div>
+    </div>
+    <div class="sum-card" style="--card-color:var(--info)">
+      <div class="sum-card-label">Total trabajadores</div>
+      <div class="sum-card-value">${d.trabajadores.filter(t => t.activo).length}</div>
+      <div class="sum-card-sub">de ${d.trabajadores.length} registrados</div>
+    </div>`;
+
+  const tb = document.getElementById('tbodyTrab');
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="7" class="td-empty">Sin trabajadores registrados.</td></tr>`;
+    return;
+  }
+  tb.innerHTML = list.map(t => `
+    <tr>
+      <td><b>${escH(t.nombre)}</b><br><span style="font-size:11px;color:var(--muted);">${escH(t.blockDefault || '')}</span></td>
+      <td>${t.tipo === 'semanal'
+        ? '<span class="week-nav-badge badge-semanal">Semanal</span>'
+        : '<span class="week-nav-badge badge-cuadrilla">Cuadrilla</span>'}</td>
+      <td>${t.cuadrilla ? `<span class="cuad-tag">${escH(t.cuadrilla)}</span>` : '<span style="color:var(--muted);">—</span>'}</td>
+      <td>${escH(t.puesto || '')}</td>
+      <td class="td-num">${fmtMXN(t.tarifaDia)}</td>
+      <td>${t.activo
+        ? '<span class="pago-chip pagado">Activo</span>'
+        : '<span class="pago-chip pendiente">Inactivo</span>'}</td>
+      <td><div class="td-actions">
+        <button class="btn-icon np-write" title="Editar" onclick="abrirModalTrab('${t.id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="btn-icon del" title="Eliminar" onclick="eliminarTrab('${t.id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function abrirModalTrab(id) {
+  _editTrabId = id;
+  const d = loadData();
+  const t = id ? d.trabajadores.find(x => x.id === id) : null;
+
+  document.getElementById('modalTrabTitle').textContent = t ? 'Editar Trabajador' : 'Nuevo Trabajador';
+  document.getElementById('ft_nombre').value    = t?.nombre       || '';
+  document.getElementById('ft_tipo').value      = t?.tipo         || 'cuadrilla';
+  document.getElementById('ft_puesto').value    = t?.puesto       || '';
+  document.getElementById('ft_cuadrilla').value = t?.cuadrilla    || '';
+  document.getElementById('ft_tarifa').value    = t?.tarifaDia    || '';
+  document.getElementById('ft_block').value     = t?.blockDefault || '';
+  const sw = document.getElementById('ft_activo');
+  sw.classList.toggle('on', t ? t.activo : true);
+
+  const cuadrillas = [...new Set(d.trabajadores.filter(x => x.cuadrilla).map(x => x.cuadrilla))];
+  document.getElementById('cuadrillasList').innerHTML = cuadrillas.map(c => `<option value="${escH(c)}">`).join('');
+
+  toggleCuadrillaField();
+  openModal('modalTrab');
+}
+
+function toggleCuadrillaField() {
+  const tipo = document.getElementById('ft_tipo').value;
+  document.getElementById('fieldCuadrilla').style.display = tipo === 'cuadrilla' ? '' : 'none';
+}
+
+function guardarTrabajador() {
+  const nombre = document.getElementById('ft_nombre').value.trim();
+  if (!nombre) { alert('El nombre es requerido.'); return; }
+
+  const t = {
+    id:           _editTrabId || uid(),
+    nombre,
+    tipo:         document.getElementById('ft_tipo').value,
+    puesto:       document.getElementById('ft_puesto').value.trim(),
+    cuadrilla:    document.getElementById('ft_cuadrilla').value.trim(),
+    tarifaDia:    parseFloat(document.getElementById('ft_tarifa').value) || 0,
+    blockDefault: document.getElementById('ft_block').value.trim(),
+    activo:       document.getElementById('ft_activo').classList.contains('on')
+  };
+
+  const d = loadData();
+  const idx = d.trabajadores.findIndex(x => x.id === t.id);
+  if (idx >= 0) d.trabajadores[idx] = t; else d.trabajadores.push(t);
+  saveData(d);
+  closeModal('modalTrab');
+  renderTrabajadores();
+  toast(_editTrabId ? 'Trabajador actualizado' : 'Trabajador registrado');
+}
+
+function eliminarTrab(id) {
+  const d = loadData();
+  const t = d.trabajadores.find(x => x.id === id);
+  if (!confirm(`¿Eliminar a ${t?.nombre}?`)) return;
+  d.trabajadores  = d.trabajadores.filter(x => x.id !== id);
+  d.nominaSemanal = d.nominaSemanal.filter(x => x.trabajadorId !== id);
+  saveData(d);
+  renderTrabajadores();
+  toast('Trabajador eliminado');
+}
+
+// ══════════════════════════════════════════════
+//  MODALES
+// ══════════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('show');    document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); document.body.style.overflow = ''; }
+document.querySelectorAll('.overlay').forEach(el =>
+  el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); })
+);
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">${err
+    ? '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+    : '<polyline points="20 6 9 17 4 12"/>'}</svg> ${msg}`;
+  document.getElementById('toastWrap').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ══════════════════════════════════════════════
+//  REPORTE PDF
+// ══════════════════════════════════════════════
+function generarReportePDF() {
+  const semSem = getSemSemanal(_weekRef);
+  const semCua = getSemCuadrilla(_weekRef);
+  const d      = loadData();
+
+  const trabMap = {};
+  d.trabajadores.forEach(t => { trabMap[t.id] = t; });
+
+  const nominasSem = d.nominaSemanal.filter(n => {
+    const t = trabMap[n.trabajadorId];
+    return t && t.tipo === 'semanal' && n.semanaInicio === semSem;
+  });
+  const gruposCuaPdf = (d.nominaCuadrillas||[]).filter(g => g.semanaInicio === semCua);
+
+  // Calcula totales por block para un nomina
+  function blockBreakdown(nom) {
+    const map = {};
+    ALL_DAYS.forEach(day => {
+      const dia = nom.dias[day];
+      if (!dia) return;
+      const m = parseFloat(dia.monto)  || 0;
+      const e = parseFloat(dia.extras) || 0;
+      if (!m && !e) return;
+      const b = dia.block || '(sin block)';
+      if (!map[b]) map[b] = { monto: 0, extras: 0, notas: [] };
+      map[b].monto  += m;
+      map[b].extras += e;
+      if (e > 0 && dia.nota_extras) map[b].notas.push(dia.nota_extras.trim());
+    });
+    return map;
+  }
+
+  const mxn = n => new Intl.NumberFormat('es-MX', { style:'currency', currency:'MXN' }).format(n || 0);
+  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // Semana label helpers
+  const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  function semLabel(ini, dayKeys) {
+    const dates = getDayDates(ini, dayKeys);
+    const s = parseDate(ini);
+    const e = parseDate(dates[6]);
+    return `${s.getDate()} ${MESES[s.getMonth()]} — ${e.getDate()} ${MESES[e.getMonth()]} ${e.getFullYear()}`;
+  }
+
+  // Construye filas de una sección (semanales o cuadrillas agrupadas por cuadrilla)
+  function buildSeccion(nominas, dayKeys, agrupar) {
+    if (!nominas.length) return '<tr><td colspan="5" style="text-align:center;color:#888;padding:16px;">Sin registros</td></tr>';
+
+    let html = '';
+
+    if (agrupar) {
+      // Agrupar por cuadrilla
+      const grupos = {};
+      nominas.forEach(nom => {
+        const t = trabMap[nom.trabajadorId];
+        const g = t?.cuadrilla || '—';
+        if (!grupos[g]) grupos[g] = [];
+        grupos[g].push({ nom, t });
+      });
+
+      Object.entries(grupos).sort(([a],[b]) => a.localeCompare(b,'es')).forEach(([cuad, items]) => {
+        const subtot = items.reduce((s,{nom}) => s + calcTotal(nom), 0);
+        const subabn = items.reduce((s,{nom}) => s + (parseFloat(nom.abono)||0), 0);
+        html += `<tr style="background:#f0faf4;">
+          <td colspan="5" style="padding:7px 10px;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#1a5c35;">
+            ▸ ${esc(cuad)} &nbsp;—&nbsp; ${mxn(subtot)} nómina · reciben ${mxn(subtot - subabn)}
+          </td>
+        </tr>`;
+        items.forEach(({ nom, t }) => html += buildTrabRow(nom, t));
+      });
+    } else {
+      nominas.forEach(nom => {
+        const t = trabMap[nom.trabajadorId];
+        html += buildTrabRow(nom, t);
+      });
+    }
+
+    // Totales de sección
+    const totNom = nominas.reduce((s,n) => s + calcTotal(n), 0);
+    const totAbn = nominas.reduce((s,n) => s + (parseFloat(n.abono)||0), 0);
+    html += `<tr style="background:#e8f5e9;font-weight:700;border-top:2px solid #2d7a4f;">
+      <td colspan="2" style="padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#666;text-align:right;">Total sección</td>
+      <td style="padding:8px 10px;text-align:right;">${mxn(totNom)}</td>
+      <td style="padding:8px 10px;text-align:right;">${mxn(totAbn)}</td>
+      <td style="padding:8px 10px;text-align:right;color:#2d7a4f;">${mxn(totNom - totAbn)}</td>
+    </tr>`;
+    return html;
+  }
+
+  function buildTrabRow(nom, trab) {
+    if (!trab) return '';
+    const breakdown = blockBreakdown(nom);
+    const blocks    = Object.entries(breakdown).sort(([a],[b]) => a.localeCompare(b,'es'));
+    const tot   = calcTotal(nom);
+    const abono = parseFloat(nom.abono) || 0;
+
+    if (!blocks.length) {
+      return `<tr>
+        <td style="padding:7px 10px 7px 20px;"><b>${esc(trab.nombre)}</b>${trab.puesto ? '<br><span style="font-size:10px;color:#888;">'+esc(trab.puesto)+'</span>' : ''}</td>
+        <td style="padding:7px 10px;color:#aaa;font-size:12px;">Sin registros</td>
+        <td style="padding:7px 10px;text-align:right;">—</td>
+        <td style="padding:7px 10px;text-align:right;">${mxn(abono)}</td>
+        <td style="padding:7px 10px;text-align:right;">—</td>
+      </tr>`;
+    }
+
+    let html = '';
+    blocks.forEach(([block, vals], idx) => {
+      const subtot = vals.monto + vals.extras;
+      html += `<tr style="${idx % 2 === 1 ? 'background:#fafafa;' : ''}">
+        ${idx === 0
+          ? `<td style="padding:7px 10px 2px 20px;" rowspan="${blocks.length + 1}"><b>${esc(trab.nombre)}</b>${trab.puesto ? '<br><span style="font-size:10px;color:#888;">'+esc(trab.puesto)+'</span>' : ''}</td>`
+          : ''}
+        <td style="padding:${idx === 0 ? '7px' : '2px'} 10px;font-size:12px;color:#444;">${esc(block)}</td>
+        <td style="padding:${idx === 0 ? '7px' : '2px'} 10px;text-align:right;font-size:12px;">${mxn(subtot)}${vals.extras ? `<br><span style="font-size:10px;color:#b45309;">+${mxn(vals.extras)} extra</span>${vals.notas&&vals.notas.length?`<br><span style="font-size:9px;color:#92400e;font-style:italic;">${esc(vals.notas.join('; '))}</span>`:''}` : ''}</td>
+        ${idx === 0
+          ? `<td style="padding:7px 10px;text-align:right;vertical-align:top;" rowspan="${blocks.length + 1}">${mxn(abono)}</td>
+             <td style="padding:7px 10px;text-align:right;font-weight:700;color:#2d7a4f;vertical-align:top;" rowspan="${blocks.length + 1}">${mxn(tot - abono)}</td>`
+          : ''}
+      </tr>`;
+    });
+    // Fila subtotal del trabajador
+    html += `<tr style="border-top:1px solid #e0e0e0;">
+      <td style="padding:4px 10px;font-size:11px;text-align:right;color:#888;">Total</td>
+      <td style="padding:4px 10px;text-align:right;font-weight:700;">${mxn(tot)}</td>
+    </tr>`;
+    return html;
+  }
+
+  const htmlSem = buildSeccion(nominasSem, DAYS_SEM, false);
+
+  // PDF cuadrilla — grupos con actividades
+  function buildCuaGrupos(grupos) {
+    if (!grupos.length) return '<tr><td colspan="5" style="text-align:center;color:#888;padding:16px;">Sin grupos registrados</td></tr>';
+    let html = '';
+    grupos.forEach(grupo => {
+      const grupoTot = calcGrupoTotal(grupo);
+      const abono    = parseFloat(grupo.abono) || 0;
+      html += `<tr style="background:#fffbe6;">
+        <td colspan="5" style="padding:7px 10px;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#92400e;">
+          ▸ ${esc(grupo.nombre||'Sin nombre')}${grupo.cultivo?' · '+esc(grupo.cultivo):''}
+          &nbsp;—&nbsp; ${mxn(grupoTot)} nómina · reciben ${mxn(grupoTot - abono)}
+        </td>
+      </tr>`;
+      (grupo.actividades||[]).forEach(act => {
+        const actTot = calcActTotal(act);
+        if (!actTot) return;
+        // Breakdown by day
+        const diasConMonto = DAYS_CUA.filter(day => (parseFloat((act.dias||{})[day]?.monto)||0) > 0);
+        const diasStr = diasConMonto.map(day => {
+          const dia = (act.dias||{})[day]||{};
+          const lbl = LABELS_CUA[DAYS_CUA.indexOf(day)];
+          const cant = dia.cantidad ? ` ×${dia.cantidad}` : '';
+          return `${lbl}${cant}: ${mxn(dia.monto)}`;
+        }).join('  ·  ');
+        html += `<tr>
+          <td style="padding:6px 10px 6px 20px;"><b>${esc(act.nombre||'(sin nombre)')}</b></td>
+          <td style="padding:6px 10px;font-size:11px;color:#666;">${diasStr}</td>
+          <td style="padding:6px 10px;text-align:right;">${mxn(actTot)}</td>
+          <td></td><td></td>
+        </tr>`;
+      });
+      html += `<tr style="border-top:1px solid #e8e4d0;">
+        <td colspan="2" style="padding:5px 10px;font-size:11px;text-align:right;color:#888;">Subtotal ${esc(grupo.nombre||'')} &nbsp;</td>
+        <td style="padding:5px 10px;text-align:right;font-weight:700;">${mxn(grupoTot)}</td>
+        <td style="padding:5px 10px;text-align:right;">${mxn(abono)}</td>
+        <td style="padding:5px 10px;text-align:right;font-weight:700;color:#2d7a4f;">${mxn(grupoTot - abono)}</td>
+      </tr>`;
+    });
+    const totNom = grupos.reduce((s,g) => s + calcGrupoTotal(g), 0);
+    const totAbn = grupos.reduce((s,g) => s + (parseFloat(g.abono)||0), 0);
+    html += `<tr style="background:#fffbe6;font-weight:700;border-top:2px solid #f59e0b;">
+      <td colspan="2" style="padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#666;text-align:right;">Total cuadrillas</td>
+      <td style="padding:8px 10px;text-align:right;">${mxn(totNom)}</td>
+      <td style="padding:8px 10px;text-align:right;">${mxn(totAbn)}</td>
+      <td style="padding:8px 10px;text-align:right;color:#2d7a4f;">${mxn(totNom - totAbn)}</td>
+    </tr>`;
+    return html;
+  }
+  const htmlCua = buildCuaGrupos(gruposCuaPdf);
+
+  const totNomSem = nominasSem.reduce((s,n) => s + calcTotal(n), 0);
+  const totAbnSem = nominasSem.reduce((s,n) => s + (parseFloat(n.abono)||0), 0);
+  const totNomCua = gruposCuaPdf.reduce((s,g) => s + calcGrupoTotal(g), 0);
+  const totAbnCua = gruposCuaPdf.reduce((s,g) => s + (parseFloat(g.abono)||0), 0);
+  const totGen    = totNomSem + totNomCua;
+  const totAbn    = totAbnSem + totAbnCua;
+
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html lang="es"><head>
+<meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+<title>Nómina Campo — Reporte</title>
+<style>
+  @page { size: letter; margin: 15mm 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 13px; color: #1a1a2e; }
+  .page-hdr { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #2d7a4f; padding-bottom:10px; margin-bottom:18px; }
+  .page-hdr-title { font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#1a5c35; }
+  .page-hdr-sub { font-size:11px; color:#666; margin-top:3px; }
+  .page-hdr-right { text-align:right; font-size:11px; color:#666; }
+  .kpi-row { display:flex; gap:10px; margin-bottom:18px; }
+  .kpi { flex:1; border:1px solid #e0e0e0; border-radius:8px; padding:12px 14px; border-top:3px solid; }
+  .kpi-lbl { font-size:9px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:#666; margin-bottom:4px; }
+  .kpi-val { font-size:20px; font-weight:800; color:#1a5c35; line-height:1; }
+  .kpi-sub { font-size:10px; color:#888; margin-top:3px; }
+  .section-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.14em; color:#2d7a4f; margin:18px 0 8px; display:flex; align-items:center; gap:8px; }
+  .section-title::after { content:''; flex:1; height:1px; background:#e0e0e0; }
+  table { width:100%; border-collapse:collapse; margin-bottom:6px; font-size:12px; }
+  th { text-align:left; padding:7px 10px; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#666; border-bottom:2px solid #e0e0e0; background:#f9f9f9; }
+  th:not(:first-child) { text-align:right; }
+  td { border-bottom:1px solid #f0f0f0; vertical-align:top; }
+  .grand { margin-top:20px; border:2px solid #2d7a4f; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; background:#f0faf4; }
+  .grand-lbl { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#666; }
+  .grand-val { font-size:22px; font-weight:800; color:#1a5c35; }
+  .grand-sub { font-size:10px; color:#888; }
+  .footer { margin-top:24px; border-top:1px solid #e0e0e0; padding-top:8px; font-size:10px; color:#aaa; display:flex; justify-content:space-between; }
+  @media print { body { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head><body>
+<div class="page-hdr">
+  <div>
+    <div class="page-hdr-title">Nómina Campo — Norman Produce</div>
+    <div class="page-hdr-sub">Reporte por trabajador · Desglose por block</div>
+  </div>
+  <div class="page-hdr-right">
+    Generado: ${new Date().toLocaleDateString('es-MX', {day:'2-digit',month:'long',year:'numeric'})}<br>
+    Semanales: ${semLabel(semSem, DAYS_SEM)}<br>
+    Cuadrillas: ${semLabel(semCua, DAYS_CUA)}
+  </div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi" style="border-top-color:#2d7a4f;">
+    <div class="kpi-lbl">Nómina Semanales</div>
+    <div class="kpi-val">${mxn(totNomSem)}</div>
+    <div class="kpi-sub">${nominasSem.length} trabajadores · reciben ${mxn(totNomSem - totAbnSem)}</div>
+  </div>
+  <div class="kpi" style="border-top-color:#f59e0b;">
+    <div class="kpi-lbl">Nómina Cuadrillas</div>
+    <div class="kpi-val">${mxn(totNomCua)}</div>
+    <div class="kpi-sub">${gruposCuaPdf.length} grupo${gruposCuaPdf.length !== 1 ? 's' : ''} · reciben ${mxn(totNomCua - totAbnCua)}</div>
+  </div>
+  <div class="kpi" style="border-top-color:#3b82f6;">
+    <div class="kpi-lbl">Total Abonos</div>
+    <div class="kpi-val">${mxn(totAbn)}</div>
+    <div class="kpi-sub">Anticipos y descuentos</div>
+  </div>
+  <div class="kpi" style="border-top-color:#1a5c35;">
+    <div class="kpi-lbl">Gran Total a Pagar</div>
+    <div class="kpi-val">${mxn(totGen - totAbn)}</div>
+    <div class="kpi-sub">${nominasSem.length} sem · ${gruposCuaPdf.length} grupos</div>
+  </div>
+</div>
+
+<div class="section-title">Semanales &nbsp;·&nbsp; ${semLabel(semSem, DAYS_SEM)}</div>
+<table>
+  <thead><tr>
+    <th style="min-width:160px;">Trabajador</th>
+    <th style="min-width:120px;">Block</th>
+    <th style="text-align:right;">Monto</th>
+    <th style="text-align:right;">Abono</th>
+    <th style="text-align:right;">Recibe</th>
+  </tr></thead>
+  <tbody>${htmlSem}</tbody>
+</table>
+
+<div class="section-title">Cuadrillas &nbsp;·&nbsp; ${semLabel(semCua, DAYS_CUA)}</div>
+<table>
+  <thead><tr>
+    <th style="min-width:160px;">Trabajador</th>
+    <th style="min-width:120px;">Block</th>
+    <th style="text-align:right;">Monto</th>
+    <th style="text-align:right;">Abono</th>
+    <th style="text-align:right;">Recibe</th>
+  </tr></thead>
+  <tbody>${htmlCua}</tbody>
+</table>
+
+<div class="grand">
+  <div>
+    <div class="grand-lbl">Gran total a pagar</div>
+    <div class="grand-sub">${nominasSem.length} semanales · ${gruposCuaPdf.length} grupos cuadrilla · abonos ${mxn(totAbn)}</div>
+  </div>
+  <div class="grand-val">${mxn(totGen - totAbn)}</div>
+</div>
+
+<div class="footer">
+  <span>Norman Produce · Yaqui Valley</span>
+  <span>Nómina Campo — Reporte confidencial</span>
+</div>
+
+</body></html>`);
+  win.document.close();
+  setTimeout(() => win.print(), 400);
+}
+
+// ══════════════════════════════════════════════
+//  BLOCKS DESDE np_config
+// ══════════════════════════════════════════════
+function getBlocksFromConfig() {
+  try {
+    const cfg    = JSON.parse(localStorage.getItem('np_config') || '{}');
+    const ciclos = cfg.ciclos || {};
+    const activeCiclo = sessionStorage.getItem('np_current_ciclo')
+      || Object.keys(ciclos)
+           .filter(k => (ciclos[k].cultivos || []).some(c => c.nombre))
+           .sort((a, b) => b.localeCompare(a))[0]
+      || '';
+    const entries = activeCiclo && ciclos[activeCiclo]
+      ? [[activeCiclo, ciclos[activeCiclo]]]
+      : Object.entries(ciclos);
+    const blocks = new Set();
+    entries.forEach(([, d]) => {
+      (d.cultivos || []).forEach(c => { if (c.block) blocks.add(c.block); });
+    });
+    return [...blocks].sort();
+  } catch { return []; }
+}
+
+function populateBlocksList() {
+  const dl = document.getElementById('blocksList');
+  if (dl) dl.innerHTML = getBlocksFromConfig().map(b => `<option value="${escH(b)}">`).join('');
+  const dc = document.getElementById('cultivosList');
+  if (dc) dc.innerHTML = getCultivosFromConfig().map(c => `<option value="${escH(c)}">`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  CUSTOM CONFIRM DIALOG
+// ══════════════════════════════════════════════
+function npConfirm({ title = '¿Confirmar?', body = '', okLabel = 'Aceptar', okColor = '#4a7c2e', extraHtml = '' } = {}) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999;';
+    ov.innerHTML = `
+      <div style="background:#121A0F;border:1px solid #1e2d18;border-radius:12px;width:380px;max-width:90vw;box-shadow:0 8px 32px rgba(0,0,0,.6);font-family:inherit;overflow:hidden;">
+        <div style="background:#1a2b0e;padding:14px 18px;border-bottom:1px solid #1e2d18;">
+          <span style="color:#e8f0e2;font-weight:600;font-size:.95rem;">${title}</span>
+        </div>
+        <div style="padding:16px 18px;color:#c9d1c5;font-size:.875rem;white-space:pre-line;line-height:1.6;">${body}</div>
+        ${extraHtml}
+        <div style="background:#0e1410;padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #1e2d18;">
+          <button id="npConfCancel" style="padding:7px 16px;border-radius:7px;border:1px solid #2e4a18;background:transparent;color:#9eb88a;cursor:pointer;font-size:.85rem;">Cancelar</button>
+          <button id="npConfOk"     style="padding:7px 16px;border-radius:7px;border:none;background:${okColor};color:#fff;cursor:pointer;font-size:.85rem;font-weight:600;">${okLabel}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+    const getExtra = () => {
+      const sel = ov.querySelector('#npConfCultivo');
+      return sel ? { cultivo: sel.value } : {};
+    };
+    ov.querySelector('#npConfCancel').onclick = () => { ov.remove(); resolve(null); };
+    ov.querySelector('#npConfOk').onclick     = () => { const extra = getExtra(); ov.remove(); resolve({ ok: true, ...extra }); };
+    ov.onclick = e => { if (e.target === ov) { ov.remove(); resolve(null); } };
+  });
+}
+
+function getCultivosFromConfig() {
+  try {
+    const cfg    = JSON.parse(localStorage.getItem('np_config') || '{}');
+    const ciclos = cfg.ciclos || {};
+    const activeCiclo = sessionStorage.getItem('np_current_ciclo')
+      || Object.keys(ciclos).filter(k => (ciclos[k].cultivos || []).some(c => c.nombre)).sort((a,b) => b.localeCompare(a))[0]
+      || '';
+    const cicloData = activeCiclo ? ciclos[activeCiclo] : null;
+    return (cicloData?.cultivos || []).map(c => c.nombre).filter(Boolean);
+  } catch { return []; }
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+async function registrarNominaComoGasto() {
+  const d       = loadData();
+  const semSem  = getSemSemanal(_weekRef);
+  const semCua  = getSemCuadrilla(_weekRef);
+  const trabMap = {};
+  d.trabajadores.forEach(t => { trabMap[t.id] = t; });
+
+  const nominasSem   = d.nominaSemanal.filter(n => trabMap[n.trabajadorId]?.tipo === 'semanal' && n.semanaInicio === semSem);
+  const gruposCua    = (d.nominaCuadrillas||[]).filter(g => g.semanaInicio === semCua);
+  const totSemTotal  = nominasSem.reduce((s, n) => s + calcTotal(n), 0);
+  const totCuaTotal  = gruposCua.reduce((s, g) => s + calcGrupoTotal(g), 0);
+  const total = totSemTotal + totCuaTotal;
+  if (total <= 0) { toast('No hay montos en esta semana para registrar.', true); return; }
+
+  // Fecha de referencia (viernes de la semana semanal)
+  const semDates = getDayDates(semSem, DAYS_SEM);
+  const fechaRef = semDates[semDates.length - 1] || semSem;
+  const s1 = parseDate(semSem);
+  const e1 = parseDate(semDates[semDates.length - 1]);
+  const rango = fmtWeekRange(s1, e1);
+
+  // ── Agrupar montos por cultivo, separando semanales de cuadrillas ──
+  const totSem = {}, totCua = {};
+  nominasSem.forEach(nom => {
+    ALL_DAYS.forEach(day => {
+      const dia = nom.dias[day] || {};
+      const monto = (parseFloat(dia.monto) || 0) + (parseFloat(dia.extras) || 0);
+      if (monto <= 0) return;
+      const cv = (dia.cultivo || '').trim() || 'Generales';
+      totSem[cv] = (totSem[cv] || 0) + monto;
+    });
+  });
+  // Cuadrilla grupos: cultivo viene del grupo, no del día
+  gruposCua.forEach(grupo => {
+    const monto = calcGrupoTotal(grupo);
+    if (monto <= 0) return;
+    const cv = (grupo.cultivo || '').trim() || 'Generales';
+    totCua[cv] = (totCua[cv] || 0) + monto;
+  });
+
+  const entradasSem = Object.entries(totSem).filter(([, v]) => v > 0);
+  const entradasCua = Object.entries(totCua).filter(([, v]) => v > 0);
+  if (!entradasSem.length && !entradasCua.length) { toast('No hay montos en esta semana para registrar.', true); return; }
+
+  // ── Verificar si ya existe un gasto de esta semana ──
+  let yaRegistrada = false;
+  try {
+    const res = await fetch(`${API_BASE}/gastos/${_cycleId}`);
+    if (res.ok) {
+      const gastos = await res.json();
+      yaRegistrada = gastos.some(g =>
+        (g.categoria === 'Nómina' || g.categoria === 'Cuadrillas Varios Trabajos') &&
+        g.concepto && g.concepto.includes(rango)
+      );
+    }
+  } catch { /* si falla el check, continuar */ }
+
+  if (yaRegistrada) {
+    const sobreescribir = await npConfirm({
+      title: '⚠ Semana ya registrada',
+      body: `Esta semana (${rango}) ya tiene gastos de Nómina registrados.\n\n¿Deseas registrarla de nuevo de todas formas?`,
+      okLabel: 'Registrar de nuevo',
+      okColor: '#ef4444',
+    });
+    if (!sobreescribir) return;
+  }
+
+  // ── Resumen para el diálogo ──
+  const linesSem = entradasSem.map(([cv, v]) => `  • ${cv}: ${fmtMXN(v)}`).join('\n');
+  const linesCua = entradasCua.map(([cv, v]) => `  • ${cv}: ${fmtMXN(v)}`).join('\n');
+  const resumenBody = [
+    entradasSem.length ? `Nómina semanales:\n${linesSem}` : '',
+    entradasCua.length ? `Cuadrillas Varios Trabajos:\n${linesCua}` : '',
+  ].filter(Boolean).join('\n\n');
+
+  const confirmar = await npConfirm({
+    title: 'Registrar Nómina en Gastos',
+    body: `Semana: ${rango}\nTotal: ${fmtMXN(total)}\n\n${resumenBody}`,
+    okLabel: 'Registrar',
+    okColor: '#2e4a18',
+  });
+  if (!confirmar) return;
+
+  try {
+    const llamadas = [
+      ...entradasSem.map(([cultivo, invertido]) =>
+        fetch(`${API_BASE}/gastos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ciclo_id: _cycleId, fecha: fechaRef, cultivo,
+            categoria: 'Nómina', area: 'Operación',
+            concepto: `Nómina — ${rango}`,
+            factura: '', empresa: '', proveedor: '',
+            invertido, pagado: invertido,
+            tipo_pago: 'Contado', fecha_pago: fechaRef,
+          }),
+        })
+      ),
+      ...entradasCua.map(([cultivo, invertido]) =>
+        fetch(`${API_BASE}/gastos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ciclo_id: _cycleId, fecha: fechaRef, cultivo,
+            categoria: 'Cuadrillas Varios Trabajos', area: 'Operación',
+            concepto: `Cuadrillas — ${rango}`,
+            factura: '', empresa: '', proveedor: '',
+            invertido, pagado: invertido,
+            tipo_pago: 'Contado', fecha_pago: fechaRef,
+          }),
+        })
+      ),
+    ];
+    await Promise.all(llamadas);
+    const partes = [
+      entradasSem.length ? `Nómina: ${fmtMXN(entradasSem.reduce((s,[,v])=>s+v,0))}` : '',
+      entradasCua.length ? `Cuadrillas: ${fmtMXN(entradasCua.reduce((s,[,v])=>s+v,0))}` : '',
+    ].filter(Boolean).join(' · ');
+    toast(`✓ Registrado — ${partes}`);
+  } catch(err) {
+    toast('Error al conectar con el servidor.', true);
+    console.error(err);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  IMPORTACIÓN DE TRABAJADORES
+// ══════════════════════════════════════════════
+let _trabImportRows = [];
+
+function descargarPlantillaTrab() {
+  const html = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+    <head><meta charset="UTF-8">
+    <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+    <x:Name>Trabajadores</x:Name>
+    <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+    </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+    <style>
+      td { font-family: Calibri, sans-serif; font-size: 11pt; }
+      .hdr { background:#1a5c35; color:#fff; font-weight:bold; font-size:12pt; text-align:center; padding:8px; }
+      .sub { background:#2d7a4f; color:#fff; font-weight:bold; font-size:10pt; padding:4px 8px; }
+      .col { background:#4aad75; color:#fff; font-weight:bold; padding:5px 8px; }
+      .ej  { background:#e8f5e9; color:#1a1a2e; padding:4px 8px; }
+      .nota{ background:#fffbe6; color:#555; font-size:9pt; padding:3px 8px; font-style:italic; }
+    </style></head><body>
+    <table border="1" cellspacing="0" cellpadding="4">
+      <tr><td colspan="8" class="hdr">NORMAN PRODUCE — Plantilla Importación de Trabajadores</td></tr>
+      <tr><td colspan="8" class="sub">Ciclo 26-27 | Nómina Campo</td></tr>
+      <tr><td colspan="8" class="nota">Instrucciones: llena una fila por trabajador. Columnas marcadas * son obligatorias. No modifiques los encabezados.</td></tr>
+      <tr>
+        <td class="col">Nombre *</td>
+        <td class="col">Tipo * (semanal / cuadrilla)</td>
+        <td class="col">Puesto</td>
+        <td class="col">Cuadrilla / Equipo</td>
+        <td class="col">Tarifa/día ($)</td>
+        <td class="col">Block</td>
+        <td class="col">Activo (Si / No)</td>
+      </tr>
+      <tr>
+        <td class="ej">Juan Pérez López</td><td class="ej">semanal</td><td class="ej">Velador</td>
+        <td class="ej"></td><td class="ej">350</td><td class="ej">1928</td><td class="ej">Si</td>
+      </tr>
+      <tr>
+        <td class="ej">María García</td><td class="ej">cuadrilla</td><td class="ej">Jornal</td>
+        <td class="ej">401</td><td class="ej">280</td><td class="ej">401</td><td class="ej">Si</td>
+      </tr>
+      <tr>
+        <td class="ej">Pedro Ramírez</td><td class="ej">cuadrilla</td><td class="ej">Cargador</td>
+        <td class="ej">401 CARGADORES</td><td class="ej">300</td><td class="ej"></td><td class="ej">Si</td>
+      </tr>
+      ${Array(27).fill('<tr>' + '<td></td>'.repeat(7) + '</tr>').join('')}
+    </table></body></html>`;
+  const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'Plantilla_Trabajadores.xls'; a.target = '_blank';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+
+const TRAB_COL_MAP = {
+  nombre:    ['nombre','nombre completo','name','trabajador'],
+  tipo:      ['tipo','tipo de nomina','tipo nomina','tipo de nómina','tipo nómina','tipo  (semanal / cuadrilla)','tipo (semanal / cuadrilla)','tipo (semanal/cuadrilla)'],
+  puesto:    ['puesto','categoría','categoria','cargo','rol'],
+  cuadrilla: ['cuadrilla','equipo','cuadrilla / equipo','cuadrilla/equipo','nombre cuadrilla'],
+  tarifaDia: ['tarifa','tarifa/día','tarifa/dia','tarifa dia','tarifa por día','tarifa por dia','tarifa'],
+  block:     ['block','bloque','block asignado'],
+  activo:    ['activo','status','estado','activo (si / no)','activo (si/no)'],
+};
+
+function normTrabHeader(h) {
+  return h.toString().toLowerCase().trim()
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[*()$]/g,'').trim();
+}
+
+function mapTrabHeaders(row) {
+  const map = {};
+  row.forEach((cell, i) => {
+    const h = normTrabHeader(String(cell || ''));
+    for (const [field, aliases] of Object.entries(TRAB_COL_MAP)) {
+      if (aliases.includes(h)) map[field] = i;
+    }
+  });
+  return map;
+}
+
+function importarTrabajadores(input) {
+  const file = input.files[0];
+  if (!file) return;
+  input.value = '';
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb   = XLSX.read(e.target.result, { type: 'array' });
+      const ws   = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      let headerIdx = 0;
+      for (let i = 0; i < Math.min(10, rows.length); i++) {
+        const m = mapTrabHeaders(rows[i].map(c => String(c)));
+        if (m.nombre !== undefined) { headerIdx = i; break; }
+      }
+      const colMap = mapTrabHeaders(rows[headerIdx].map(c => String(c)));
+      if (colMap.nombre === undefined) {
+        toast('No se encontró la columna "Nombre". Usa la plantilla.', true); return;
+      }
+
+      const parsed = [];
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        const nombre = String(row[colMap.nombre] ?? '').trim();
+        if (!nombre) continue;
+        const tipoRaw = String(row[colMap.tipo] ?? '').trim().toLowerCase();
+        const tipo    = tipoRaw.includes('cuad') ? 'cuadrilla' : 'semanal';
+        const activoRaw = String(row[colMap.activo] ?? 'Si').trim().toLowerCase();
+        const activo = !['no','false','0','inactivo'].includes(activoRaw);
+        parsed.push({
+          nombre,
+          tipo,
+          puesto:       String(row[colMap.puesto]    ?? '').trim(),
+          cuadrilla:    String(row[colMap.cuadrilla] ?? '').trim(),
+          tarifaDia:    parseFloat(row[colMap.tarifaDia]) || 0,
+          blockDefault: String(row[colMap.block]     ?? '').trim(),
+          activo,
+        });
+      }
+
+      if (!parsed.length) { toast('No se encontraron trabajadores en el archivo.', true); return; }
+      _trabImportRows = parsed;
+
+      // Preview
+      document.getElementById('importTrabInfo').textContent = `${parsed.length} trabajador(es) encontrado(s) en el archivo.`;
+      document.getElementById('theadPreviewTrab').innerHTML = `<tr>
+        <th>Nombre</th><th>Tipo</th><th>Puesto</th><th>Cuadrilla</th>
+        <th class="td-num">Tarifa/día</th><th>Block</th><th>Activo</th>
+      </tr>`;
+      document.getElementById('tbodyPreviewTrab').innerHTML = parsed.map(t => `<tr>
+        <td>${escH(t.nombre)}</td>
+        <td>${t.tipo === 'cuadrilla' ? 'Cuadrilla' : 'Semanal'}</td>
+        <td>${escH(t.puesto)}</td>
+        <td>${escH(t.cuadrilla)}</td>
+        <td class="td-num">${t.tarifaDia > 0 ? '$' + t.tarifaDia.toFixed(2) : '—'}</td>
+        <td>${escH(t.blockDefault)}</td>
+        <td>${t.activo ? '✓' : '✗'}</td>
+      </tr>`).join('');
+      openModal('modalImportTrab');
+    } catch(err) {
+      toast('Error al leer el archivo. Verifica que sea .xlsx o .xls válido.', true);
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function confirmarImportTrab() {
+  if (!_trabImportRows.length) return;
+  const reemplazar = document.getElementById('chkReemplazarTrab').checked;
+  const d = loadData();
+
+  let agregados = 0, reemplazados = 0, omitidos = 0;
+  _trabImportRows.forEach(t => {
+    const idx = d.trabajadores.findIndex(x => x.nombre.toLowerCase() === t.nombre.toLowerCase());
+    if (idx >= 0) {
+      if (reemplazar) {
+        d.trabajadores[idx] = { ...d.trabajadores[idx], ...t };
+        reemplazados++;
+      } else {
+        omitidos++;
+      }
+    } else {
+      d.trabajadores.push({ id: uid(), ...t });
+      agregados++;
+    }
+  });
+
+  saveData(d);
+  closeModal('modalImportTrab');
+  renderTrabajadores();
+  const partes = [];
+  if (agregados)    partes.push(`${agregados} agregado(s)`);
+  if (reemplazados) partes.push(`${reemplazados} actualizado(s)`);
+  if (omitidos)     partes.push(`${omitidos} omitido(s) por duplicado`);
+  toast(`Importación completada — ${partes.join(', ')}`);
+  _trabImportRows = [];
+}
+
+initNominaData();
+</script>
+
+<!-- ── Modal Grupo Cuadrilla ── -->
+<div class="overlay" id="modalGrupo">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modalGrupoTitle">Nuevo Grupo</span>
+      <button class="btn-icon" onclick="closeModal('modalGrupo')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field full">
+        <label>Cuadrilla *</label>
+        <select id="fg_cuadrilla_sel" onchange="onGrupoSelChange()">
+          <option value="">— Selecciona una cuadrilla —</option>
+        </select>
+      </div>
+      <div class="field full" id="fg_otro_wrap" style="display:none;margin-top:12px;">
+        <label>Nombre personalizado *</label>
+        <input type="text" id="fg_nombre" placeholder="Ej: CARGADORES BODEGA, LOS PELLEJOS…">
+      </div>
+      <div class="field full" style="margin-top:12px;">
+        <label>Cultivo</label>
+        <select id="fg_cultivo">
+          <option value="">— Sin cultivo específico —</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal('modalGrupo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarGrupo()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
+

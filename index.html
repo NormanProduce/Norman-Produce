@@ -1,0 +1,1345 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NORMAN / Iniciar Sesión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-dark:    #0e1108;
+    --bg-panel:   #f5f2ec;
+    --green-deep: #1a2b0e;
+    --green-mid:  #2e4a18;
+    --green-accent: #4a7a20;
+    --cream:      #f5f2ec;
+    --sand:       #c8b98a;
+    --text-dark:  #0e1108;
+    --text-light: #f5f2ec;
+    --text-muted: #7a7460;
+    --border:     #d4cdb8;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  body {
+    display: flex;
+    min-height: 100vh;
+    background: var(--bg-dark);
+  }
+
+  /* ── LEFT PANEL ── */
+  .left {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+  }
+
+  .left-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('Imagenes/beans_background.jpg');
+    background-size: cover;
+    background-position: center;
+  }
+
+  .left-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(14, 17, 8, 0.72) 0%,
+      rgba(30, 50, 14, 0.55) 60%,
+      rgba(14, 17, 8, 0.80) 100%
+    );
+  }
+
+  .left-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 52px 56px;
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark img {
+    height: 52px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(245,242,236,0.35);
+  }
+
+  .brand-tagline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sand);
+    line-height: 1.4;
+  }
+
+  .left-hero {
+    max-width: 480px;
+  }
+
+  .left-hero .badge {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sand);
+    border: 1px solid rgba(200, 185, 138, 0.4);
+    padding: 6px 14px;
+    margin-bottom: 28px;
+  }
+
+  .left-hero h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(42px, 4.5vw, 72px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    text-wrap: balance;
+    margin-bottom: 24px;
+  }
+
+  .left-hero h1 em {
+    font-style: normal;
+    color: var(--sand);
+  }
+
+  .left-hero p {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(245,242,236,0.72);
+    max-width: 380px;
+  }
+
+  .left-footer {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,242,236,0.35);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .left-footer span { color: rgba(200,185,138,0.5); }
+
+  /* ── RIGHT PANEL ── */
+  .right {
+    width: 480px;
+    flex-shrink: 0;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 52px;
+    position: relative;
+  }
+
+  .right::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--green-accent), var(--sand));
+  }
+
+  .right::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('Imagenes/NORMAN A.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 70%;
+    opacity: 0.07;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .right > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .form-header {
+    margin-bottom: 40px;
+  }
+
+  .form-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--green-accent);
+    margin-bottom: 12px;
+  }
+
+  .form-header h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .form-header p {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* Form */
+  .field {
+    margin-bottom: 20px;
+  }
+
+  .field label {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    height: 50px;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 0 16px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    color: var(--text-dark);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .field input::placeholder { color: #b8b2a0; }
+
+  .field input:focus {
+    border-color: var(--green-accent);
+    box-shadow: 0 0 0 3px rgba(74, 122, 32, 0.10);
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .field-row label {
+    margin-bottom: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .forgot-link {
+    font-size: 12px;
+    color: var(--green-accent);
+    text-decoration: none;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+
+  .forgot-link:hover { color: var(--green-mid); text-decoration: underline; }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap input { padding-right: 48px; }
+
+  .toggle-pw {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+  }
+  .toggle-pw:hover { color: var(--green-accent); }
+
+  .remember-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .remember-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--green-accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .remember-row label {
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .btn-login {
+    width: 100%;
+    height: 52px;
+    background: var(--green-deep);
+    border: none;
+    color: var(--cream);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.22s, transform 0.12s;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .btn-login::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .btn-login:hover { background: var(--green-accent); }
+  .btn-login:hover::after { transform: translateX(100%); }
+  .btn-login:active { transform: scale(0.99); }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    color: var(--border);
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .divider span {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .btn-sso {
+    width: 100%;
+    height: 50px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dark);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+
+  .btn-sso:hover {
+    border-color: var(--green-accent);
+    background: rgba(74,122,32,0.04);
+  }
+
+  .form-footer {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .form-footer a {
+    color: var(--green-accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .form-footer a:hover { color: var(--green-mid); text-decoration: underline; }
+
+  /* Feedback states */
+  .error-msg {
+    display: none;
+    font-size: 11px;
+    color: #c0392b;
+    margin-top: 6px;
+    letter-spacing: 0.02em;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  .field.has-error input { border-color: #c0392b; }
+  .field.has-error .error-msg { display: block; }
+
+  .login-success {
+    display: none;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .login-success svg { margin-bottom: 12px; }
+
+  .login-success p {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--green-accent);
+    letter-spacing: 0.1em;
+  }
+
+  /* Menu after login */
+  .menu {
+    display: none;
+    text-align: center;
+  }
+
+  .menu h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    margin-bottom: 30px;
+    letter-spacing: 0.1em;
+  }
+
+  .menu-btn {
+    display: inline-block;
+    margin: 10px;
+    padding: 15px 30px;
+    background-color: var(--green-accent);
+    color: white;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.3s;
+  }
+
+  .menu-btn:hover {
+    background-color: var(--green-mid);
+  }
+
+  /* Cycle selector */
+  .cycle-selector {
+    display: none;
+    text-align: center;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .cycle-selector .cycle-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 20px;
+    padding: 0;
+    transition: color 0.2s;
+  }
+
+  .cycle-selector .cycle-back:hover { color: var(--green-accent); }
+
+  .cycle-selector .cycle-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--green-accent);
+    margin-bottom: 8px;
+  }
+
+  .cycle-selector h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    margin-bottom: 24px;
+    letter-spacing: 0.08em;
+  }
+
+  .cycle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cycle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+
+  .cycle-item:hover {
+    border-color: var(--green-accent);
+    background: rgba(74,122,32,0.05);
+    color: var(--green-accent);
+  }
+
+  .cycle-item .cycle-arrow {
+    color: var(--border);
+    transition: color 0.2s, transform 0.2s;
+  }
+
+  .cycle-item:hover .cycle-arrow {
+    color: var(--green-accent);
+    transform: translateX(4px);
+  }
+
+  /* Loading state */
+  .btn-login .btn-text { transition: opacity 0.2s; }
+  .btn-login.loading .btn-text { opacity: 0; }
+  .btn-login .spinner {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px; height: 20px;
+    border: 2px solid rgba(245,242,236,0.3);
+    border-top-color: var(--cream);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+  .btn-login.loading .spinner { display: block; }
+
+  @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+  /* ── ERROR DIALOG ── */
+  .error-dialog {
+    position: fixed;
+    top: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    z-index: 999;
+    background: var(--cream);
+    border-left: 4px solid #c0392b;
+    box-shadow: 0 8px 32px rgba(14,17,8,0.18), 0 2px 8px rgba(14,17,8,0.10);
+    padding: 20px 24px 20px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 320px;
+    max-width: 420px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .error-dialog.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .error-dialog-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    background: rgba(192,57,43,0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .error-dialog-body {
+    flex: 1;
+  }
+
+  .error-dialog-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #c0392b;
+    margin-bottom: 4px;
+  }
+
+  .error-dialog-msg {
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .error-dialog-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .error-dialog-close:hover { color: #c0392b; }
+
+  .error-dialog-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: #c0392b;
+    width: 100%;
+    transform-origin: left;
+    animation: none;
+  }
+
+  .error-dialog.show .error-dialog-bar {
+    animation: shrink 5s linear forwards;
+  }
+
+  @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+  .address-block {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 11px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+
+  .social-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+
+  .social-link:hover {
+    border-color: var(--green-accent);
+    color: var(--green-accent);
+    background: rgba(74,122,32,0.05);
+  }
+
+  @media (max-width: 900px) {
+    .left { display: none; }
+    .right { width: 100%; max-width: 480px; margin: auto; }
+    body { background: var(--cream); }
+  }
+  @media (max-width: 480px) {
+    .right { padding: 24px 20px; min-height: 100dvh; justify-content: center; }
+    .login-card { padding: 28px 20px; border-radius: 14px; }
+    .brand-logo { height: 36px; }
+    .login-title { font-size: 1.3em; }
+    .form-group input { font-size: 15px; padding: 11px 14px; }
+    .btn-login { padding: 13px; font-size: 15px; }
+  }
+
+  /* ── Index dark mode overrides ── */
+
+  /* Left panel — boost text contrast in dark mode */
+  html.dark .left-overlay {
+    background: linear-gradient(
+      135deg,
+      rgba(0,0,0,0.55) 0%,
+      rgba(10,25,8,0.38) 60%,
+      rgba(0,0,0,0.62) 100%
+    );
+  }
+  html.dark .left-hero h1        { color: #f1f5f9; text-shadow: 0 2px 12px rgba(0,0,0,0.7); }
+  html.dark .left-hero h1 em     { color: #a3e635; text-shadow: 0 2px 12px rgba(0,0,0,0.5); }
+  html.dark .left-hero .badge    { color: #a3e635; border-color: rgba(163,230,53,0.45); }
+  html.dark .left-hero p         { color: rgba(226,232,240,0.88); }
+  html.dark .left-footer         { color: rgba(226,232,240,0.55); }
+  html.dark .left-footer span    { color: rgba(163,230,53,0.6); }
+  html.dark .brand-tagline       { color: #a3e635; }
+  html.dark .brand-divider       { background: rgba(163,230,53,0.35); }
+
+  html.dark .right              { background: #181c27; }
+  html.dark .form-eyebrow       { color: #4aad75; }
+  html.dark .form-header h2     { color: #e2e8f0; }
+  html.dark .form-header p      { color: #94a3b8; }
+  html.dark .field label        { color: #94a3b8; }
+  html.dark .field input        { background: #1e2535; border-color: #2a3148; color: #e2e8f0; }
+  html.dark .field input::placeholder { color: #475569; }
+  html.dark .field input:focus  { border-color: #4aad75; box-shadow: 0 0 0 3px rgba(74,173,117,0.15); }
+  html.dark .forgot-link        { color: #4aad75; }
+  html.dark .toggle-pw          { color: #64748b; }
+  html.dark .remember-row label { color: #94a3b8; }
+  html.dark .btn-sso            { background: #1e2535; border-color: #2a3148; color: #94a3b8; }
+  html.dark .btn-sso:hover      { background: #263040; }
+  html.dark .form-footer        { color: #64748b; }
+  html.dark .form-footer a      { color: #4aad75; }
+  html.dark .divider            { color: #2a3148; }
+  html.dark .divider span       { background: #181c27; color: #475569; }
+  html.dark .social-link        { border-color: #2a3148; color: #64748b; background: #1e2535; }
+  html.dark .social-link:hover  { border-color: #4aad75; color: #4aad75; background: #0f2018; }
+  html.dark .address-block      { color: #475569; }
+  html.dark .cycle-selector h3  { color: #e2e8f0; }
+  html.dark .cycle-item         { background: #1e2535; border-color: #2a3148; color: #e2e8f0; }
+  html.dark .cycle-item:hover   { background: #263040; }
+  html.dark .cycle-label        { color: #4aad75; }
+  html.dark .menu h3            { color: #e2e8f0; }
+  html.dark #indexThemeBtn      { background: #1e2535; border-color: #2a3148; color: #e2e8f0; }
+  html.dark #indexThemeBtn:hover { background: #263040; }
+  html.dark .user-widget-btn    { background: #1e2535; border-color: #2a3148; }
+  html.dark .user-name          { color: #e2e8f0; }
+  html.dark .user-email         { color: #64748b; }
+  html.dark .user-dropdown      { background: #181c27; border-color: #2a3148; }
+  html.dark .user-menu-item     { color: #e2e8f0; }
+  html.dark .user-menu-item:hover { background: #1e2535; }
+  html.dark .user-menu-item svg { color: #64748b; }
+  html.dark .user-menu-item.danger { border-color: #2a3148; }
+
+  /* ── User profile widget ── */
+  .user-widget {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #indexThemeBtn {
+    display: flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 10px; cursor: pointer; color: var(--text-dark);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  #indexThemeBtn:hover { background: #e8e4da; border-color: var(--sand); }
+
+  .user-widget-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .user-widget-btn:hover { background: #e8e4da; border-color: var(--sand); }
+
+  .user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--green-accent);
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+
+  .user-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dark);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .user-email {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .user-chevron { flex-shrink: 0; color: var(--text-muted); transition: transform 0.2s; }
+  .user-widget.open .user-chevron { transform: rotate(180deg); }
+
+  .user-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 200px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.11);
+    overflow: hidden;
+    z-index: 300;
+    animation: fadeIn 0.15s ease;
+  }
+
+  .user-widget.open .user-dropdown { display: block; }
+
+  .user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-family: 'Barlow', sans-serif;
+    color: var(--text-dark);
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .user-menu-item:hover { background: #f5f2ec; }
+  .user-menu-item svg { flex-shrink: 0; color: var(--text-muted); }
+  .user-menu-item.danger { color: #c0392b; border-top: 1px solid var(--border); }
+  .user-menu-item.danger svg { color: #c0392b; }
+</style>
+</head>
+<body>
+
+<!-- LEFT: Brand visual -->
+<div class="left" aria-hidden="true">
+  <div class="left-bg"></div>
+  <div class="left-overlay"></div>
+  <div class="left-content">
+    <div class="brand-mark">
+      <img src="Imagenes/norman_logo.png" alt="Norman Produce" />
+      <div class="brand-divider"></div>
+      <div class="brand-tagline">Yaqui Valley<br>Produce</div>
+    </div>
+
+    <div class="left-hero">
+      <div class="badge">Portal de acceso</div>
+      <h1>Cosechamos<br>el <em>futuro</em><br>en el Valle<br>Yaqui.</h1>
+      <p>Gestiona tus pedidos, consulta disponibilidad de productos y coordina la logística de distribución desde un solo lugar.</p>
+    </div>
+
+    <div class="left-footer">
+      Sonora, México
+      <span>·</span>
+      normanproduce.com
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT: Login form -->
+<div class="right">
+
+  <!-- User profile widget — visible when logged in -->
+  <div class="user-widget" id="userWidget">
+    <button id="indexThemeBtn" type="button" title="Cambiar tema" onclick="toggleIndexTheme()">
+      <svg id="indexThemeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="user-widget-btn" onclick="toggleUserWidget()" type="button">
+      <div class="user-avatar" id="userAvatar">CR</div>
+      <div class="user-info">
+        <div class="user-name" id="userNameDisplay">Carlos Robles</div>
+        <div class="user-email" id="userEmailDisplay">carlos.robles@mail.com</div>
+      </div>
+      <svg class="user-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="user-dropdown">
+      <button class="user-menu-item" onclick="menuAccion('perfil')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Perfil
+      </button>
+      <button class="user-menu-item" onclick="menuAccion('config')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configuración
+      </button>
+      <button class="user-menu-item" onclick="menuAccion('usuarios')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Usuarios
+      </button>
+      <button class="user-menu-item danger" onclick="cerrarSesion()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+
+  <div class="form-header">
+    <div class="form-eyebrow">Acceso al sistema</div>
+    <h2>Iniciar<br>Sesión</h2>
+    <p>Ingresa tus credenciales para continuar.</p>
+  </div>
+
+  <form id="loginForm" novalidate>
+    <div class="field" id="field-email">
+      <label for="email">Usuario / Correo electrónico</label>
+      <input type="text" id="email" name="email" placeholder="nombre@empresa.com" autocomplete="username" />
+      <div class="error-msg">Ingresa un usuario o correo válido.</div>
+    </div>
+
+    <div class="field" id="field-password">
+      <div class="field-row">
+        <label for="password">Contraseña</label>
+        <a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>
+      </div>
+      <div class="input-wrap">
+        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" />
+        <button type="button" class="toggle-pw" id="togglePw" aria-label="Mostrar contraseña">
+          <!-- Eye icon -->
+          <svg id="eyeShow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg id="eyeHide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+      </div>
+      <div class="error-msg">La contraseña es requerida.</div>
+    </div>
+
+    <div class="remember-row">
+      <input type="checkbox" id="remember" name="remember" />
+      <label for="remember">Recordar sesión</label>
+    </div>
+
+    <button type="submit" class="btn-login" id="btnLogin">
+      <span class="btn-text">Entrar</span>
+      <div class="spinner"></div>
+    </button>
+  </form>
+
+  <div class="cycle-selector" id="cycleSelector">
+    <h3>Selecciona el ciclo</h3>
+    <div class="cycle-list">
+      <button class="cycle-item" onclick="showMenu('Ciclo 25-26')">
+        <span>Ciclo 25-26</span>
+        <svg class="cycle-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="cycle-item" onclick="showMenu('Ciclo 26-27')">
+        <span>Ciclo 26-27</span>
+        <svg class="cycle-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
+      <span class="cycle-label" style="display:block;margin-bottom:8px;font-size:11px;">MÓDULOS GLOBALES</span>
+      <a class="cycle-item" href="Insumos.html" style="text-decoration:none;display:flex;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v4H3z"/><path d="M3 10h18v4H3z"/><path d="M3 17h18v4H3z"/></svg>
+          Insumos
+        </span>
+        <svg class="cycle-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="menu" id="menu">
+    <button class="cycle-item" onclick="showCycles()" style="width:100%;background:none;text-align:left;">
+      <span>Regresar</span>
+      <svg class="cycle-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="cycle-label" id="cycleActive"></div>
+    <h3>Selecciona una opción:</h3>
+    <div class="cycle-list" id="sectionList"></div>
+  </div>
+
+  <div class="divider"><span>o</span></div>
+
+  <button class="btn-sso" type="button">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+    Acceso con cuenta corporativa (SSO)
+  </button>
+
+  <div class="form-footer">
+    ¿No tienes cuenta? <a href="#">Solicitar acceso</a>
+  </div>
+
+  <div class="social-row">
+    <!-- Facebook -->
+    <a href="https://www.facebook.com/share/1H4xYWkgVV/?mibextid=wwXIfr" target="_blank" rel="noopener" class="social-link" aria-label="Facebook">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+      </svg>
+    </a>
+    <!-- Instagram -->
+    <a href="https://www.instagram.com/normanproduce?igsh=MXJnNHoza2sxNjFrZA==" target="_blank" rel="noopener" class="social-link" aria-label="Instagram">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/>
+      </svg>
+    </a>
+    <!-- Google Maps -->
+    <a href="https://maps.app.goo.gl/1bQ9TyKKDxwSP8x39" target="_blank" rel="noopener" class="social-link" aria-label="Bodegas en Maps">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="address-block">
+    Chihuahua 135, Colonia Centro<br>
+    Ciudad Obregón, Sonora, México — C.P. 85000
+  </div>
+</div>
+
+<!-- Error dialog -->
+<div class="error-dialog" id="errorDialog" role="alert" aria-live="assertive">
+  <div class="error-dialog-icon">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+  </div>
+  <div class="error-dialog-body">
+    <div class="error-dialog-title">Credenciales incorrectas</div>
+    <div class="error-dialog-msg">El usuario y la contraseña no coinciden. Verifica tus datos e inténtalo nuevamente.</div>
+  </div>
+  <button class="error-dialog-close" id="errorClose" aria-label="Cerrar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  </button>
+  <div class="error-dialog-bar" id="errorBar"></div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+  // ── Tema (dark mode) ──────────────────────────────────
+  const SUN_SVG  = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+  const MOON_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+  (function applyIndexTheme() {
+    const dark = localStorage.getItem('np_theme') === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
+    const icon = document.getElementById('indexThemeIcon');
+    if (icon) icon.outerHTML = dark ? SUN_SVG.replace('id="indexThemeIcon"','') : MOON_SVG.replace('id="indexThemeIcon"','');
+    const btn = document.getElementById('indexThemeBtn');
+    if (btn) btn.innerHTML = dark ? SUN_SVG : MOON_SVG;
+  })();
+
+  function toggleIndexTheme() {
+    const dark = !document.documentElement.classList.contains('dark');
+    localStorage.setItem('np_theme', dark ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', dark);
+    const btn = document.getElementById('indexThemeBtn');
+    if (btn) btn.innerHTML = dark ? SUN_SVG : MOON_SVG;
+  }
+
+  // ── Login contra servidor ──────────────────────────────
+  async function findUser(usernameOrEmail, password) {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: usernameOrEmail, password })
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data.token && data.user) {
+      window._npSetAuth(data.token, data.user);
+      return data.user;
+    }
+    return null;
+  }
+
+  // Widget de usuario
+  function showUserWidget(user) {
+    const initials = user.nombre.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('userNameDisplay').textContent = user.nombre;
+    document.getElementById('userEmailDisplay').textContent = user.email;
+    document.getElementById('userWidget').style.display = 'flex';
+  }
+
+  function toggleUserWidget() {
+    document.getElementById('userWidget').classList.toggle('open');
+  }
+
+  document.addEventListener('click', e => {
+    const w = document.getElementById('userWidget');
+    if (!w.contains(e.target)) w.classList.remove('open');
+  });
+
+  function menuAccion(accion) {
+    document.getElementById('userWidget').classList.remove('open');
+    if (accion === 'perfil'   && window.npOpenProfileModal) { window.npOpenProfileModal(); return; }
+    if (accion === 'usuarios' && window.npOpenUsersModal)   { window.npOpenUsersModal();   return; }
+    alert('Próximamente: ' + accion.charAt(0).toUpperCase() + accion.slice(1));
+  }
+
+  function cerrarSesion() {
+    if (window.npLogout) window.npLogout(); else location.reload();
+  }
+
+  function hideLoginExtras() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.querySelector('.form-header').style.display = 'none';
+    document.querySelector('.divider').style.display = 'none';
+    document.querySelector('.btn-sso').style.display = 'none';
+    document.querySelector('.form-footer').style.display = 'none';
+    document.querySelector('.social-row').style.display = 'none';
+    document.querySelector('.address-block').style.display = 'none';
+  }
+
+  // Si hay token, verificar con el servidor si aún es válido antes de redirigir
+  if (window._npGetToken && window._npGetToken()) {
+    fetch('/api/me').then(r => {
+      if (r.ok) {
+        return r.json().then(user => {
+          // Restaurar sessionStorage por si se perdió (ej. tras redirect loop)
+          sessionStorage.setItem('np_logged', '1');
+          sessionStorage.setItem('np_current_user', JSON.stringify(user));
+          location.replace('dashboard.html');
+        });
+      } else {
+        window.npLogout && window.npLogout();
+      }
+    }).catch(() => {
+      if (window.npLogout) { window.npLogout(); }
+    });
+  }
+
+  // Toggle password visibility
+  const togglePw = document.getElementById('togglePw');
+  const pwInput  = document.getElementById('password');
+  const eyeShow  = document.getElementById('eyeShow');
+  const eyeHide  = document.getElementById('eyeHide');
+
+  togglePw.addEventListener('click', () => {
+    const visible = pwInput.type === 'text';
+    pwInput.type = visible ? 'password' : 'text';
+    eyeShow.style.display = visible ? 'block' : 'none';
+    eyeHide.style.display = visible ? 'none' : 'block';
+  });
+
+  // Form validation & submit
+  const form = document.getElementById('loginForm');
+  const btn  = document.getElementById('btnLogin');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    const email = document.getElementById('email');
+    const pass  = document.getElementById('password');
+    const fEmail = document.getElementById('field-email');
+    const fPass  = document.getElementById('field-password');
+
+    fEmail.classList.remove('has-error');
+    fPass.classList.remove('has-error');
+
+    const emailValue = email.value.trim();
+
+    if (!emailValue) {
+      fEmail.classList.add('has-error');
+      valid = false;
+    }
+
+    if (!pass.value) {
+      fPass.classList.add('has-error');
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    try {
+      const matchedUser = await findUser(emailValue, pass.value);
+      if (!matchedUser) {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        showErrorDialog();
+        return;
+      }
+      btn.style.background = '#4a7a20';
+      const txt = btn.querySelector('.btn-text');
+      if (txt) txt.textContent = '✓ Bienvenido';
+      setTimeout(() => location.replace('dashboard.html'), 800);
+    } catch (err) {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      showErrorDialog();
+    }
+  });
+
+  // Clear errors on input
+  document.getElementById('email').addEventListener('input', () => {
+    document.getElementById('field-email').classList.remove('has-error');
+  });
+  document.getElementById('password').addEventListener('input', () => {
+    document.getElementById('field-password').classList.remove('has-error');
+  });
+
+  // Error dialog
+  let errorTimer = null;
+  const errorDialog = document.getElementById('errorDialog');
+  const errorBar    = document.getElementById('errorBar');
+
+  function showErrorDialog() {
+    clearTimeout(errorTimer);
+    errorBar.style.animation = 'none';
+    errorDialog.classList.remove('show');
+    void errorDialog.offsetWidth; // reflow para reiniciar animación
+    errorBar.style.animation = '';
+    errorDialog.classList.add('show');
+    errorTimer = setTimeout(hideErrorDialog, 5000);
+  }
+
+  function hideErrorDialog() {
+    errorDialog.classList.remove('show');
+    clearTimeout(errorTimer);
+  }
+
+  document.getElementById('errorClose').addEventListener('click', hideErrorDialog);
+
+  // Navigation
+  const cyclePages = {
+    'Ciclo 25-26': { ingresos: 'INGRESOS.html', gastos: 'Gastos.html' },
+    'Ciclo 26-27': { ingresos: 'INGRESOS_2627.html', gastos: 'Gastos_2627.html', datos: 'Datos_2627.html' }
+  };
+
+  const arrow = `<svg class="cycle-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+  function showMenu(ciclo) {
+    sessionStorage.setItem('np_current_ciclo', ciclo);
+    const pages = cyclePages[ciclo];
+    document.getElementById('cycleActive').textContent = ciclo;
+    let items = `
+      <a class="cycle-item" href="${pages.ingresos}"><span>Ingresos</span>${arrow}</a>
+      <a class="cycle-item" href="${pages.gastos}"><span>Gastos</span>${arrow}</a>`;
+    if (pages.datos) {
+      items += `<a class="cycle-item" href="${pages.datos}"><span>Datos</span>${arrow}</a>`;
+    }
+    document.getElementById('sectionList').innerHTML = items;
+    document.getElementById('cycleSelector').style.display = 'none';
+    document.getElementById('menu').style.display = 'block';
+  }
+
+  function showCycles() {
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById('cycleSelector').style.display = 'block';
+  }
+</script>
+<script src="user-widget.js?v=7"></script>
+</body>
+</html>

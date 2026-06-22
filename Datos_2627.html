@@ -1,0 +1,1442 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="Imagenes/www.normanproduce.com-favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="auth.js"></script>
+    <title>Captura de Datos | Gastos 2026-2027</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-green: #4a7a20; --dark-green: #1a2b0e; --light-green: #e8ede0;
+            --text-dark: #0e1108; --text-light: #7a7460; --border-color: #a8a49c;
+            --bg-gray: #e8e4de; --sand: #c8b98a; --green-mid: #2e4a18;
+        }
+        body { font-family: 'Barlow', sans-serif; color: var(--text-dark); background: var(--bg-gray); min-height: 100vh; }
+
+        /* HEADER */
+        header { background: #fff; border-bottom: 3px solid var(--primary-green); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .header-container { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; }
+        .btn-back { display: inline-flex; align-items: center; gap: 7px; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-light); background: none; border: 1px solid var(--border-color); padding: 7px 14px; cursor: pointer; text-decoration: none; transition: color 0.2s, border-color 0.2s, background 0.2s; margin-right: 16px; }
+        .btn-back:hover { color: var(--primary-green); border-color: var(--primary-green); background: rgba(74,122,32,0.05); }
+        .header-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3em; font-weight: 700; color: var(--dark-green); letter-spacing: 0.05em; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+
+        /* ACTION BAR */
+        .action-bar { background: var(--light-green); border-bottom: 1px solid #c8e6c9; padding: 12px 40px; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; max-width: 100%; }
+        .action-info { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: var(--dark-green); display: flex; align-items: center; gap: 8px; }
+        .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-action { background: var(--primary-green); color: white; border: none; padding: 8px 20px; border-radius: 20px; font-size: 0.85em; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s; font-family: 'Barlow', sans-serif; text-decoration: none; }
+        .btn-action:hover { background: var(--dark-green); }
+        .btn-action.sec { background: transparent; color: var(--dark-green); border: 1.5px solid var(--dark-green); }
+        .btn-action.sec:hover { background: var(--dark-green); color: white; }
+
+        /* MAIN */
+        .container { padding: 32px 40px; }
+
+        /* CONFIG PANEL */
+        .config-panel { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 24px 28px; margin-bottom: 28px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+        .config-panel-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-light); margin-bottom: 6px; }
+        .config-field { flex: 1; min-width: 200px; }
+        .config-input { width: 100%; height: 42px; border: 1px solid var(--border-color); border-radius: 6px; padding: 0 14px; font-family: 'Barlow', sans-serif; font-size: 14px; color: var(--text-dark); outline: none; transition: border-color 0.2s; }
+        .config-input:focus { border-color: var(--primary-green); box-shadow: 0 0 0 3px rgba(74,122,32,0.1); }
+        .btn-save-config { background: var(--primary-green); color: white; border: none; padding: 10px 22px; border-radius: 6px; font-family: 'Barlow', sans-serif; font-size: 0.88em; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+        .btn-save-config:hover { background: var(--dark-green); }
+
+        /* STATS ROW */
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .stat-card { background: white; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-green); border-radius: 10px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+        .stat-label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-light); margin-bottom: 8px; }
+        .stat-value { font-family: 'Barlow Condensed', sans-serif; font-size: 1.7em; font-weight: 700; color: var(--dark-green); }
+        .stat-value.green { color: var(--primary-green); }
+        .stat-value.warn { color: #f59e0b; }
+
+        /* TABLE SECTION */
+        .table-section { background: white; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+        .table-header { padding: 20px 24px; border-bottom: 2px solid var(--primary-green); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .table-header h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3em; font-weight: 700; color: var(--dark-green); }
+        .search-input { height: 36px; border: 1px solid var(--border-color); border-radius: 20px; padding: 0 14px 0 36px; font-family: 'Barlow', sans-serif; font-size: 13px; outline: none; width: 200px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a7460' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 12px center; transition: border-color 0.2s; }
+        .search-input:focus { border-color: var(--primary-green); }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: var(--light-green); }
+        th { padding: 12px 16px; text-align: left; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; color: var(--dark-green); font-size: 0.85em; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-size: 0.9em; vertical-align: middle; }
+        tbody tr:hover { background: #fafaf8; }
+        tbody tr:last-child td { border-bottom: none; }
+        .amount { font-weight: 700; color: var(--primary-green); font-variant-numeric: tabular-nums; }
+        .warning { color: #f59e0b; font-weight: 700; }
+        .categoria-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.78em; font-weight: 700; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; }
+        .badge-adm { background: #dbeafe; color: #1d4ed8; }
+        .badge-op { background: #dcfce7; color: #15803d; }
+        .badge-cultivo { display:inline-block; padding:2px 9px; border-radius:10px; font-size:0.78em; font-weight:700; background:#ede9fe; color:#6d28d9; }
+        .badge-todos { background:#f1f5f9; color:#64748b; }
+        .cultivo-chip { display:inline-flex; align-items:center; gap:5px; background:var(--light-green); border:1px solid var(--border-color); border-radius:14px; padding:4px 10px; font-size:0.82em; font-weight:600; margin:3px; color:var(--dark-green); }
+        .cultivo-chip button { background:none; border:none; cursor:pointer; color:var(--text-light); font-size:1.1em; padding:0 2px; line-height:1; }
+        .cultivo-chip button:hover { color:#ef4444; }
+        .btn-row { background: none; border: none; cursor: pointer; padding: 5px 8px; border-radius: 5px; font-size: 0.85em; transition: background 0.2s; }
+        .btn-row-edit { color: var(--primary-green); }
+        .btn-row-edit:hover { background: #dcfce7; }
+        .btn-row-del { color: #ef4444; }
+        .btn-row-del:hover { background: #fee2e2; }
+        .empty-state { text-align: center; padding: 70px 20px; color: var(--text-light); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .empty-state i { font-size: 2.8em; color: var(--border-color); }
+        .empty-state p { font-size: 0.95em; margin: 0; }
+
+        /* CONFIRM DIALOG */
+        .confirm-overlay { display:none; position:fixed; inset:0; background:rgba(14,17,8,0.72); z-index:2000; align-items:center; justify-content:center; }
+        .confirm-overlay.open { display:flex; }
+        .confirm-card { background:#121A0F; border:1px solid #1e2d18; border-radius:12px; width:90%; max-width:400px; box-shadow:0 24px 60px rgba(0,0,0,0.6); overflow:hidden; }
+        .confirm-header { background:#1a2b0e; padding:18px 24px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #2e4a18; }
+        .confirm-header i { color:#ef4444; font-size:1.2em; }
+        .confirm-header span { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.1em; color:#f5f2ec; letter-spacing:0.08em; text-transform:uppercase; }
+        .confirm-body { padding:20px 24px 8px; font-size:0.93em; color:#c9d1c5; line-height:1.6; }
+        .confirm-body strong { color:#e6eae3; }
+        .confirm-footer { display:flex; justify-content:flex-end; gap:10px; padding:16px 24px; border-top:1px solid #1e2d18; background:#0e1410; }
+
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(14,17,8,0.78); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal-card { background: white; border-radius: 12px; width: 95%; max-width: 760px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .tab-btn { flex:1; padding:13px 8px; border:none; border-bottom:3px solid transparent; background:none; cursor:pointer; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.88em; letter-spacing:0.07em; color:var(--text-light); text-transform:uppercase; transition:all 0.2s; }
+        .tab-btn:hover { color:var(--primary-green); background:rgba(74,122,32,0.04); }
+        .tab-btn.active { color:var(--primary-green); border-bottom-color:var(--primary-green); background:rgba(74,122,32,0.07); }
+        .xml-in { height:30px; border:1px solid var(--border-color); border-radius:4px; padding:0 6px; font-family:'Barlow',sans-serif; font-size:0.82em; color:var(--text-dark); outline:none; background:#fff; box-sizing:border-box; }
+        .xml-in:focus { border-color:var(--primary-green); }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 2px solid var(--primary-green); }
+        .modal-header h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3em; font-weight: 700; color: var(--dark-green); text-transform: uppercase; }
+        .modal-close { background: none; border: none; font-size: 1.3em; cursor: pointer; color: var(--text-light); transition: color 0.2s; }
+        .modal-close:hover { color: #ef4444; }
+        .modal-body { padding: 24px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-light); margin-bottom: 6px; }
+        .form-group input, .form-group select { width: 100%; height: 42px; background: #fff; border: 1px solid var(--border-color); padding: 0 14px; font-family: 'Barlow', sans-serif; font-size: 14px; color: var(--text-dark); outline: none; border-radius: 6px; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary-green); box-shadow: 0 0 0 3px rgba(74,122,32,0.1); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-hint { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+        .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-cancel { background: none; border: 1px solid var(--border-color); color: var(--text-light); padding: 9px 20px; border-radius: 6px; font-family: 'Barlow', sans-serif; font-size: 0.88em; font-weight: 600; cursor: pointer; }
+        .btn-cancel:hover { border-color: var(--text-light); }
+        .btn-save { background: var(--primary-green); color: white; border: none; padding: 9px 22px; border-radius: 6px; font-family: 'Barlow', sans-serif; font-size: 0.88em; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+        .btn-save:hover { background: var(--dark-green); }
+        .field-error { border-color: #ef4444 !important; }
+        .error-msg { color: #ef4444; font-size: 11px; margin-top: 4px; display: none; }
+        .error-msg.show { display: block; }
+
+        footer { background: var(--dark-green); color: rgba(255,255,255,0.7); padding: 24px 40px; text-align: center; margin-top: 40px; font-size: 0.85em; }
+        footer strong { color: white; }
+
+        @media (max-width: 768px) {
+            .header-container { padding: 12px 20px; flex-wrap: wrap; }
+            .action-bar { padding: 10px 20px; }
+            .container { padding: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .search-input { width: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="header-container">
+        <div style="display:flex;align-items:center;">
+            <a href="index.html" class="btn-back">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Ciclos
+            </a>
+            <span class="header-title"><i class="fas fa-database" style="color:var(--primary-green);margin-right:8px;"></i>Captura de Gastos</span>
+        </div>
+        <div class="header-right">
+            <a href="Gastos_2627.html" class="btn-action sec" style="font-size:0.8em;"><i class="fas fa-chart-pie"></i> Ver Resumen</a>
+            <a href="INGRESOS_2627.html" class="btn-action sec" style="font-size:0.8em;"><i class="fas fa-money-bill-wave"></i> Ingresos</a>
+            <button onclick="cerrarSesion()" style="background:none;border:none;cursor:pointer;color:var(--text-light);font-size:0.85em;padding:6px;" title="Salir"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+    </div>
+</header>
+
+<!-- ACTION BAR -->
+<div class="action-bar">
+    <div class="action-info">
+        <i class="fas fa-info-circle" style="color:var(--primary-green);"></i>
+        <span><strong id="statusCount">0 registros</strong> capturados &nbsp;|&nbsp; <strong id="statusHectareas">—</strong> ha</span>
+    </div>
+    <div class="action-buttons">
+        <button class="btn-action np-write" onclick="openAddGasto()"><i class="fas fa-plus"></i> Agregar Gasto</button>
+        <button class="btn-action sec" onclick="exportarDatos()"><i class="fas fa-file-excel"></i> Exportar a Excel</button>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+    <!-- STATS -->
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Total Invertido</div><div class="stat-value" id="statTotal">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total Pagado</div><div class="stat-value green" id="statPagado">—</div></div>
+        <div class="stat-card"><div class="stat-label">Pendiente</div><div class="stat-value warn" id="statPendiente">—</div></div>
+        <div class="stat-card"><div class="stat-label">Operación</div><div class="stat-value" id="statOp">—</div></div>
+        <div class="stat-card"><div class="stat-label">Administración</div><div class="stat-value" id="statAdm">—</div></div>
+        <div class="stat-card"><div class="stat-label">Costo / Ha</div><div class="stat-value" id="statCostoHa">—</div></div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-section">
+        <div class="table-header">
+            <h2><i class="fas fa-list" style="color:var(--primary-green);margin-right:8px;"></i>Registros de Gastos</h2>
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <input class="search-input" id="searchInput" type="text" placeholder="Buscar categoría, factura..." oninput="renderTable()">
+                    <select class="search-input" id="filterArea" style="padding:0 12px;background-position:unset;" onchange="renderTable()">
+                        <option value="">Todas las áreas</option>
+                        <option value="Operación">Operación</option>
+                        <option value="Administracion">Administración</option>
+                    </select>
+                    <select class="search-input" id="filterCultivo" style="padding:0 12px;background-position:unset;" onchange="renderTable()">
+                        <option value="">Todos los cultivos</option>
+                    </select>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <select class="search-input" id="filterCategoria" style="padding:0 12px;background-position:unset;width:180px;" onchange="renderTable()">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                    <select class="search-input" id="filterTipoPago" style="padding:0 12px;background-position:unset;" onchange="renderTable()">
+                        <option value="">Tipo de pago</option>
+                        <option value="Contado">Contado</option>
+                        <option value="Crédito">Crédito</option>
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                    <span style="font-size:12px;color:var(--text-light);white-space:nowrap;">Fecha:</span>
+                    <input type="date" class="search-input" id="filterFechaDesde" style="padding:0 10px;width:140px;background-position:unset;" onchange="renderTable()" title="Desde">
+                    <span style="font-size:12px;color:var(--text-light);">—</span>
+                    <input type="date" class="search-input" id="filterFechaHasta" style="padding:0 10px;width:140px;background-position:unset;" onchange="renderTable()" title="Hasta">
+                    <button class="btn-action sec" onclick="limpiarFiltros()" style="padding:5px 14px;font-size:0.78em;white-space:nowrap;" title="Limpiar filtros">
+                        <i class="fas fa-times"></i> Limpiar
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Barra de selección múltiple -->
+        <div id="selBar" style="display:none;align-items:center;gap:12px;padding:10px 20px;background:#fff3cd;border-bottom:1px solid #f59e0b;">
+            <span id="selCount" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.95em;color:#92400e;"></span>
+            <button class="btn-action" onclick="eliminarSeleccionados()" style="background:#ef4444;padding:6px 16px;font-size:0.82em;">
+                <i class="fas fa-trash"></i> Eliminar seleccionados
+            </button>
+            <button class="btn-action sec" onclick="deseleccionarTodos()" style="padding:6px 14px;font-size:0.82em;">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:36px;text-align:center;">
+                            <input type="checkbox" id="chkAll" title="Seleccionar todos" onchange="toggleSelAll(this.checked)" style="cursor:pointer;accent-color:var(--primary-green);">
+                        </th>
+                        <th>#</th>
+                        <th>Fecha</th>
+                        <th>Cultivo</th>
+                        <th>Área</th>
+                        <th>Categoría / Rubro</th>
+                        <th>Empresa</th>
+                        <th>Proveedor</th>
+                        <th>Factura</th>
+                        <th style="text-align:center;">Tipo Pago</th>
+                        <th style="text-align:right;">Total Invertido</th>
+                        <th style="text-align:right;">Total Pagado</th>
+                        <th style="text-align:right;">Pendiente</th>
+                        <th style="text-align:center;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyGastos"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p><strong>Captura de Gastos</strong></p>
+    <p>Norman Produce | Los datos se guardan en este dispositivo</p>
+</footer>
+
+<!-- MODAL AGREGAR/EDITAR -->
+<div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-card">
+        <div class="confirm-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="confirmTitle">Confirmar</span>
+        </div>
+        <div class="confirm-body" id="confirmBody"></div>
+        <div class="confirm-footer">
+            <button class="btn-action sec" onclick="confirmResolve(false)" style="padding:8px 20px;">Cancelar</button>
+            <button class="btn-action" id="confirmOkBtn" onclick="confirmResolve(true)" style="background:#ef4444;padding:8px 20px;">Eliminar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card" id="modalCard">
+        <div class="modal-header">
+            <h3 id="modalTitle">Agregar Gasto</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter">
+            <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+            <button class="btn-save" id="btnSave" onclick="saveModal()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+authGuard();
+function cerrarSesion() { if (window.npLogout) window.npLogout(); else location.replace('index.html'); }
+
+const _cycleId = (sessionStorage.getItem('np_current_ciclo') || sessionStorage.getItem('np_cycle') || 'Ciclo 26-27').replace('Ciclo ', '').replace('-', '');
+const LS_KEY = 'np_gastos_' + _cycleId;
+const API_BASE = 'http://localhost:3000/api';
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const esc = s => String(s||'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+
+function getCultivosConfig() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('np_config')) || { ciclos: {} };
+    return (cfg.ciclos['Ciclo 26-27'] || {}).cultivos || [];
+  } catch { return []; }
+}
+let data = { proyecto: 'Proyecto Papa 2026-2027', hectareas: 0, cultivos: [], categorias: [] };
+let editingId = null;
+
+const fmt  = n => '$' + Number(n||0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtM = fmt;
+const setEl = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+
+async function load() {
+    try {
+        const r = await fetch(`${API_BASE}/gastos/${_cycleId}`);
+        if (!r.ok) throw new Error('servidor no disponible');
+        const rows = await r.json();
+        const s = localStorage.getItem(LS_KEY);
+        if (s) { try { const cached = JSON.parse(s); data.proyecto = cached.proyecto || data.proyecto; data.hectareas = cached.hectareas || data.hectareas; data.cultivos = cached.cultivos || data.cultivos; } catch(_) {} }
+        data.categorias = rows.map(g => ({
+            id: String(g.id), fecha: g.fecha, cultivo: g.cultivo,
+            categoria: g.categoria, area: g.area || 'Operación',
+            proveedor: g.proveedor, empresa: g.empresa, concepto: g.concepto,
+            factura: g.factura, invertido: g.invertido || 0, pagado: g.pagado || 0,
+            tipoPago: g.tipo_pago, fechaPago: g.fecha_pago,
+        }));
+        localStorage.setItem(LS_KEY, JSON.stringify(data));
+    } catch(e) {
+        console.warn('API no disponible, usando localStorage:');
+        const s = localStorage.getItem(LS_KEY);
+        if (s) { try { data = JSON.parse(s); } catch(_) {} }
+    }
+    if ((data.cultivos||[]).length && typeof data.cultivos[0] === 'string') {
+        data.cultivos = data.cultivos.map(n => ({ nombre: n, hectareas: 0 }));
+    }
+    refresh();
+}
+
+function syncLocal() { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+
+function refresh() {
+    const cats = data.categorias || [];
+    const gt  = cats.reduce((s,c)=>s+(c.invertido||0), 0);
+    const tp  = cats.reduce((s,c)=>s+(c.pagado||0), 0);
+    const pen = gt - tp;
+    const op  = cats.filter(c=>c.area==='Operación').reduce((s,c)=>s+(c.invertido||0), 0);
+    const adm = cats.filter(c=>c.area==='Administracion').reduce((s,c)=>s+(c.invertido||0), 0);
+    const cfgCultivos = getCultivosConfig();
+    const totalHa = cfgCultivos.reduce((s, c) => s + (c.hectareas || 0), 0);
+    const ha = totalHa > 0 ? gt / totalHa : 0;
+
+    const fc = document.getElementById('filterCultivo');
+    if (fc) {
+        const cultivosToShow = cfgCultivos.length ? cfgCultivos : (data.cultivos || []);
+        const prev = fc.value;
+        fc.innerHTML = '<option value="">Todos los cultivos</option>'
+            + cultivosToShow.map(cv=>`<option value="${esc(cv.nombre)}" ${prev===cv.nombre?'selected':''}>${esc(cv.nombre)}</option>`).join('')
+            + `<option value="Todos" ${prev==='Todos'?'selected':''}>Gastos generales</option>`;
+    }
+
+    const fcat = document.getElementById('filterCategoria');
+    if (fcat) {
+        const prev = fcat.value;
+        const unique = [...new Set((data.categorias||[]).map(c=>c.categoria).filter(Boolean))].sort();
+        fcat.innerHTML = '<option value="">Todas las categorías</option>'
+            + unique.map(cat=>`<option value="${esc(cat)}" ${prev===cat?'selected':''}>${esc(cat)}</option>`).join('');
+    }
+
+    setEl('statusCount', cats.length);
+    setEl('statusHectareas', totalHa || '0');
+    setEl('statTotal', fmtM(gt));
+    setEl('statPagado', fmtM(tp));
+    setEl('statPendiente', fmtM(pen));
+    setEl('statOp', fmtM(op));
+    setEl('statAdm', fmtM(adm));
+    setEl('statCostoHa', ha ? fmtM(ha) : '—');
+
+    renderTable();
+}
+
+let confirmResolve = () => {};
+function npConfirm({ title = 'Confirmar', body, okLabel = 'Eliminar', okColor = '#ef4444' } = {}) {
+    return new Promise(resolve => {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmBody').innerHTML = body;
+        const btn = document.getElementById('confirmOkBtn');
+        btn.textContent = okLabel;
+        btn.style.background = okColor;
+        confirmResolve = (val) => {
+            document.getElementById('confirmOverlay').classList.remove('open');
+            resolve(val);
+        };
+        document.getElementById('confirmOverlay').classList.add('open');
+    });
+}
+
+function onRowCheck() {
+    const checked = document.querySelectorAll('.chk-row:checked');
+    const all     = document.querySelectorAll('.chk-row');
+    const bar     = document.getElementById('selBar');
+    const chkAll  = document.getElementById('chkAll');
+    const count   = checked.length;
+    bar.style.display = count > 0 ? 'flex' : 'none';
+    document.getElementById('selCount').textContent = `${count} registro${count !== 1 ? 's' : ''} seleccionado${count !== 1 ? 's' : ''}`;
+    if (chkAll) chkAll.indeterminate = count > 0 && count < all.length;
+    if (chkAll) chkAll.checked = count === all.length && all.length > 0;
+}
+
+function toggleSelAll(checked) {
+    document.querySelectorAll('.chk-row').forEach(c => c.checked = checked);
+    onRowCheck();
+}
+
+function deseleccionarTodos() {
+    document.querySelectorAll('.chk-row').forEach(c => c.checked = false);
+    const chkAll = document.getElementById('chkAll');
+    if (chkAll) { chkAll.checked = false; chkAll.indeterminate = false; }
+    document.getElementById('selBar').style.display = 'none';
+}
+
+async function eliminarSeleccionados() {
+    const ids = [...document.querySelectorAll('.chk-row:checked')].map(c => c.dataset.id);
+    if (!ids.length) return;
+    const ok = await npConfirm({
+        title: 'Eliminar registros',
+        body: `<p>Se eliminarán <strong>${ids.length} registro${ids.length !== 1 ? 's' : ''}</strong> de forma permanente.</p><p style="margin-top:8px;color:var(--text-light);font-size:0.88em;">Esta acción no se puede deshacer.</p>`,
+    });
+    if (!ok) return;
+    try {
+        await Promise.all(ids.map(id => fetch(`${API_BASE}/gastos/${id}`, { method: 'DELETE' })));
+    } catch(e) {
+        console.warn('API no disponible, borrando solo localmente:');
+    }
+    data.categorias = data.categorias.filter(c => !ids.includes(String(c.id)));
+    syncLocal(); refresh();
+}
+
+function limpiarFiltros() {
+    ['searchInput','filterArea','filterCultivo','filterCategoria','filterTipoPago','filterFechaDesde','filterFechaHasta']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    renderTable();
+}
+
+function renderTable() {
+    const q        = (document.getElementById('searchInput').value || '').toLowerCase();
+    const fa       = document.getElementById('filterArea').value;
+    const fc       = (document.getElementById('filterCultivo')  || {}).value || '';
+    const fcat     = (document.getElementById('filterCategoria') || {}).value || '';
+    const ftipo    = (document.getElementById('filterTipoPago')  || {}).value || '';
+    const fdesde   = (document.getElementById('filterFechaDesde')|| {}).value || '';
+    const fhasta   = (document.getElementById('filterFechaHasta')|| {}).value || '';
+
+    const cats = (data.categorias || []).filter(c => {
+        const matchQ     = !q     || c.categoria.toLowerCase().includes(q)
+                                  || (c.empresa   || '').toLowerCase().includes(q)
+                                  || (c.factura   || '').toLowerCase().includes(q)
+                                  || (c.concepto  || '').toLowerCase().includes(q)
+                                  || (c.cultivo   || '').toLowerCase().includes(q)
+                                  || (c.proveedor || '').toLowerCase().includes(q);
+        const matchA     = !fa    || c.area === fa;
+        const cvNorm = (!c.cultivo || c.cultivo === 'Generales') ? 'Todos' : c.cultivo;
+        const matchC = !fc    || cvNorm === fc;
+        const matchCat   = !fcat  || c.categoria === fcat;
+        const matchTipo  = !ftipo || (c.tipoPago || '') === ftipo;
+        const matchDesde = !fdesde|| (c.fecha && c.fecha >= fdesde);
+        const matchHasta = !fhasta|| (c.fecha && c.fecha <= fhasta);
+        return matchQ && matchA && matchC && matchCat && matchTipo && matchDesde && matchHasta;
+    }).sort((a,b) => (b.fecha||'').localeCompare(a.fecha||'') || b.invertido - a.invertido);
+
+    const gt = (data.categorias || []).reduce((s,c)=>s+(c.invertido||0), 0);
+
+    if (!cats.length) {
+        document.getElementById('tbodyGastos').innerHTML = `
+            <tr><td colspan="13" style="padding:0;">
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>${data.categorias.length ? 'Sin resultados para el filtro.' : 'Aún no hay registros — usa "Agregar Gasto" para comenzar.'}</p>
+                    ${!data.categorias.length ? '<button class="btn-action np-write" onclick="openAddGasto()"><i class="fas fa-plus"></i> Agregar primer gasto</button>' : ''}
+                </div>
+            </td></tr>`;
+        return;
+    }
+
+    document.getElementById('tbodyGastos').innerHTML = cats.map((c, i) => {
+        const pen = (c.invertido||0) - (c.pagado||0);
+        const pct = gt ? ((c.invertido||0)/gt*100).toFixed(1) : '0.0';
+        const tipoBadge = c.tipoPago === 'Crédito'
+            ? `<span style="display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.78em;font-weight:700;background:#fef3c7;color:#b45309;">Crédito</span>`
+            : c.tipoPago === 'Contado'
+            ? `<span style="display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.78em;font-weight:700;background:#dcfce7;color:#15803d;">Contado</span>`
+            : `<span style="color:var(--text-light);font-size:0.8em;">—</span>`;
+        const cultivo = c.cultivo || 'Todos';
+        const cultivoBadge = cultivo === 'Todos'
+            ? `<span class="badge-cultivo badge-todos">Generales</span>`
+            : `<span class="badge-cultivo">${esc(cultivo)}</span>`;
+        const fechaFmt = c.fecha ? new Date(c.fecha+'T00:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) : '<span style="color:var(--text-light)">—</span>';
+        return `<tr data-id="${c.id}">
+            <td style="text-align:center;">
+                <input type="checkbox" class="chk-row" data-id="${c.id}" onchange="onRowCheck()" style="cursor:pointer;accent-color:var(--primary-green);">
+            </td>
+            <td style="color:var(--text-light);font-size:0.85em;">${i+1}</td>
+            <td style="font-size:0.85em;white-space:nowrap;">${fechaFmt}</td>
+            <td>${cultivoBadge}</td>
+            <td><span class="categoria-badge ${c.area==='Operación'?'badge-op':'badge-adm'}">${c.area==='Operación'?'Operación':'Admón.'}</span></td>
+            <td>
+                <strong>${esc(c.categoria)}</strong>
+                ${c.concepto ? `<br><small style="color:var(--text-light);">${esc(c.concepto)}</small>` : ''}
+                <br><small style="color:var(--text-light);opacity:0.7;">${pct}% del total</small>
+            </td>
+            <td style="font-size:0.88em;color:var(--text-dark);">${c.empresa ? esc(c.empresa) : '<span style="color:var(--text-light)">—</span>'}</td>
+            <td style="font-size:0.88em;color:var(--text-dark);">${c.proveedor ? esc(c.proveedor) : '<span style="color:var(--text-light)">—</span>'}</td>
+            <td style="font-size:0.88em;color:var(--text-dark);">${c.factura ? esc(c.factura) : '<span style="color:var(--text-light)">—</span>'}</td>
+            <td style="text-align:center;">${tipoBadge}</td>
+            <td class="amount" style="text-align:right;">${fmt(c.invertido||0)}</td>
+            <td style="text-align:right;">${fmt(c.pagado||0)}</td>
+            <td class="${pen>0?'warning':''}" style="text-align:right;">${fmt(pen)}</td>
+            <td style="text-align:center;white-space:nowrap;">
+                <button class="btn-row btn-row-edit" onclick="openEditGasto('${c.id}')" title="Editar"><i class="fas fa-pencil-alt"></i></button>
+                <button class="btn-row btn-row-del" onclick="deleteGasto('${c.id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>`;
+    }).join('') + `
+        <tr style="background:var(--light-green);font-weight:bold;">
+            <td colspan="10" style="font-family:'Barlow Condensed',sans-serif;letter-spacing:0.05em;">TOTAL (${cats.length} registros)</td>
+            <td class="amount" style="text-align:right;">${fmt(cats.reduce((s,c)=>s+(c.invertido||0),0))}</td>
+            <td style="text-align:right;">${fmt(cats.reduce((s,c)=>s+(c.pagado||0),0))}</td>
+            <td class="warning" style="text-align:right;">${fmt(cats.reduce((s,c)=>s+(c.invertido||0)-(c.pagado||0),0))}</td>
+            <td></td>
+        </tr>`;
+}
+
+/* ---- IMPORTACIÓN XML ---- */
+let xmlRows = [];
+let activeTab = 'xml';
+
+const escHtml = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function switchTab(tab) {
+    activeTab = tab;
+    ['xml','excel','manual'].forEach(t => {
+        const btn = document.getElementById('tab_'+t);
+        const content = document.getElementById('tabContent_'+t);
+        if (btn) { btn.classList.toggle('active', t === tab); }
+        if (content) content.style.display = t === tab ? '' : 'none';
+    });
+    const btnSave = document.getElementById('btnSave');
+    if (!btnSave) return;
+    if (tab === 'xml') {
+        btnSave.textContent = xmlRows.length ? 'Importar ' + xmlRows.length + ' registro(s)' : 'Importar XML';
+        btnSave.onclick = importXmlRows;
+        btnSave.disabled = xmlRows.length === 0;
+        btnSave.style.opacity = xmlRows.length === 0 ? '0.5' : '1';
+    } else if (tab === 'excel') {
+        btnSave.textContent = 'Importar Excel';
+        btnSave.onclick = confirmImport;
+        btnSave.disabled = importRows.length === 0;
+        btnSave.style.opacity = importRows.length === 0 ? '0.5' : '1';
+    } else {
+        btnSave.textContent = editingId ? 'Actualizar' : 'Guardar';
+        btnSave.onclick = () => saveModal();
+        btnSave.disabled = false;
+        btnSave.style.opacity = '1';
+    }
+}
+
+function parseXMLFile(xmlText) {
+    try {
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(xmlText, 'application/xml');
+        const ns = 'http://www.sat.gob.mx/cfd/4', ns3 = 'http://www.sat.gob.mx/cfd/3';
+        let comp = xml.getElementsByTagNameNS(ns,'Comprobante')[0]
+                 || xml.getElementsByTagNameNS(ns3,'Comprobante')[0]
+                 || xml.getElementsByTagName('cfdi:Comprobante')[0]
+                 || xml.documentElement;
+        const get = attr => comp ? comp.getAttribute(attr) : null;
+        const fechaRaw = get('Fecha');
+        const fecha = fechaRaw ? fechaRaw.slice(0,10) : '';
+        const invertido = parseFloat(get('Total') || 0);
+        const nsTFD = 'http://www.sat.gob.mx/TimbreFiscalDigital';
+        const timbre = xml.getElementsByTagNameNS(nsTFD,'TimbreFiscalDigital')[0]
+                    || xml.getElementsByTagName('tfd:TimbreFiscalDigital')[0];
+        const uuid = timbre ? timbre.getAttribute('UUID') : null;
+        const factura = uuid || ((get('Serie')||'')+(get('Folio')||'')).trim();
+        const metodoPago = get('MetodoPago'), formaPago = get('FormaPago');
+        let tipoPago = '';
+        if (metodoPago === 'PPD') tipoPago = 'Crédito';
+        else if (metodoPago === 'PUE' || ['01','02','03','28'].includes(formaPago)) tipoPago = 'Contado';
+        const emisor = xml.getElementsByTagNameNS(ns,'Emisor')[0] || xml.getElementsByTagNameNS(ns3,'Emisor')[0] || xml.getElementsByTagName('cfdi:Emisor')[0];
+        const proveedor = emisor ? (emisor.getAttribute('Nombre') || '') : '';
+        const receptor = xml.getElementsByTagNameNS(ns,'Receptor')[0] || xml.getElementsByTagNameNS(ns3,'Receptor')[0] || xml.getElementsByTagName('cfdi:Receptor')[0];
+        const empresa = receptor ? (receptor.getAttribute('Nombre') || '') : '';
+        const conceptosNS = xml.getElementsByTagNameNS(ns,'Concepto');
+        const conceptosAll = conceptosNS.length ? conceptosNS : (xml.getElementsByTagNameNS(ns3,'Concepto').length ? xml.getElementsByTagNameNS(ns3,'Concepto') : xml.getElementsByTagName('cfdi:Concepto'));
+        const desc = conceptosAll.length ? (conceptosAll[0].getAttribute('Descripcion') || '') : '';
+        const categoria = desc.slice(0,60) || proveedor.slice(0,60);
+        return { id:uid(), fecha, cultivo:'Todos', area:'Operación', categoria, empresa, proveedor, concepto:desc.slice(0,120), factura, tipoPago, invertido, pagado: tipoPago==='Contado' ? invertido : 0 };
+    } catch(e) { return null; }
+}
+
+function loadMultipleXMLs(input) {
+    const files = Array.from(input.files);
+    if (!files.length) return;
+    const statusEl = document.getElementById('xmlBatchStatus');
+    if (statusEl) { statusEl.textContent = 'Leyendo ' + files.length + ' archivo(s)...'; statusEl.style.color = 'var(--text-light)'; }
+    const promises = files.map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(parseXMLFile(e.target.result));
+        reader.onerror = () => resolve(null);
+        reader.readAsText(file, 'UTF-8');
+    }));
+    Promise.all(promises).then(rows => {
+        const valid = rows.filter(r => r);
+        xmlRows = [...xmlRows, ...valid];
+        renderXmlPreview();
+        if (statusEl) {
+            const bad = rows.length - valid.length;
+            statusEl.textContent = valid.length + ' XML(s) cargado(s)' + (bad ? ' · ' + bad + ' con error' : '');
+            statusEl.style.color = bad ? '#b45309' : '#2d7a4f';
+        }
+        switchTab('xml');
+    });
+}
+
+function renderXmlPreview() {
+    const container = document.getElementById('xmlPreviewContainer');
+    const body = document.getElementById('xmlPreviewBody');
+    if (!container || !body) return;
+    if (!xmlRows.length) { container.style.display = 'none'; return; }
+    container.style.display = '';
+    const cfgCultivos = getCultivosConfig();
+    const cultivosToShow = cfgCultivos.length ? cfgCultivos : (data.cultivos || []);
+    body.innerHTML = xmlRows.map((row, idx) => {
+        const cultivoOpts = cultivosToShow.map(cv =>
+            `<option value="${escHtml(cv.nombre)}" ${row.cultivo===cv.nombre?'selected':''}>${escHtml(cv.nombre)}</option>`
+        ).join('');
+        return `<tr style="border-bottom:1px solid var(--border-color);">
+            <td style="padding:4px 5px;"><input type="date" value="${escHtml(row.fecha)}" class="xml-in" style="width:130px;" oninput="xmlRows[${idx}].fecha=this.value"></td>
+            <td style="padding:4px 5px;"><select class="xml-in" style="width:95px;" oninput="xmlRows[${idx}].cultivo=this.value">
+                <option value="Todos" ${row.cultivo==='Todos'?'selected':''}>General</option>${cultivoOpts}
+            </select></td>
+            <td style="padding:4px 5px;"><select class="xml-in" style="width:85px;" oninput="xmlRows[${idx}].area=this.value">
+                <option value="Operación" ${row.area==='Operación'?'selected':''}>Oper.</option>
+                <option value="Administracion" ${row.area==='Administracion'?'selected':''}>Admón.</option>
+            </select></td>
+            <td style="padding:4px 5px;"><input type="text" value="${escHtml(row.categoria)}" placeholder="Categoría *" class="xml-in" style="width:140px;" oninput="xmlRows[${idx}].categoria=this.value.trim()"></td>
+            <td style="padding:4px 5px;"><input type="text" value="${escHtml(row.proveedor)}" placeholder="Proveedor" class="xml-in" style="width:130px;" oninput="xmlRows[${idx}].proveedor=this.value.trim()"></td>
+            <td style="padding:4px 5px;"><select class="xml-in" style="width:88px;" oninput="xmlRows[${idx}].tipoPago=this.value">
+                <option value="" ${!row.tipoPago?'selected':''} disabled>—</option>
+                <option value="Contado" ${row.tipoPago==='Contado'?'selected':''}>Contado</option>
+                <option value="Crédito" ${row.tipoPago==='Crédito'?'selected':''}>Crédito</option>
+            </select></td>
+            <td style="padding:4px 5px;"><input type="number" value="${row.invertido}" min="0" step="0.01" class="xml-in" style="width:90px;" oninput="xmlRows[${idx}].invertido=parseFloat(this.value)||0"></td>
+            <td style="padding:4px 5px;"><input type="number" value="${row.pagado}" min="0" step="0.01" class="xml-in" style="width:90px;" oninput="xmlRows[${idx}].pagado=parseFloat(this.value)||0"></td>
+            <td style="padding:4px 5px;"><button onclick="removeXmlRow(${idx})" style="background:none;border:none;cursor:pointer;color:#ef4444;padding:4px 6px;border-radius:4px;" title="Quitar"><i class="fas fa-times"></i></button></td>
+        </tr>`;
+    }).join('');
+}
+
+function removeXmlRow(idx) {
+    xmlRows.splice(idx, 1);
+    renderXmlPreview();
+    switchTab('xml');
+}
+
+async function importXmlRows() {
+    if (!xmlRows.length) return;
+    for (let i = 0; i < xmlRows.length; i++) {
+        const r = xmlRows[i];
+        if (!r.categoria || !r.categoria.trim()) { alert('El registro ' + (i+1) + ' no tiene Categoría.'); return; }
+        if (!r.tipoPago) { alert('El registro ' + (i+1) + ' no tiene Tipo de Pago.'); return; }
+    }
+    const withDups = xmlRows.filter(r => findDuplicates(r.factura, r.fecha, r.proveedor, r.invertido, null).length > 0);
+    if (withDups.length > 0) {
+        const names = withDups.map(r => (r.proveedor||r.categoria) + ' (' + r.fecha + ')').join(', ');
+        const okDup = await npConfirm({
+            title: 'Posibles duplicados',
+            body: `<p>Se detectaron <strong>${withDups.length} registro(s)</strong> que pueden estar duplicados:</p><p style="margin-top:8px;color:var(--text-light);font-size:0.85em;">${names}</p><p style="margin-top:10px;">¿Importar de todas formas?</p>`,
+            okLabel: 'Importar', okColor: 'var(--primary-green)'
+        });
+        if (!okDup) return;
+    }
+    try {
+        const results = await Promise.all(xmlRows.map(r =>
+            fetch(`${API_BASE}/gastos`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ciclo_id: _cycleId, fecha: r.fecha, cultivo: r.cultivo, categoria: r.categoria, area: r.area, proveedor: r.proveedor, empresa: r.empresa, concepto: r.concepto, factura: r.factura, invertido: r.invertido, pagado: r.pagado, tipo_pago: r.tipoPago, fecha_pago: r.fechaPago || '' }),
+            }).then(res => res.json())
+        ));
+        data.categorias = [...data.categorias, ...xmlRows.map((r, i) => ({...r, id: String(results[i].id)}))];
+    } catch(e) {
+        console.warn('API no disponible:');
+        data.categorias = [...data.categorias, ...xmlRows.map(r => ({...r, id: r.id||uid()}))];
+    }
+    xmlRows = [];
+    syncLocal(); refresh(); closeModal();
+}
+
+/* ---- MODALES ---- */
+function openAddGasto() {
+    editingId = null;
+    xmlRows = [];
+    importRows = [];
+    document.getElementById('modalCard').style.maxWidth = '800px';
+    setEl('modalTitle', 'Agregar Gasto');
+    document.getElementById('modalBody').innerHTML = gastoForm();
+    document.getElementById('modalFooter').style.display = 'flex';
+    document.getElementById('modalOverlay').classList.add('open');
+    switchTab('manual');
+}
+
+function openEditGasto(id) {
+    const c = data.categorias.find(c => c.id === id);
+    if (!c) return;
+    editingId = id;
+    document.getElementById('modalCard').style.maxWidth = '520px';
+    setEl('modalTitle', 'Editar Gasto');
+    document.getElementById('modalBody').innerHTML = gastoForm(c);
+    document.getElementById('modalFooter').style.display = 'flex';
+    const btnSave = document.getElementById('btnSave');
+    btnSave.textContent = 'Actualizar';
+    btnSave.onclick = () => saveModal();
+    btnSave.disabled = false;
+    btnSave.style.opacity = '1';
+    document.getElementById('modalOverlay').classList.add('open');
+}
+
+
+
+function gastoForm(c) {
+    const cfgCultivos = getCultivosConfig();
+    const cultivosToShow = cfgCultivos.length ? cfgCultivos : (data.cultivos || []);
+    const cultivoOpts = cultivosToShow.map(cv =>
+        `<option value="${esc(cv.nombre)}" ${c&&c.cultivo===cv.nombre?'selected':''}>${esc(cv.nombre)}${cv.hectareas?' ('+cv.hectareas+' ha)':''}</option>`
+    ).join('');
+    const isEdit = !!c;
+
+    const thS = 'padding:8px 6px;font-family:\'Barlow Condensed\',sans-serif;color:var(--dark-green);font-size:0.8em;letter-spacing:0.05em;text-transform:uppercase;text-align:left;white-space:nowrap;border-bottom:1px solid var(--border-color);';
+
+    const tabs = isEdit ? '' : `
+        <div style="display:flex;border-bottom:2px solid var(--border-color);margin:-24px -24px 20px -24px;">
+            <button class="tab-btn" id="tab_xml" onclick="switchTab('xml')"><i class="fas fa-file-code" style="margin-right:5px;"></i>XML / CFDI</button>
+            <button class="tab-btn" id="tab_excel" onclick="switchTab('excel')"><i class="fas fa-file-excel" style="margin-right:5px;"></i>Excel</button>
+            <button class="tab-btn" id="tab_manual" onclick="switchTab('manual')"><i class="fas fa-pencil-alt" style="margin-right:5px;"></i>Manual</button>
+        </div>
+
+        <div id="tabContent_xml">
+            <div style="background:var(--light-green);border:1px solid var(--border-color);border-radius:8px;padding:16px 18px;margin-bottom:16px;">
+                <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;color:var(--dark-green);font-size:1em;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:12px;">
+                    <i class="fas fa-file-code" style="color:var(--primary-green);margin-right:7px;"></i>Cargar XML(s) del CFDI
+                </div>
+                <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-light);margin-bottom:6px;">Seleccionar archivos (puedes seleccionar varios a la vez)</div>
+                <input type="file" id="xmlFileInput" accept=".xml" multiple style="width:100%;font-size:0.88em;" onchange="loadMultipleXMLs(this)">
+                <div id="xmlBatchStatus" style="font-size:0.82em;color:var(--text-light);margin-top:8px;min-height:16px;"></div>
+            </div>
+            <div id="xmlPreviewContainer" style="display:none;">
+                <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-light);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+                    <span>Previsualización — edita los campos antes de importar</span>
+                    <button onclick="xmlRows=[];renderXmlPreview();switchTab('xml');" style="background:none;border:none;cursor:pointer;color:var(--text-light);font-size:0.9em;">Limpiar todo</button>
+                </div>
+                <div style="overflow-x:auto;border:1px solid var(--border-color);border-radius:8px;max-height:320px;overflow-y:auto;">
+                    <table style="width:100%;border-collapse:collapse;" id="xmlPreviewTable">
+                        <thead><tr style="background:var(--light-green);position:sticky;top:0;z-index:1;">
+                            <th style="${thS}">Fecha</th>
+                            <th style="${thS}">Cultivo</th>
+                            <th style="${thS}">Área</th>
+                            <th style="${thS}">Categoría *</th>
+                            <th style="${thS}">Proveedor</th>
+                            <th style="${thS}">Tipo Pago *</th>
+                            <th style="${thS}">Total $</th>
+                            <th style="${thS}">Pagado $</th>
+                            <th style="${thS}"></th>
+                        </tr></thead>
+                        <tbody id="xmlPreviewBody"></tbody>
+                    </table>
+                </div>
+                <p style="font-size:0.78em;color:var(--text-light);margin-top:8px;"><i class="fas fa-info-circle" style="margin-right:4px;"></i>Categoría y Tipo de Pago son obligatorios. El UUID del CFDI se guarda como número de factura.</p>
+            </div>
+        </div>
+
+        <div id="tabContent_excel" style="display:none;">
+            <p style="margin-bottom:14px;font-size:0.9em;color:var(--text-light);">Selecciona un archivo <strong>.xlsx</strong> o <strong>.csv</strong>. Columnas esperadas:</p>
+            <div style="background:var(--light-green);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:0.8em;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.04em;line-height:1.8;">
+                <strong>Fecha</strong> &nbsp;|&nbsp; <strong>Cultivo</strong> &nbsp;|&nbsp; <strong>Área</strong> &nbsp;|&nbsp; <strong>Categoría</strong> &nbsp;|&nbsp; <strong>Empresa</strong> &nbsp;|&nbsp; <strong>Proveedor</strong> &nbsp;|&nbsp; <strong>Concepto</strong> &nbsp;|&nbsp; <strong>Factura</strong> &nbsp;|&nbsp; <strong>Tipo de Pago</strong> &nbsp;|&nbsp; <strong>Total Invertido</strong> &nbsp;|&nbsp; <strong>Total Pagado</strong>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+                <label style="flex:1;min-width:200px;">
+                    <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-light);margin-bottom:6px;">Archivo Excel / CSV</div>
+                    <input type="file" id="importFile" accept=".xlsx,.xls,.csv" style="width:100%;font-size:0.88em;" onchange="previewImport()">
+                </label>
+                <button class="btn-action sec" style="white-space:nowrap;margin-top:18px;" onclick="downloadTemplate()"><i class="fas fa-download"></i> Descargar plantilla</button>
+            </div>
+            <div id="importError" style="display:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:10px 14px;font-size:0.88em;margin-bottom:12px;"></div>
+            <div id="importStep2" style="display:none;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                    <span id="importSummary" style="font-size:0.92em;color:var(--dark-green);font-weight:600;"></span>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:0.85em;cursor:pointer;">
+                        <input type="checkbox" id="importReplace"> Reemplazar datos existentes
+                    </label>
+                </div>
+                <div style="overflow-x:auto;max-height:240px;border:1px solid var(--border-color);border-radius:8px;">
+                    <table style="font-size:0.8em;width:100%;border-collapse:collapse;">
+                        <thead id="importPreviewHead"></thead>
+                        <tbody id="importPreviewBody"></tbody>
+                    </table>
+                </div>
+                <p style="font-size:0.8em;color:var(--text-light);margin-top:8px;">Empresa, Proveedor y Concepto son opcionales. <strong>Tipo de Pago</strong> debe ser "Contado" o "Crédito".</p>
+            </div>
+        </div>`;
+
+    const manualFields = `
+        <div id="tabContent_manual" ${isEdit ? '' : 'style="display:none;"'}>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fecha del Gasto</label>
+                    <input id="fFecha" type="date" value="${c&&c.fecha?c.fecha:''}" style="height:42px;">
+                </div>
+                <div class="form-group">
+                    <label>No. Factura <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+                    <input id="fFactura" type="text" value="${c&&c.factura?c.factura:''}" placeholder="Ej: UUID o FAC-00123">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Cultivo</label>
+                    <select id="fCultivo">
+                        <option value="Todos" ${!c||!c.cultivo||c.cultivo==='Todos'?'selected':''}>Gastos generales (todos)</option>
+                        ${cultivoOpts}
+                    </select>
+                    ${!cultivosToShow.length?'<div class="form-hint">Agrega cultivos en Configuración.</div>':''}
+                </div>
+                <div class="form-group">
+                    <label>Área</label>
+                    <select id="fArea">
+                        <option value="Operación" ${!c||c.area==='Operación'?'selected':''}>Operación</option>
+                        <option value="Administracion" ${c&&c.area==='Administracion'?'selected':''}>Administración</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tipo de Pago</label>
+                    <select id="fTipoPago" onchange="toggleFechaPago()">
+                        <option value="" ${!c||!c.tipoPago?'selected':''} disabled>— Selecciona —</option>
+                        <option value="Contado" ${c&&c.tipoPago==='Contado'?'selected':''}>Contado</option>
+                        <option value="Crédito" ${c&&c.tipoPago==='Crédito'?'selected':''}>Crédito</option>
+                    </select>
+                    <div class="error-msg" id="errTipoPago">Selecciona el tipo de pago.</div>
+                </div>
+                <div class="form-group" id="rowFechaPago" style="${c&&c.tipoPago==='Crédito'?'':'display:none;'}">
+                    <label>Fecha de Pago <span style="color:#ef4444;">*</span></label>
+                    <input id="fFechaPago" type="date" value="${c&&c.fechaPago?c.fechaPago:''}" style="height:42px;">
+                    <div class="error-msg" id="errFechaPago">La fecha de pago es obligatoria para crédito.</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Categoría / Rubro</label>
+                <input id="fCategoria" type="text" value="${c?c.categoria:''}" placeholder="Ej: Semilla, Fertilizantes, Mano de Obra...">
+                <div class="error-msg" id="errCategoria">Ingresa el nombre de la categoría.</div>
+            </div>
+            <div class="form-group">
+                <label>Empresa <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+                <input id="fEmpresa" type="text" value="${c&&c.empresa?c.empresa:''}" placeholder="Nombre de la empresa">
+            </div>
+            <div class="form-group">
+                <label>Proveedor <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+                <input id="fProveedor" type="text" value="${c&&c.proveedor?c.proveedor:''}" placeholder="Nombre del proveedor">
+            </div>
+            <div class="form-group">
+                <label>Concepto <span style="font-weight:400;opacity:0.6;">(opcional)</span></label>
+                <input id="fConcepto" type="text" value="${c&&c.concepto?c.concepto:''}" placeholder="Ej: Compra para siembra norte, aplicación 1ra fecha...">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Total Invertido ($)</label>
+                    <input id="fInvertido" type="number" min="0" step="0.01" value="${c?c.invertido||'':''}" oninput="syncPagadoContado()">
+                    <div class="error-msg" id="errInvertido">Ingresa un monto válido.</div>
+                </div>
+                <div class="form-group">
+                    <label>Total Pagado ($)</label>
+                    <input id="fPagado" type="number" min="0" step="0.01" value="${c?c.pagado||'':''}">
+                    <div class="error-msg" id="errPagado">El pagado no puede superar lo invertido.</div>
+                </div>
+            </div>
+        </div>`;
+
+    return tabs + manualFields;
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function toggleFechaPago() {
+    const tipo = document.getElementById('fTipoPago');
+    const row  = document.getElementById('rowFechaPago');
+    if (!tipo || !row) return;
+    row.style.display = tipo.value === 'Crédito' ? '' : 'none';
+    if (tipo.value !== 'Crédito') {
+        const inp = document.getElementById('fFechaPago');
+        if (inp) { inp.value = ''; inp.classList.remove('field-error'); }
+        const err = document.getElementById('errFechaPago');
+        if (err) err.classList.remove('show');
+    }
+    if (tipo.value === 'Contado') {
+        const inv = document.getElementById('fInvertido');
+        const pag = document.getElementById('fPagado');
+        if (inv && pag && inv.value) pag.value = inv.value;
+    }
+}
+
+function syncPagadoContado() {
+    const tipo = document.getElementById('fTipoPago');
+    if (!tipo || tipo.value !== 'Contado') return;
+    const inv = document.getElementById('fInvertido');
+    const pag = document.getElementById('fPagado');
+    if (inv && pag) pag.value = inv.value;
+}
+
+// ── Detección de duplicados ──────────────────────────────
+function findDuplicates(factura, fecha, proveedor, invertido, excludeId) {
+    return (data.categorias || []).filter(c => {
+        if (c.id === excludeId) return false;
+        if (factura && c.factura && c.factura.trim().toUpperCase() === factura.trim().toUpperCase()) return true;
+        if (fecha && c.fecha === fecha && proveedor && c.proveedor &&
+            c.proveedor.toLowerCase() === proveedor.toLowerCase() &&
+            Math.abs((c.invertido || 0) - invertido) < 1) return true;
+        return false;
+    });
+}
+
+function showDupWarning(dups, onForce) {
+    const existing = document.getElementById('_dupWarning');
+    if (existing) existing.remove();
+    const fmtLocal = n => '$' + Number(n||0).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const rows = dups.map(d =>
+        `<div style="background:#fff;border:1px solid #fca5a5;border-radius:6px;padding:8px 12px;margin-top:6px;font-size:0.85em;">
+            <strong>${d.categoria||'—'}</strong> · ${d.proveedor||d.empresa||'—'} · ${d.fecha||'—'} · <strong>${fmtLocal(d.invertido)}</strong>
+            ${d.factura?'<span style="margin-left:6px;background:#fee2e2;padding:1px 7px;border-radius:10px;font-size:0.9em;">Factura: '+d.factura+'</span>':''}
+        </div>`
+    ).join('');
+    const box = document.createElement('div');
+    box.id = '_dupWarning';
+    box.style.cssText = 'background:#fef2f2;border:2px solid #ef4444;border-radius:8px;padding:14px 16px;margin-bottom:16px;';
+    box.innerHTML = `
+        <div style="font-weight:700;color:#b91c1c;margin-bottom:6px;">⚠️ Posible duplicado detectado</div>
+        <div style="font-size:0.85em;color:#7f1d1d;margin-bottom:8px;">Ya existe${dups.length>1?' un registro similar':' registros similares'} con los mismos datos:</div>
+        ${rows}
+        <div style="display:flex;gap:10px;margin-top:12px;">
+            <button onclick="saveModal(true)" style="flex:1;padding:8px;background:#b91c1c;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-family:Barlow,sans-serif;">Guardar de todas formas</button>
+            <button onclick="document.getElementById('_dupWarning').remove()" style="flex:1;padding:8px;background:#f1f5f9;color:#374151;border:1px solid #d1d5db;border-radius:6px;font-weight:600;cursor:pointer;font-family:Barlow,sans-serif;">Revisar datos</button>
+        </div>`;
+    const body = document.getElementById('modalBody');
+    body.insertBefore(box, body.firstChild);
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function saveModal(force) {
+    const cat = document.getElementById('fCategoria').value.trim();
+    const inv = parseFloat(document.getElementById('fInvertido').value) || 0;
+    const pag = parseFloat(document.getElementById('fPagado').value) || 0;
+
+    let valid = true;
+    if (!cat) {
+        document.getElementById('fCategoria').classList.add('field-error');
+        document.getElementById('errCategoria').classList.add('show');
+        valid = false;
+    } else {
+        document.getElementById('fCategoria').classList.remove('field-error');
+        document.getElementById('errCategoria').classList.remove('show');
+    }
+    if (pag > inv) {
+        document.getElementById('fPagado').classList.add('field-error');
+        document.getElementById('errPagado').classList.add('show');
+        valid = false;
+    } else {
+        document.getElementById('fPagado').classList.remove('field-error');
+        document.getElementById('errPagado').classList.remove('show');
+    }
+    if (!valid) return;
+
+    const fecha     = document.getElementById('fFecha').value;
+    const cultivo   = document.getElementById('fCultivo').value;
+    const area      = document.getElementById('fArea').value;
+    const empresa   = document.getElementById('fEmpresa').value.trim();
+    const proveedor = document.getElementById('fProveedor').value.trim();
+    const concepto  = document.getElementById('fConcepto').value.trim();
+    const factura   = document.getElementById('fFactura').value.trim();
+    const tipoPago  = document.getElementById('fTipoPago').value;
+    if (!tipoPago) {
+        document.getElementById('fTipoPago').classList.add('field-error');
+        document.getElementById('errTipoPago').classList.add('show');
+        valid = false;
+    } else {
+        document.getElementById('fTipoPago').classList.remove('field-error');
+        document.getElementById('errTipoPago').classList.remove('show');
+    }
+    const fechaPago = document.getElementById('fFechaPago') ? document.getElementById('fFechaPago').value : '';
+    if (tipoPago === 'Crédito' && !fechaPago) {
+        document.getElementById('fFechaPago').classList.add('field-error');
+        document.getElementById('errFechaPago').classList.add('show');
+        valid = false;
+    } else if (document.getElementById('fFechaPago')) {
+        document.getElementById('fFechaPago').classList.remove('field-error');
+        document.getElementById('errFechaPago').classList.remove('show');
+    }
+    if (!valid) return;
+
+    // Verificar duplicados (solo en nuevos registros o si no se forzó)
+    if (!force && !editingId) {
+        const dups = findDuplicates(factura, fecha, proveedor, inv, null);
+        if (dups.length > 0) { showDupWarning(dups); return; }
+    }
+
+    const existing = document.getElementById('_dupWarning');
+    if (existing) existing.remove();
+
+    const entry = { id: editingId || uid(), fecha, cultivo, area, categoria: cat, empresa, proveedor, invertido: inv, pagado: pag, concepto, factura, tipoPago, fechaPago: tipoPago === 'Crédito' ? fechaPago : '' };
+    try {
+        if (editingId) {
+            await fetch(`${API_BASE}/gastos/${editingId}`, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fecha, cultivo, categoria: cat, area, proveedor, empresa, concepto, factura, invertido: inv, pagado: pag, tipo_pago: tipoPago, fecha_pago: tipoPago === 'Crédito' ? fechaPago : '' }),
+            });
+        } else {
+            const r = await fetch(`${API_BASE}/gastos`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ciclo_id: _cycleId, fecha, cultivo, categoria: cat, area, proveedor, empresa, concepto, factura, invertido: inv, pagado: pag, tipo_pago: tipoPago, fecha_pago: tipoPago === 'Crédito' ? fechaPago : '' }),
+            });
+            const { id } = await r.json();
+            entry.id = String(id);
+        }
+    } catch(e) {
+        console.warn('API no disponible, guardando solo local:');
+    }
+    if (editingId) {
+        const i = data.categorias.findIndex(c => c.id === editingId);
+        if (i >= 0) data.categorias[i] = entry;
+    } else {
+        data.categorias.push(entry);
+    }
+    syncLocal(); refresh(); closeModal();
+}
+
+async function deleteGasto(id) {
+    const c = data.categorias.find(c => String(c.id) === String(id));
+    const ok = await npConfirm({
+        title: 'Eliminar registro',
+        body: `<p>¿Eliminar <strong>${c ? c.categoria : 'este registro'}</strong>${c && c.fecha ? ' del <strong>' + new Date(c.fecha+'T00:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) + '</strong>' : ''}?</p><p style="margin-top:8px;color:var(--text-light);font-size:0.88em;">Esta acción no se puede deshacer.</p>`,
+    });
+    if (!ok) return;
+    try {
+        await fetch(`${API_BASE}/gastos/${id}`, { method: 'DELETE' });
+    } catch(e) {
+        console.warn('API no disponible:');
+    }
+    data.categorias = data.categorias.filter(c => c.id !== id);
+    syncLocal(); refresh();
+}
+
+function exportarDatos() {
+    const filas = data.categorias.map(c => ({
+        'ID':           c.id,
+        'Fecha':        c.fecha,
+        'Cultivo':      c.cultivo,
+        'Área':         c.area,
+        'Categoría':    c.categoria,
+        'Proveedor':    c.proveedor,
+        'Empresa':      c.empresa,
+        'Concepto':     c.concepto,
+        'Factura':      c.factura,
+        'Invertido':    c.invertido,
+        'Pagado':       c.pagado,
+        'Tipo Pago':    c.tipoPago,
+        'Fecha Pago':   c.fechaPago,
+    }));
+    const ws = XLSX.utils.json_to_sheet(filas);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Gastos');
+    XLSX.writeFile(wb, 'gastos_2627.xlsx');
+}
+
+/* ---- IMPORTAR EXCEL ---- */
+let importRows = [];
+
+const COL_MAP = {
+    area:      ['área','area'],
+    categoria: ['categoría','categoria','rubro','categoría / rubro','categoria / rubro'],
+    fecha:       ['fecha','date','fecha del gasto','fecha gasto'],
+    cultivo:     ['cultivo','cosecha','crop'],
+    empresa:     ['empresa'],
+    proveedor:   ['proveedor','vendor','supplier'],
+    concepto:  ['concepto'],
+    factura:   ['factura','no. factura','no.factura','num factura','num. factura'],
+    tipoPago:  ['tipo de pago','tipo pago','tipopago','tipo'],
+    invertido: ['total invertido','total invertido ($)','invertido','monto','monto invertido','total'],
+    pagado:    ['total pagado','total pagado ($)','total cobrado','total cobrado ($)','pagado','monto pagado']
+};
+
+function normalizeHeader(h) {
+    return (h || '').toString().toLowerCase().trim().normalize('NFD').replace(/[̀-ͯ]/g,'');
+}
+
+function mapHeaders(headers) {
+    const norm = headers.map(normalizeHeader);
+    const result = {};
+    for (const [field, aliases] of Object.entries(COL_MAP)) {
+        const idx = norm.findIndex(h => aliases.some(a => h === a));
+        if (idx >= 0) result[field] = idx;
+    }
+    return result;
+}
+
+
+function previewImport() {
+    const file = document.getElementById('importFile').files[0];
+    if (!file) return;
+    const errEl = document.getElementById('importError');
+    errEl.style.display = 'none';
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const arrayBuf = e.target.result;
+
+            // Intentar leer con array primero; si todas las hojas quedan vacías, reintentar con binary
+            // (algunos .xls son XML Spreadsheet que el parser de array no extrae bien)
+            let wb = XLSX.read(new Uint8Array(arrayBuf), { type: 'array', cellDates: true });
+
+            // Corrige el rango !ref de una hoja si está subestimado respecto a las celdas reales
+            const fixSheetRef = (ws) => {
+                const cellKeys = Object.keys(ws).filter(k => !k.startsWith('!'));
+                if (!cellKeys.length) return;
+                let maxRow = 0, maxCol = 0;
+                cellKeys.forEach(k => {
+                    const addr = XLSX.utils.decode_cell(k);
+                    if (addr.r > maxRow) maxRow = addr.r;
+                    if (addr.c > maxCol) maxCol = addr.c;
+                });
+                const curRef = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']) : { s: {r:0,c:0}, e: {r:0,c:0} };
+                if (maxRow > curRef.e.r || maxCol > curRef.e.c) {
+                    ws['!ref'] = XLSX.utils.encode_range({ s: curRef.s, e: { r: maxRow, c: maxCol } });
+                }
+            };
+
+            const bestSheet = (workbook) => {
+                let best = null, bestRows = 0;
+                for (const name of workbook.SheetNames) {
+                    const ws = workbook.Sheets[name];
+                    fixSheetRef(ws);
+                    const r = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    if (r.length > bestRows) { best = { ws, rows: r, name }; bestRows = r.length; }
+                }
+                return best;
+            };
+
+            let found = bestSheet(wb);
+
+            // Si el mejor intento devuelve ≤1 filas, reintentar con binary string
+            if (!found || found.rows.length <= 1) {
+                const bytes = new Uint8Array(arrayBuf);
+                let bStr = '';
+                for (let i = 0; i < bytes.length; i++) bStr += String.fromCharCode(bytes[i]);
+                try {
+                    const wb2 = XLSX.read(bStr, { type: 'binary', cellDates: true });
+                    const found2 = bestSheet(wb2);
+                    if (found2 && found2.rows.length > (found ? found.rows.length : 0)) { wb = wb2; found = found2; }
+                } catch(_) {}
+            }
+
+            if (!found || found.rows.length === 0) {
+                showImportError(`El archivo está vacío. Hojas encontradas: ${wb.SheetNames.join(', ') || '(ninguna)'}`);
+                return;
+            }
+
+            if (found.rows.length === 1) {
+                const ref = found.ws['!ref'] || '?';
+                const cells = Object.keys(found.ws).filter(k => !k.startsWith('!')).length;
+                showImportError(`La plantilla solo tiene encabezados (rango: ${ref}, celdas: ${cells}). Si el archivo tiene datos, guárdalo como .xlsx desde Excel e intenta de nuevo.`);
+                return;
+            }
+
+            const rows = found.rows;
+
+            // Buscar la fila de encabezados (puede no ser la primera si hay filas de título)
+            let headerRowIdx = 0;
+            for (let i = 0; i < Math.min(10, rows.length); i++) {
+                const candidate = mapHeaders(rows[i].map(h => h.toString()));
+                if (candidate.categoria !== undefined) { headerRowIdx = i; break; }
+            }
+            const headers = rows[headerRowIdx].map(h => h.toString());
+            const map = mapHeaders(headers);
+
+            if (map.categoria === undefined) {
+                showImportError('No se encontró la columna "Categoría" o "Rubro". Descarga la plantilla para ver el formato esperado.');
+                return;
+            }
+
+            importRows = [];
+            for (let i = headerRowIdx + 1; i < rows.length; i++) {
+                const r = rows[i];
+                if (!r.some(cell => cell !== '' && cell !== null && cell !== undefined)) continue;
+                const cat = (r[map.categoria] || '').toString().trim();
+                if (!cat) continue;
+
+                const rawArea = (r[map.area] || '').toString().trim();
+                let area = 'Operación';
+                if (/adm/i.test(rawArea)) area = 'Administracion';
+                else if (/op/i.test(rawArea) || rawArea === '') area = 'Operación';
+                else area = rawArea;
+
+                const rawTipo = (r[map.tipoPago] || '').toString().trim();
+                let tipoPago = '';
+                if (/cr[eé]d/i.test(rawTipo)) tipoPago = 'Crédito';
+                else if (/cont/i.test(rawTipo)) tipoPago = 'Contado';
+
+                // Normalizar fecha desde Excel (Date, número serial o string)
+                let fechaVal = '';
+                if (map.fecha !== undefined && r[map.fecha] !== '') {
+                    const raw = r[map.fecha];
+                    if (raw instanceof Date) {
+                        fechaVal = raw.toISOString().slice(0,10);
+                    } else if (typeof raw === 'number') {
+                        const d = new Date(Math.round((raw - 25569) * 86400 * 1000));
+                        fechaVal = d.toISOString().slice(0,10);
+                    } else {
+                        const d = new Date(raw);
+                        if (!isNaN(d)) fechaVal = d.toISOString().slice(0,10);
+                    }
+                }
+                importRows.push({
+                    id: uid(),
+                    fecha: fechaVal,
+                    cultivo:   map.cultivo   !== undefined ? (r[map.cultivo]   || 'Todos').toString().trim() : 'Todos',
+                    area,
+                    categoria: cat,
+                    empresa:   map.empresa   !== undefined ? (r[map.empresa]   || '').toString().trim() : '',
+                    proveedor: map.proveedor !== undefined ? (r[map.proveedor] || '').toString().trim() : '',
+                    concepto:  map.concepto  !== undefined ? (r[map.concepto]  || '').toString().trim() : '',
+                    factura:   map.factura   !== undefined ? (r[map.factura]   || '').toString().trim() : '',
+                    tipoPago,
+                    invertido: parseFloat((r[map.invertido] || 0).toString().replace(/[$,]/g,'')) || 0,
+                    pagado:    parseFloat((r[map.pagado]    || 0).toString().replace(/[$,]/g,'')) || 0,
+                });
+            }
+
+            if (!importRows.length) { showImportError('No se encontraron filas con datos válidos.'); return; }
+
+            renderImportPreview(headers, map);
+            document.getElementById('importStep2').style.display = 'block';
+            document.getElementById('importSummary').textContent = `${importRows.length} registros encontrados`;
+            switchTab('excel');
+        } catch(err) {
+            showImportError('Error al leer el archivo: ' + err.message);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function showImportError(msg) {
+    const el = document.getElementById('importError');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    const s2 = document.getElementById('importStep2');
+    if (s2) s2.style.display = 'none';
+    importRows = [];
+    switchTab('excel');
+}
+
+function renderImportPreview(headers, map) {
+    const labels = ['Fecha','Cultivo','Área','Categoría','Empresa','Factura','Tipo','Invertido','Pagado'];
+    document.getElementById('importPreviewHead').innerHTML =
+        '<tr>' + labels.map(l=>`<th style="background:var(--light-green);padding:8px 12px;font-size:0.85em;">${l}</th>`).join('') + '</tr>';
+
+    const fmt2 = n => n ? '$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:0}) : '—';
+    const fmtFecha = f => f ? new Date(f+'T00:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+    document.getElementById('importPreviewBody').innerHTML = importRows.slice(0,50).map(r=>
+        `<tr>
+            <td style="padding:7px 12px;color:var(--text-light);">${fmtFecha(r.fecha)}</td>
+            <td style="padding:7px 12px;color:var(--text-light);">${r.cultivo||'Gral.'}</td>
+            <td style="padding:7px 12px;">${r.area}</td>
+            <td style="padding:7px 12px;"><strong>${r.categoria}</strong></td>
+            <td style="padding:7px 12px;color:var(--text-light);">${r.empresa||'—'}</td>
+            <td style="padding:7px 12px;color:var(--text-light);">${r.factura||'—'}</td>
+            <td style="padding:7px 12px;">${r.tipoPago||'—'}</td>
+            <td style="padding:7px 12px;font-weight:700;color:var(--primary-green);">${fmt2(r.invertido)}</td>
+            <td style="padding:7px 12px;">${fmt2(r.pagado)}</td>
+        </tr>`
+    ).join('') + (importRows.length > 50 ? `<tr><td colspan="9" style="padding:8px 12px;color:var(--text-light);text-align:center;">... y ${importRows.length-50} registros más</td></tr>` : '');
+}
+
+async function confirmImport() {
+    if (!importRows.length) return;
+    const replace = document.getElementById('importReplace').checked;
+    try {
+        if (replace) {
+            await fetch(`${API_BASE}/gastos/ciclo/${_cycleId}`, { method: 'DELETE' });
+            data.categorias = [];
+        }
+        const results = await Promise.all(importRows.map(r =>
+            fetch(`${API_BASE}/gastos`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ciclo_id: _cycleId, fecha: r.fecha, cultivo: r.cultivo, categoria: r.categoria, area: r.area, proveedor: r.proveedor, empresa: r.empresa, concepto: r.concepto, factura: r.factura, invertido: r.invertido, pagado: r.pagado, tipo_pago: r.tipoPago, fecha_pago: r.fechaPago || '' }),
+            }).then(res => res.json())
+        ));
+        data.categorias = [...data.categorias, ...importRows.map((r, i) => ({...r, id: String(results[i].id)}))];
+    } catch(e) {
+        console.warn('API no disponible:');
+        if (replace) data.categorias = [];
+        data.categorias = [...data.categorias, ...importRows.map(r => ({...r, id: r.id||uid()}))];
+    }
+    importRows = [];
+    syncLocal(); refresh(); closeModal();
+}
+
+function downloadTemplate() {
+    const COLS = [
+        { label: 'Fecha',             ancho: 105 },
+        { label: 'Cultivo',           ancho: 120 },
+        { label: 'Área',              ancho: 110 },
+        { label: 'Categoría',         ancho: 140 },
+        { label: 'Empresa',           ancho: 175 },
+        { label: 'Proveedor',         ancho: 175 },
+        { label: 'Concepto',          ancho: 220 },
+        { label: 'Factura',           ancho: 110 },
+        { label: 'Tipo de Pago',      ancho: 120 },
+        { label: 'Total Invertido', ancho: 155 },
+        { label: 'Total Pagado',   ancho: 155 },
+    ];
+    const N = COLS.length;
+
+    const EJEMPLOS = [
+        ['2026-10-01','Papa','Operación','Semilla','Agroquímica SA','Juan García','Compra siembra norte','FAC-00101','Contado','150000','150000'],
+        ['2026-10-15','Papa','Operación','Fertilizantes','Agroquímica SA','','Aplicación 1ra fecha','FAC-00102','Crédito','80000','40000'],
+        ['2026-11-01','Todos','Administración','Nómina','','','Quincena 1','','Contado','35000','35000'],
+    ];
+
+    const cW = COLS.map(c => `<col style="width:${c.ancho}px">`).join('');
+
+    const thBase = 'background:#4A7A20;color:#FFFFFF;font-weight:bold;font-family:Calibri;font-size:10pt;' +
+                   'text-align:center;padding:9px 6px;border:1px solid #2E4A18;white-space:nowrap;';
+    const headers = COLS.map(c => `<td style="${thBase}">${c.label}</td>`).join('');
+
+    const ejBase = 'font-family:Calibri;font-size:9pt;padding:6px 8px;border:1px solid #C8DFBA;' +
+                   'background:#EDF5E1;color:#3A5A18;font-style:italic;';
+    const ejemplos = EJEMPLOS.map(fila =>
+        `<tr>${fila.map((v, ci) => {
+            const al = ci >= 9 ? 'right' : 'left';
+            return `<td style="${ejBase}text-align:${al};">${v}</td>`;
+        }).join('')}</tr>`
+    ).join('');
+
+    let filas = '';
+    for (let i = 0; i < 30; i++) {
+        const bg = i % 2 === 0 ? '#FFFFFF' : '#F0F5E8';
+        const celdas = COLS.map((_, ci) => {
+            const al = ci >= 9 ? 'right' : 'left';
+            return `<td style="background:${bg};font-family:Calibri;font-size:10pt;padding:6px 8px;border:1px solid #D4E6C3;text-align:${al};">&nbsp;</td>`;
+        }).join('');
+        filas += `<tr>${celdas}</tr>`;
+    }
+
+    const totalCeldas = COLS.map((_, ci) => {
+        if (ci === 0) return `<td colspan="9" style="background:#2E4A18;color:#C8B98A;font-family:Calibri;font-size:9pt;font-weight:bold;padding:7px 8px;border:1px solid #1A2B0E;text-align:right;letter-spacing:0.5px;">TOTAL</td>`;
+        if (ci < 9)  return '';
+        return `<td style="background:#2E4A18;color:#F5F2EC;font-family:Calibri;font-size:10pt;font-weight:bold;padding:7px 8px;border:1px solid #1A2B0E;text-align:right;">&nbsp;</td>`;
+    }).join('');
+
+    const html = `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office"
+  xmlns:x="urn:schemas-microsoft-com:office:excel"
+  xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8">
+<!--[if gte mso 9]><xml>
+<x:ExcelWorkbook><x:ExcelWorksheets>
+  <x:ExcelWorksheet>
+    <x:Name>Gastos</x:Name>
+    <x:WorksheetOptions><x:DisplayGridlines/>
+      <x:FreezePanes/><x:FrozenNoSplit/>
+      <x:SplitHorizontal>5</x:SplitHorizontal>
+      <x:TopRowBottomPane>5</x:TopRowBottomPane>
+      <x:ActivePane>2</x:ActivePane>
+    </x:WorksheetOptions>
+  </x:ExcelWorksheet>
+</x:ExcelWorksheets></x:ExcelWorkbook>
+</xml><![endif]-->
+</head><body>
+<table border="0" cellspacing="0" cellpadding="0">
+<colgroup>${cW}</colgroup>
+<tr style="height:38px;">
+  <td colspan="${N}" style="background:#1A2B0E;color:#F5F2EC;font-weight:bold;font-size:16pt;
+      text-align:center;padding:10px 20px;font-family:Calibri;letter-spacing:3px;">NORMAN PRODUCE</td>
+</tr>
+<tr style="height:24px;">
+  <td colspan="${N}" style="background:#2E4A18;color:#C8B98A;font-size:9pt;
+      text-align:center;padding:6px 20px;font-family:Calibri;letter-spacing:1px;">
+    PLANTILLA — CAPTURA DE GASTOS &nbsp;·&nbsp; CICLO 26-27
+  </td>
+</tr>
+<tr style="height:22px;">
+  <td colspan="${N}" style="background:#F5F2EC;color:#7A7460;font-size:8pt;
+      text-align:center;padding:5px 20px;font-family:Calibri;border-bottom:1px solid #C8B98A;">
+    Área: Operación · Administración · Otros &nbsp;|&nbsp;
+    Tipo de Pago: Contado · Crédito · Transferencia · Cheque &nbsp;|&nbsp;
+    Fecha: AAAA-MM-DD
+  </td>
+</tr>
+<tr style="height:22px;">
+  <td colspan="${N}" style="background:#DFF0D8;color:#2E6B18;font-size:8pt;
+      text-align:center;padding:4px 20px;font-family:Calibri;font-style:italic;border-bottom:2px solid #4A7A20;">
+    Las filas en verde claro son ejemplos — borrarlas antes de importar
+  </td>
+</tr>
+<tr style="height:34px;">${headers}</tr>
+${ejemplos}
+${filas}
+<tr style="height:30px;">${totalCeldas}</tr>
+</table></body></html>`;
+
+    const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'Plantilla_Gastos_2627.xls';
+    a.target   = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+load();
+</script>
+<script src="user-widget.js?v=7"></script>
+<link rel="stylesheet" href="shared.css">
+<script src="sidebar.js"></script>
+</body>
+</html>
+
